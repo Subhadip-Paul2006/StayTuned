@@ -1,0 +1,1 @@
+"""Freshness status definitions placeholder."""

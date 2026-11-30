@@ -1,0 +1,1 @@
+"""Opportunity domain enumerations placeholder."""

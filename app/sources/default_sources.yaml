@@ -1,0 +1,49 @@
+# ==========================================
+# DEFAULT PUBLIC SOURCES CATALOG
+# ==========================================
+# Static catalog of public sources monitored by Opportunity Scout.
+# Since no persistent database exists, this static configuration serves
+# as the immutable baseline for all stateless research operations.
+# Custom URLs supplied by users are used ephemerally for single requests only
+# and are discarded immediately upon request completion.
+
+sources:
+  - id: devpost
+    name: Devpost Hackathons
+    category: hackathons
+    url: https://devpost.com/hackathons
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: mlh
+    name: Major League Hacking (MLH)
+    category: hackathons
+    url: https://mlh.io/seasons/2026/events
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: unstop_hackathons
+    name: Unstop Hackathons
+    category: hackathons
+    url: https://unstop.com/hackathons
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: unstop_quizzes_competitions
+    name: Unstop Innovation Challenges
+    category: innovation_challenges
+    url: https://unstop.com/competitions
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: startup_india
+    name: Startup India Innovation Challenges
+    category: startup_pitching
+    url: https://www.startupindia.gov.in/content/sih/en/reinnovate-bharat.html
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2

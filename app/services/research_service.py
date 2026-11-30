@@ -1,0 +1,1 @@
+"""Research coordination service placeholder."""

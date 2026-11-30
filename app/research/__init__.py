@@ -1,0 +1,1 @@
+"""Opportunity research pipeline package."""

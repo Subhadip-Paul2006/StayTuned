@@ -1,0 +1,1 @@
+"""Configured sources management package."""
