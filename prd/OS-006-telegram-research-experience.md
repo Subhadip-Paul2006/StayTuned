@@ -1,7 +1,7 @@
 ---
 id: OS-006
 title: Telegram Research Experience
-status: pending
+status: completed
 dependencies:
   - OS-001
   - OS-002

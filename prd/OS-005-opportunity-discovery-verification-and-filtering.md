@@ -1,7 +1,7 @@
 ---
 id: OS-005
 title: Opportunity Discovery, Verification and Filtering
-status: pending
+status: completed
 dependencies:
   - OS-001
   - OS-003

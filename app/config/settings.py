@@ -1,1 +1,228 @@
-"""Application settings and environment configuration placeholder for stateless execution."""
+"""Application settings and environment configuration for Opportunity Scout.
+
+Enforces strict zero-database, zero-persistence invariants and validates
+all operational parameters.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
+
+
+class ConfigurationError(ValueError):
+    """Raised when configuration values are invalid or violate architecture invariants."""
+
+
+@dataclass
+class Settings:
+    """Strongly typed application configuration."""
+
+    # Application Configuration
+    app_env: str = "development"
+    app_timezone: str = "Asia/Kolkata"
+    log_level: str = "INFO"
+
+    # Telegram Public Bot
+    telegram_bot_token: Optional[str] = None
+    telegram_bot_username: Optional[str] = None
+    bot_access_mode: str = "public"
+
+    # Google Gemma 4 AI Intelligence Layer
+    ai_enabled: bool = True
+    ai_provider: str = "google"
+    gemini_api_key: Optional[str] = None
+    ai_model: str = "gemma-4-26b-a4b-it"
+    ai_thinking_level: str = "high"
+    ai_request_timeout_seconds: int = 60
+    ai_max_retries: int = 2
+    ai_max_concurrent_requests: int = 2
+
+    # Research Engine
+    research_request_timeout_seconds: int = 30
+    research_delay_between_requests_seconds: float = 2.0
+    research_max_concurrent_sources: int = 3
+    research_max_pages_per_source: int = 10
+
+    # Obscura Browser
+    obscura_binary_path: str = "/usr/local/bin/obscura"
+    obscura_timeout_seconds: int = 45
+
+    # Playwright Fallback
+    playwright_fallback_enabled: bool = True
+    playwright_headless: bool = True
+    playwright_timeout_ms: int = 30000
+
+    # Ephemeral Execution & In-Memory Limits
+    in_memory_max_concurrent_jobs: int = 3
+    in_memory_rate_limit_per_user_per_minute: int = 5
+
+    # Persistence Prohibitions (MUST remain False)
+    persist_conversations: bool = False
+    persist_research_results: bool = False
+    persist_user_data: bool = False
+
+    # Logging and Privacy
+    log_request_content: bool = False
+    log_user_identifiers: bool = False
+    log_persist_to_file: bool = False
+
+    # Discord Integration (Future)
+    discord_bot_token: Optional[str] = None
+
+    def validate(self) -> None:
+        """Validate settings against architecture constraints and boundary rules."""
+        # 1. Non-negotiable persistence checks
+        if self.persist_conversations:
+            raise ConfigurationError(
+                "PERSIST_CONVERSATIONS=true is forbidden. Persistent conversation storage is not allowed."
+            )
+        if self.persist_research_results:
+            raise ConfigurationError(
+                "PERSIST_RESEARCH_RESULTS=true is forbidden. Persistent research storage is not allowed."
+            )
+        if self.persist_user_data:
+            raise ConfigurationError(
+                "PERSIST_USER_DATA=true is forbidden. Persistent user data storage is not allowed."
+            )
+
+        # 2. Public multi-user access check
+        if self.bot_access_mode != "public":
+            raise ConfigurationError(
+                f"BOT_ACCESS_MODE='{self.bot_access_mode}' is invalid. Only 'public' access mode is allowed."
+            )
+
+        # 3. Numeric bounds checks
+        if self.in_memory_max_concurrent_jobs <= 0:
+            raise ConfigurationError("IN_MEMORY_MAX_CONCURRENT_JOBS must be greater than 0.")
+        if self.in_memory_rate_limit_per_user_per_minute <= 0:
+            raise ConfigurationError("IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE must be greater than 0.")
+        if self.ai_request_timeout_seconds <= 0:
+            raise ConfigurationError("AI_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
+        if self.ai_max_retries < 0:
+            raise ConfigurationError("AI_MAX_RETRIES must be non-negative.")
+        if self.ai_max_concurrent_requests <= 0:
+            raise ConfigurationError("AI_MAX_CONCURRENT_REQUESTS must be greater than 0.")
+        if self.research_request_timeout_seconds <= 0:
+            raise ConfigurationError("RESEARCH_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
+        if self.research_delay_between_requests_seconds < 0:
+            raise ConfigurationError("RESEARCH_DELAY_BETWEEN_REQUESTS_SECONDS must be non-negative.")
+        if self.research_max_concurrent_sources <= 0:
+            raise ConfigurationError("RESEARCH_MAX_CONCURRENT_SOURCES must be greater than 0.")
+        if self.research_max_pages_per_source <= 0:
+            raise ConfigurationError("RESEARCH_MAX_PAGES_PER_SOURCE must be greater than 0.")
+        if self.obscura_timeout_seconds <= 0:
+            raise ConfigurationError("OBSCURA_TIMEOUT_SECONDS must be greater than 0.")
+        if self.playwright_timeout_ms <= 0:
+            raise ConfigurationError("PLAYWRIGHT_TIMEOUT_MS must be greater than 0.")
+
+    def __repr__(self) -> str:
+        """Privacy-safe representation that redacts all secrets."""
+        redacted = "[REDACTED]"
+        telegram_token = redacted if self.telegram_bot_token else None
+        gemini_key = redacted if self.gemini_api_key else None
+        discord_token = redacted if self.discord_bot_token else None
+
+        return (
+            f"Settings("
+            f"app_env={self.app_env!r}, "
+            f"app_timezone={self.app_timezone!r}, "
+            f"bot_access_mode={self.bot_access_mode!r}, "
+            f"telegram_bot_token={telegram_token!r}, "
+            f"gemini_api_key={gemini_key!r}, "
+            f"discord_bot_token={discord_token!r}, "
+            f"in_memory_max_concurrent_jobs={self.in_memory_max_concurrent_jobs}, "
+            f"in_memory_rate_limit_per_user_per_minute={self.in_memory_rate_limit_per_user_per_minute}"
+            f")"
+        )
+
+    def __str__(self) -> str:
+        return self.__repr__()
+
+
+def _parse_bool(val: Optional[str], default: bool) -> bool:
+    if val is None or val == "":
+        return default
+    return val.strip().lower() in ("true", "1", "yes", "on")
+
+
+def _parse_int(val: Optional[str], default: int) -> int:
+    if val is None or val == "":
+        return default
+    try:
+        return int(val.strip())
+    except ValueError:
+        return default
+
+
+def _parse_float(val: Optional[str], default: float) -> float:
+    if val is None or val == "":
+        return default
+    try:
+        return float(val.strip())
+    except ValueError:
+        return default
+
+
+def load_settings_from_env() -> Settings:
+    """Load settings from process environment variables and validate."""
+    settings = Settings(
+        app_env=os.getenv("APP_ENV", "development"),
+        app_timezone=os.getenv("APP_TIMEZONE", "Asia/Kolkata"),
+        log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
+        telegram_bot_username=os.getenv("TELEGRAM_BOT_USERNAME") or None,
+        bot_access_mode=os.getenv("BOT_ACCESS_MODE", "public").lower(),
+        ai_enabled=_parse_bool(os.getenv("AI_ENABLED"), True),
+        ai_provider=os.getenv("AI_PROVIDER", "google"),
+        gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
+        ai_model=os.getenv("AI_MODEL", "gemma-4-26b-a4b-it"),
+        ai_thinking_level=os.getenv("AI_THINKING_LEVEL", "high"),
+        ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 60),
+        ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 2),
+        ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
+        research_request_timeout_seconds=_parse_int(os.getenv("RESEARCH_REQUEST_TIMEOUT_SECONDS"), 30),
+        research_delay_between_requests_seconds=_parse_float(
+            os.getenv("RESEARCH_DELAY_BETWEEN_REQUESTS_SECONDS"), 2.0
+        ),
+        research_max_concurrent_sources=_parse_int(os.getenv("RESEARCH_MAX_CONCURRENT_SOURCES"), 3),
+        research_max_pages_per_source=_parse_int(os.getenv("RESEARCH_MAX_PAGES_PER_SOURCE"), 10),
+        obscura_binary_path=os.getenv("OBSCURA_BINARY_PATH", "/usr/local/bin/obscura"),
+        obscura_timeout_seconds=_parse_int(os.getenv("OBSCURA_TIMEOUT_SECONDS"), 45),
+        playwright_fallback_enabled=_parse_bool(os.getenv("PLAYWRIGHT_FALLBACK_ENABLED"), True),
+        playwright_headless=_parse_bool(os.getenv("PLAYWRIGHT_HEADLESS"), True),
+        playwright_timeout_ms=_parse_int(os.getenv("PLAYWRIGHT_TIMEOUT_MS"), 30000),
+        in_memory_max_concurrent_jobs=_parse_int(os.getenv("IN_MEMORY_MAX_CONCURRENT_JOBS"), 3),
+        in_memory_rate_limit_per_user_per_minute=_parse_int(
+            os.getenv("IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE"), 5
+        ),
+        persist_conversations=_parse_bool(os.getenv("PERSIST_CONVERSATIONS"), False),
+        persist_research_results=_parse_bool(os.getenv("PERSIST_RESEARCH_RESULTS"), False),
+        persist_user_data=_parse_bool(os.getenv("PERSIST_USER_DATA"), False),
+        log_request_content=_parse_bool(os.getenv("LOG_REQUEST_CONTENT"), False),
+        log_user_identifiers=_parse_bool(os.getenv("LOG_USER_IDENTIFIERS"), False),
+        log_persist_to_file=_parse_bool(os.getenv("LOG_PERSIST_TO_FILE"), False),
+        discord_bot_token=os.getenv("DISCORD_BOT_TOKEN") or None,
+    )
+    settings.validate()
+    return settings
+
+
+_GLOBAL_SETTINGS: Optional[Settings] = None
+
+
+def get_settings(reload: bool = False) -> Settings:
+    """Retrieve or initialize cached application settings."""
+    global _GLOBAL_SETTINGS
+    if _GLOBAL_SETTINGS is None or reload:
+        _GLOBAL_SETTINGS = load_settings_from_env()
+    return _GLOBAL_SETTINGS

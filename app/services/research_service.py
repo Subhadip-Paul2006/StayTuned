@@ -1,1 +1,32 @@
-"""Research coordination service placeholder."""
+"""Research coordination service for Opportunity Scout."""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from app.config.settings import Settings, get_settings
+from app.opportunities.schemas import FilterCriteria
+from app.platforms.common.interfaces import ResearchServiceProtocol
+from app.platforms.common.response_models import ResearchResponse
+from app.research.orchestrator import ResearchOrchestrator
+from app.runtime.request_context import RequestContext
+
+
+class ResearchService(ResearchServiceProtocol):
+    """Coordinates research requests from messaging platforms."""
+
+    def __init__(
+        self,
+        settings: Optional[Settings] = None,
+        orchestrator: Optional[ResearchOrchestrator] = None,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self.orchestrator = orchestrator or ResearchOrchestrator(self.settings)
+
+    async def execute_research(
+        self,
+        context: RequestContext,
+        filter_criteria: Optional[FilterCriteria] = None,
+    ) -> ResearchResponse:
+        """Run research for the provided request context."""
+        return await self.orchestrator.execute_research(context, filter_criteria=filter_criteria)

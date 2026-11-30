@@ -1,7 +1,7 @@
 ---
 id: OS-001
 title: Application Foundation and Runtime
-status: pending
+status: completed
 dependencies: []
 priority: critical
 phase: mvp
