@@ -46,6 +46,8 @@ class Settings:
     ai_request_timeout_seconds: int = 60
     ai_max_retries: int = 2
     ai_max_concurrent_requests: int = 2
+    ai_max_input_chars: int = 12000  # Token budget: ~3,000 tokens per request to respect 16k TPM limit
+    ai_circuit_breaker_cooldown_seconds: float = 60.0
 
     # Research Engine
     research_request_timeout_seconds: int = 30

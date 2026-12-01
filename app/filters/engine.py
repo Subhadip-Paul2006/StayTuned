@@ -35,7 +35,7 @@ class FilterEngine:
             # 4. Fee filter (free only)
             if criteria.free_only:
                 fee_lower = opp.participation_fee.lower()
-                if "paid" in fee_lower:
+                if "paid" in fee_lower or any(c.isdigit() and c != "0" for c in fee_lower):
                     continue
 
             # 5. PPO / Internship filter

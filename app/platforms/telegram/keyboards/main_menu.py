@@ -19,8 +19,9 @@ def get_main_menu_keyboard() -> Any:
         builder.button(text="🔍 Browse Categories", callback_data="menu:categories")
         builder.button(text="⚡ Quick Research All", callback_data="menu:research_all")
         builder.button(text="🌐 Research Custom URL", callback_data="menu:custom_url")
+        builder.button(text="⚙️ Ephemeral Filters", callback_data="menu:filters")
         builder.button(text="ℹ️ About & Privacy", callback_data="menu:about")
-        builder.adjust(1, 1, 1, 1)
+        builder.adjust(1, 1, 1, 1, 1)
         return builder.as_markup()
 
     # Dictionary representation for mock tests
@@ -29,6 +30,7 @@ def get_main_menu_keyboard() -> Any:
             [{"text": "🔍 Browse Categories", "callback_data": "menu:categories"}],
             [{"text": "⚡ Quick Research All", "callback_data": "menu:research_all"}],
             [{"text": "🌐 Research Custom URL", "callback_data": "menu:custom_url"}],
+            [{"text": "⚙️ Ephemeral Filters", "callback_data": "menu:filters"}],
             [{"text": "ℹ️ About & Privacy", "callback_data": "menu:about"}],
         ]
     }

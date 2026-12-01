@@ -23,6 +23,7 @@ class RequestContext:
     chat_id: str = "anonymous"
     category: Optional[str] = None
     custom_urls: list[str] = field(default_factory=list)
+    filters: dict[str, Any] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
     temp_dir: Optional[Path] = None
     metadata: dict[str, Any] = field(default_factory=dict)

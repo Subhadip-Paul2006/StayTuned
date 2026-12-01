@@ -47,3 +47,27 @@ sources:
     enabled: true
     parser_type: generic_html
     rate_limit_delay_seconds: 2
+
+  - id: unstop_ideathons
+    name: Unstop Ideathons
+    category: ideathons
+    url: https://unstop.com/ideathons
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: startup_india_programs
+    name: Startup India Accelerators & Programs
+    category: startup_opportunities
+    url: https://www.startupindia.gov.in/content/sih/en/accelerator.html
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: unstop_internships
+    name: Unstop Internships & PPO
+    category: internships_ppo
+    url: https://unstop.com/internships
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3

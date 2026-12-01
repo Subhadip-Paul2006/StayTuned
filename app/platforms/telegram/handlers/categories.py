@@ -39,5 +39,6 @@ async def handle_category_selection(callback_query: Any) -> None:
     await callback_query.answer()
 
 
-if _HAS_AIOGRAM and router:
-    router.callback_query.register(handle_category_selection, F.data.startswith("cat:"))
+# router.callback_query registration is omitted here to avoid collision with
+# research.router, which executes live opportunity discovery on 'cat:<category>'.
+# handle_category_selection is preserved as a public helper and for unit testing.

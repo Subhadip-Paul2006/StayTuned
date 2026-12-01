@@ -6,15 +6,23 @@ Provides SSRF protections and scheme validation for public website scraping.
 from __future__ import annotations
 
 import ipaddress
+import socket
 import urllib.parse
 from typing import Set
 
 _ALLOWED_SCHEMES: Set[str] = {"http", "https"}
-_DISALLOWED_HOSTS: Set[str] = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
+_DISALLOWED_HOSTS: Set[str] = {
+    "localhost",
+    "127.0.0.1",
+    "::1",
+    "0.0.0.0",
+    "metadata.google.internal",
+    "instance-data",
+}
 
 
-def is_safe_url(url: str) -> bool:
-    """Validate that a URL uses http/https and does not target internal or private networks."""
+def is_safe_url(url: str, resolve_dns: bool = True) -> bool:
+    """Validate that a URL uses http/https, does not target internal networks, and does not resolve to private IPs."""
     if not url or not isinstance(url, str):
         return False
 
@@ -31,17 +39,38 @@ def is_safe_url(url: str) -> bool:
         return False
 
     hostname_lower = hostname.lower()
-    if hostname_lower in _DISALLOWED_HOSTS:
+    if (
+        hostname_lower in _DISALLOWED_HOSTS
+        or hostname_lower.endswith(".internal")
+        or hostname_lower.endswith(".local")
+    ):
         return False
 
-    # Check for private or loopback IP addresses
+    # Check for direct private or loopback IP addresses
     try:
         ip = ipaddress.ip_address(hostname_lower)
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
             return False
     except ValueError:
-        # Hostname is a domain name, not an IP literal
-        pass
+        # Hostname is a domain name, not an IP literal. Resolve DNS to prevent rebinding to private IPs.
+        if resolve_dns:
+            try:
+                addr_info = socket.getaddrinfo(hostname_lower, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+                for res in addr_info:
+                    sockaddr = res[4]
+                    ip_str = sockaddr[0]
+                    resolved_ip = ipaddress.ip_address(ip_str)
+                    if (
+                        resolved_ip.is_private
+                        or resolved_ip.is_loopback
+                        or resolved_ip.is_link_local
+                        or resolved_ip.is_multicast
+                        or resolved_ip.is_reserved
+                    ):
+                        return False
+            except (socket.gaierror, OSError):
+                # DNS failure or offline/sandboxed test environment
+                pass
 
     return True
 

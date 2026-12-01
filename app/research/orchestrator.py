@@ -66,6 +66,7 @@ class ResearchOrchestrator:
                 )
 
             # 2. Concurrency-limited source crawling
+            warnings: List[str] = []
             max_concurrent = min(len(sources), self.settings.research_max_concurrent_sources)
             sem = asyncio.Semaphore(max_concurrent)
 
@@ -73,7 +74,7 @@ class ResearchOrchestrator:
                 async with sem:
                     if context.is_cancelled:
                         return []
-                    return await self._research_single_source(source, context)
+                    return await self._research_single_source(source, context, warnings=warnings)
 
             source_tasks = [process_source(s) for s in sources]
             results_nested = await asyncio.gather(*source_tasks, return_exceptions=True)
@@ -84,6 +85,7 @@ class ResearchOrchestrator:
                     all_raw_opps.extend(res)
                 elif isinstance(res, Exception):
                     logger.error("Source processing error: %s", res)
+                    warnings.append(f"Source processing error: {res}")
 
             # 3. Intra-run deduplication
             deduped_opps = self.deduplicator.deduplicate(all_raw_opps)
@@ -94,11 +96,28 @@ class ResearchOrchestrator:
                 evaluated = self.freshness.evaluate_opportunity(opp, opp.evidence_summary)
                 verified_opps.append(evaluated)
 
-            # 5. Apply filters
-            criteria = filter_criteria or FilterCriteria(
-                category=context.category,
-                verified_only=True,
-            )
+            # 5. Apply filters (incorporating ephemeral context filters if not explicitly provided)
+            if filter_criteria:
+                criteria = filter_criteria
+            else:
+                ctx_filters = context.filters or {}
+                raw_mode = ctx_filters.get("mode")
+                mode_val = None
+                if raw_mode and raw_mode.lower() not in ("all", "none"):
+                    if raw_mode.lower() in ("in-person", "offline"):
+                        mode_val = "Offline"
+                    elif raw_mode.lower() == "online":
+                        mode_val = "Online"
+                    elif raw_mode.lower() == "hybrid":
+                        mode_val = "Hybrid"
+
+                criteria = FilterCriteria(
+                    category=context.category,
+                    verified_only=ctx_filters.get("verified_only", True),
+                    free_only=ctx_filters.get("free_only", False),
+                    participation_mode=mode_val,
+                )
+
             filtered_opps = self.filters.apply(verified_opps, criteria)
 
             # 6. Map to DTOs
@@ -133,6 +152,7 @@ class ResearchOrchestrator:
                 request_id=context.request_id,
                 category=context.category,
                 opportunities=items,
+                warnings=warnings,
                 execution_time_seconds=elapsed,
             )
 
@@ -149,16 +169,73 @@ class ResearchOrchestrator:
             cleanup_request(context)
 
     async def _research_single_source(
-        self, source: SourceConfig, context: RequestContext
+        self, source: SourceConfig, context: RequestContext, warnings: Optional[List[str]] = None
     ) -> List[Opportunity]:
         """Fetch, parse, and extract opportunities from a single website source."""
         page = await self.fetcher.fetch(source.url)
+        err_desc = page.error_code or ""
+
+        if err_desc == "PLAYWRIGHT_BROWSER_NOT_INSTALLED":
+            warn_msg = f"{source.name}: Playwright Chromium not installed. Run 'playwright install chromium' to enable dynamic browser rendering."
+            logger.info("FETCH_FAILED_FOR_SOURCE: %s (%s)", source.id, warn_msg)
+            if warnings is not None:
+                warnings.append(warn_msg)
+            return []
+
         if not page.is_success or not page.has_content:
-            logger.info("FETCH_FAILED_FOR_SOURCE: %s (%s)", source.id, page.error_code)
+            if "403" in err_desc or getattr(page, "status_code", 0) == 403:
+                warn_msg = f"{source.name}: Temporarily blocked by website anti-bot protection (HTTP 403)"
+            elif "429" in err_desc or getattr(page, "status_code", 0) == 429:
+                warn_msg = f"{source.name}: Temporarily rate limited by website (HTTP 429)"
+            elif getattr(page, "status_code", 0):
+                warn_msg = f"{source.name}: Server responded with HTTP {page.status_code}"
+            else:
+                warn_msg = f"{source.name}: Could not load page content ({err_desc or 'Empty page'})"
+            logger.info("FETCH_FAILED_FOR_SOURCE: %s (%s)", source.id, warn_msg)
+            if warnings is not None:
+                warnings.append(warn_msg)
+            return []
+
+        # Pre-filtering (R5): Detect anti-bot splash pages or missing opportunity content
+        page_text_lower = page.text.lower()
+        title_lower = (page.title or "").lower()
+        full_text_sample = f"{title_lower} {page_text_lower}"
+
+        # 1. Anti-bot splash / Cloudflare challenge check
+        anti_bot_signatures = (
+            "access denied", "cloudflare", "verify you are human", "attention required",
+            "just a moment...", "security check", "please wait while we verify", "captcha",
+        )
+        if any(sig in full_text_sample for sig in anti_bot_signatures) and not any(k in page_text_lower for k in ("hackathon", "competition", "ideathon", "pitch")):
+            warn_msg = f"{source.name}: Page blocked by anti-bot verification challenge"
+            logger.info("ANTI_BOT_CHALLENGE_DETECTED: %s", source.id)
+            if warnings is not None:
+                warnings.append(warn_msg)
+            return []
+
+        # 2. Opportunity keyword relevance check
+        opportunity_keywords = (
+            "hackathon", "competition", "challenge", "ideathon", "grant", "fellowship",
+            "internship", "prize", "deadline", "registration", "register", "eligibility",
+            "pitch", "accelerator", "incubator", "summit", "award", "apply", "application",
+        )
+        if not any(kw in page_text_lower for kw in opportunity_keywords):
+            warn_msg = f"{source.name}: No relevant opportunity keywords found on page"
+            logger.info("PREFILTER_NO_KEYWORDS: %s", source.id)
+            if warnings is not None:
+                warnings.append(warn_msg)
             return []
 
         # Extract opportunities via AI layer
         extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
+        if extraction.reasoning_summary and warnings is not None:
+            sum_lower = extraction.reasoning_summary.lower()
+            if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
+                quota_warn = "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
+                if quota_warn not in warnings:
+                    warnings.append(quota_warn)
+            elif "forbidden" in sum_lower:
+                warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
         opps: List[Opportunity] = []
 
         for item in extraction.opportunities:
@@ -174,8 +251,9 @@ class ResearchOrchestrator:
                     prize_pool=item.prize_pool,
                     registration_deadline=item.registration_deadline,
                     official_source_url=item.official_source_url or source.url,
-                    evidence_summary=item.evidence_snippet or page.text[:400],
+                    evidence_summary=item.evidence_snippet or "",
                     source_name=source.name,
+                    description=item.evidence_snippet or "",
                 )
             )
 

@@ -6,6 +6,7 @@ import asyncio
 import logging
 from typing import Optional
 
+from app.ai.circuit_breaker import AICircuitBreaker, get_circuit_breaker
 from app.ai.providers.google_gemma import GeminiApiKeyMissingError, GemmaProviderError, GoogleGemmaProvider
 from app.ai.schemas.opportunity_output import ExtractionResult
 from app.ai.validators.evidence_validator import EvidenceValidator
@@ -22,10 +23,12 @@ class AIClient:
         settings: Optional[Settings] = None,
         provider: Optional[GoogleGemmaProvider] = None,
         validator: Optional[EvidenceValidator] = None,
+        circuit_breaker: Optional[AICircuitBreaker] = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.provider = provider or GoogleGemmaProvider(self.settings)
         self.validator = validator or EvidenceValidator()
+        self.circuit_breaker = circuit_breaker or get_circuit_breaker()
         self._semaphore = asyncio.Semaphore(self.settings.ai_max_concurrent_requests)
 
     async def extract_and_validate(
@@ -40,6 +43,14 @@ class AIClient:
             logger.warning("GEMINI_API_KEY is not set. Skipping live AI inference.")
             return ExtractionResult(
                 opportunities=[], reasoning_summary="GEMINI_API_KEY not configured."
+            )
+
+        if not self.circuit_breaker.is_available():
+            cooldown_left = int(self.circuit_breaker.remaining_cooldown())
+            logger.warning("AI extraction suppressed by circuit breaker (%ds cooldown remaining).", cooldown_left)
+            return ExtractionResult(
+                opportunities=[],
+                reasoning_summary=f"AI quota limit reached (circuit breaker active, cooldown {cooldown_left}s).",
             )
 
         async with self._semaphore:
@@ -69,10 +80,17 @@ class AIClient:
                     last_error = err
                 except (GemmaProviderError, Exception) as err:
                     err_str = str(err).lower()
-                    if "429" in err_str or "quota" in err_str:
-                        logger.error("AI_QUOTA_EXCEEDED: Gemma 4 quota limit reached.")
+                    if any(q in err_str for q in ("429", "quota", "resource_exhausted", "rate limit")):
+                        cooldown = getattr(self.settings, "ai_circuit_breaker_cooldown_seconds", 60.0)
+                        self.circuit_breaker.trip(cooldown_seconds=cooldown, reason=str(err))
+                        logger.error("AI_QUOTA_EXCEEDED: Gemma 4 quota limit reached: %s", err)
                         return ExtractionResult(
-                            opportunities=[], reasoning_summary="AI quota limit reached."
+                            opportunities=[], reasoning_summary="AI quota limit reached (429)."
+                        )
+                    if any(q in err_str for q in ("403", "forbidden", "not allowed by policy")):
+                        logger.error("AI_AUTH_FORBIDDEN: Gemma 4 API access not allowed by policy: %s", err)
+                        return ExtractionResult(
+                            opportunities=[], reasoning_summary="AI API access forbidden by policy."
                         )
 
                     logger.warning("AI request error on attempt %d/%d: %s", attempts, max_attempts, err)

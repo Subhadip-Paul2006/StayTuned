@@ -36,8 +36,8 @@ cp .env.example .env
 ```
 
 Populate the required configuration variables:
-- `TELEGRAM_BOT_TOKEN`: Your Telegram bot API token.
-- `TELEGRAM_BOT_USERNAME`: The public username of your bot.
+- `TELEGRAM_BOT_TOKEN`: Your Telegram bot API token (single server-side bot credential).
+- `TELEGRAM_BOT_USERNAME`: (Optional) The public username of your bot. If omitted, Opportunity Scout automatically retrieves and verifies the bot's public username using Telegram's `getMe` API upon startup.
 - `GEMINI_API_KEY`: Your Google AI Studio API key.
 
 Ensure settings match your environment:

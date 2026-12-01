@@ -6,6 +6,7 @@ import logging
 from typing import List
 
 from app.ai.schemas.opportunity_output import ExtractedOpportunity
+from app.utils.urls import is_safe_url
 
 logger = logging.getLogger("opportunity_scout.ai.validators.evidence")
 
@@ -66,6 +67,11 @@ class EvidenceValidator:
             val = getattr(item, attr, "")
             if not val or val.lower() in ("none", "null", "n/a", ""):
                 setattr(item, attr, "Unknown")
+
+        # 6. Validate official source URL
+        if item.official_source_url and not is_safe_url(item.official_source_url):
+            logger.warning("Stripping unsafe or invalid official source URL: %s", item.official_source_url)
+            item.official_source_url = ""
 
         return item
 

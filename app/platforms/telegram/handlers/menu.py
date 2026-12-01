@@ -47,12 +47,15 @@ async def handle_show_about(callback_query: Any) -> None:
     logger.info("NAV_ABOUT_DISPLAYED")
     about_text = (
         "ℹ️ <b>About Opportunity Scout</b>\n\n"
-        "Opportunity Scout is an autonomous research bot engineered to surface verified hackathon "
-        "and startup opportunities across configured platforms.\n\n"
-        "🛡 <b>Privacy Architecture:</b>\n"
-        "• <b>Zero Persistence:</b> No databases, no Redis, no local SQLite, no conversation logs.\n"
-        "• <b>In-Memory Execution:</b> All queries and DOM data are wiped immediately upon task completion.\n"
-        "• <b>Public Access:</b> Open to all users without accounts or personal allowlists.\n\n"
+        "Opportunity Scout is an autonomous intelligence bot engineered to discover and verify "
+        "live hackathons, startup pitching, innovation challenges, and internship opportunities.\n\n"
+        "🛡 <b>Privacy & Stateless Architecture:</b>\n"
+        "• <b>Public Access:</b> Open to all Telegram users with zero personal accounts or allowlists.\n"
+        "• <b>Zero Persistence:</b> No databases, no Redis, no local SQLite, and no saved user profiles.\n"
+        "• <b>In-Memory Execution:</b> All queries, search filters, and DOM data are processed in volatile RAM "
+        "and purged immediately upon request completion.\n"
+        "• <b>External Processing:</b> Live research queries public target platforms and uses Google Gemini API "
+        "(Gemma 4) for ephemeral extraction; no user identifiers or conversation histories are stored.\n\n"
         "<i>Built with aiogram 3, Google Gemma 4 26B, and Playwright fallback.</i>"
     )
     await callback_query.message.edit_text(

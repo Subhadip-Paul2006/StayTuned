@@ -12,8 +12,10 @@ import signal
 from typing import Optional
 
 from app.config.settings import ConfigurationError, Settings, get_settings
+from app.platforms.telegram.client import TelegramBotClient, _HAS_AIOGRAM
 from app.runtime.in_memory_task_manager import InMemoryTaskManager
 from app.runtime.rate_limiter import RateLimiter
+from app.services.research_service import ResearchService
 from app.utils.logging_config import setup_logging
 
 logger = logging.getLogger("opportunity_scout.main")
@@ -30,6 +32,9 @@ class ApplicationRuntime:
         self.rate_limiter = RateLimiter(
             max_requests_per_minute=self.settings.in_memory_rate_limit_per_user_per_minute
         )
+        self.research_service = ResearchService(settings=self.settings)
+        self.telegram_bot = TelegramBotClient(settings=self.settings, runtime=self)
+        self._telegram_task: Optional[asyncio.Task[None]] = None
         self._is_running = False
 
     async def start(self) -> None:
@@ -46,18 +51,42 @@ class ApplicationRuntime:
             self.settings.in_memory_rate_limit_per_user_per_minute,
         )
 
-        if not self.settings.telegram_bot_token:
-            logger.warning(
-                "TELEGRAM_BOT_TOKEN is not set. Bot polling will not start automatically."
-            )
+        token = self.settings.telegram_bot_token
+        if not token:
+            logger.info("TELEGRAM_BOT_TOKEN is not set. Telegram bot polling will not start.")
+            return
+
+        if not _HAS_AIOGRAM:
+            logger.warning("aiogram is not installed. Telegram bot polling cannot start.")
+            return
+
+        # Start Telegram bot polling as a managed task
+        logger.info("Starting Telegram bot client...")
+        self.telegram_bot.setup()
+        self._telegram_task = asyncio.create_task(self.telegram_bot.start())
 
     async def stop(self) -> None:
         """Gracefully shut down active tasks and clear in-memory state."""
         if not self._is_running:
             return
 
-        logger.info("Graceful shutdown initiated. Cancelling active in-memory tasks...")
+        logger.info("Graceful shutdown initiated. Stopping Telegram bot...")
         self._is_running = False
+
+        if self.telegram_bot:
+            try:
+                await self.telegram_bot.stop()
+            except Exception as err:
+                logger.warning("Error stopping Telegram bot: %s", err)
+
+        if self._telegram_task and not self._telegram_task.done():
+            self._telegram_task.cancel()
+            try:
+                await self._telegram_task
+            except (asyncio.CancelledError, Exception):
+                pass
+
+        logger.info("Cancelling active in-memory research tasks...")
         await self.task_manager.cancel_all(timeout_seconds=5.0)
         await self.rate_limiter.reset()
         logger.info("Application shutdown complete. Zero persisted data.")
@@ -102,23 +131,27 @@ async def run_app() -> None:
 
     await runtime.start()
 
-    # Wait for shutdown signal or exit if running in headless test/script mode
     try:
-        # If no bot token is configured, exit cleanly after initialization check
-        if not settings.telegram_bot_token:
-            logger.info("No credentials provided. Bootstrap check successful.")
-            await runtime.stop()
+        # If no bot token is configured or aiogram is missing, exit cleanly
+        if not settings.telegram_bot_token or not _HAS_AIOGRAM:
+            logger.info("No credentials or aiogram available. Bootstrap check completed cleanly.")
             return
 
         await stop_event.wait()
+    except (asyncio.CancelledError, KeyboardInterrupt):
+        logger.info("Shutdown requested via user signal.")
     finally:
         await runtime.stop()
 
 
-def main() -> None:
-    """Synchronous entry point."""
-    asyncio.run(run_app())
-
-
-if __name__ == "__main__":
-    main()
+def main() -> int:
+    """Synchronous entry point with clean shutdown handling."""
+    try:
+        asyncio.run(run_app())
+        return 0
+    except (KeyboardInterrupt, SystemExit):
+        # Graceful, clean shutdown on Windows / POSIX Ctrl+C with zero traceback
+        return 0
+    except Exception as err:
+        logger.critical("Fatal application error: %s", err, exc_info=True)
+        return 1

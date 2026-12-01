@@ -60,19 +60,23 @@ class PageFetcher:
         # Step 2: Attempt Playwright fallback
         if self.playwright.is_available():
             result = await self.playwright.fetch_page(url)
-            if result.is_success or result.error_code != "PLAYWRIGHT_UNAVAILABLE":
+            if result.is_success:
                 return result
+            logger.info("Playwright failed for %s. Attempting lightweight HTTP fallback.", url)
 
         # Step 3: Lightweight in-memory HTTP fallback for simple HTML pages
         return await asyncio.to_thread(self._fetch_http_lightweight, url)
 
     def _fetch_http_lightweight(self, url: str) -> FetchedPage:
-        """Lightweight HTTP fetch for environments without headless browser binaries."""
+        """Lightweight HTTP fetch with modern browser headers and granular error classification."""
+        import urllib.error
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        }
         try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": "OpportunityScoutBot/1.0 (+https://github.com/epicsagas/opportunity-scout)"},
-            )
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=15) as resp:
                 status = resp.status
                 raw_html = resp.read().decode("utf-8", errors="replace")
@@ -86,6 +90,30 @@ class PageFetcher:
                 links=links,
                 engine_used="http_lightweight",
                 is_success=True,
+            )
+        except urllib.error.HTTPError as err:
+            logger.warning("HTTP %d error fetching %s: %s", err.code, url, err.reason)
+            error_code = f"HTTP_{err.code}"
+            if err.code == 403:
+                error_code = "HTTP_403_FORBIDDEN"
+            elif err.code == 429:
+                error_code = "HTTP_429_TOO_MANY_REQUESTS"
+            elif err.code >= 500:
+                error_code = f"HTTP_{err.code}_SERVER_ERROR"
+            return FetchedPage(
+                url=url,
+                status_code=err.code,
+                is_success=False,
+                engine_used="http_lightweight",
+                error_code=error_code,
+            )
+        except urllib.error.URLError as err:
+            logger.warning("URL/Network error fetching %s: %s", url, err.reason)
+            return FetchedPage(
+                url=url,
+                is_success=False,
+                engine_used="http_lightweight",
+                error_code=f"NETWORK_ERROR: {err.reason}",
             )
         except Exception as err:
             logger.error("HTTP fetch failed for %s: %s", url, err)

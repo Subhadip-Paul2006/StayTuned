@@ -12,4 +12,7 @@ if str(root_dir) not in sys.path:
 from app.main import main
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except (KeyboardInterrupt, SystemExit):
+        sys.exit(0)

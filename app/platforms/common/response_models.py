@@ -33,6 +33,7 @@ class ResearchResponse:
     category: Optional[str] = None
     opportunities: List[OpportunityItem] = field(default_factory=list)
     error_message: Optional[str] = None
+    warnings: List[str] = field(default_factory=list)
     execution_time_seconds: float = 0.0
     timestamp: float = field(default_factory=time.time)
 

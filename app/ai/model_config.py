@@ -14,6 +14,7 @@ class GemmaModelConfig:
     thinking_level: str = "high"
     temperature: float = 0.1  # Low temperature for factual extraction
     max_output_tokens: int = 4096
+    max_input_chars: int = 12000  # Token budgeting: ~3,000 tokens per request to remain within 16,000 TPM limit
     response_mime_type: str = "application/json"
 
 

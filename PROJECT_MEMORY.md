@@ -40,10 +40,14 @@
 - **In-Memory Request Context:** Each research job executes in a temporary, isolated, in-memory `RequestContext`. All extracted content, intermediate data, and browser artifacts are freed immediately upon request completion, cancellation, or failure.
 
 ### B. Public Multi-User Access
-- **Single Public Telegram Bot:** Configured via Telegram BotFather with a single public username.
-- **No User Allowlist:** Deprecated `TELEGRAM_ALLOWED_USER_IDS`. The bot operates with `BOT_ACCESS_MODE=public`.
-- **User Isolation:** Every user interacts with the bot independently. In-memory concurrency controls and rate limiting (`IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE`) prevent noisy neighbors without maintaining persistent profiles.
-- **Ephemeral State:** No conversational memory is carried across separate user requests.
+- **Single Public Telegram Bot:** Configured with `TELEGRAM_BOT_TOKEN` as the single server-side credential.
+- **Automatic Identity Verification via getMe:** No mandatory dependency on `TELEGRAM_BOT_USERNAME`. The bot automatically fetches, validates, and populates its public handle at startup via Telegram's `getMe` API.
+- **Zero User Allowlist:** Strict absence of developer allowlists, admin gates, or user ID restrictions. Operates with `BOT_ACCESS_MODE=public`. Anyone on Telegram can discover and interact with the bot.
+- **Strict Per-User & Per-Request Isolation:**
+  - Ephemeral FSM storage isolates filter choices per user ID.
+  - Research pagination cache is keyed strictly by `f"{chat_id}:{user_id}"`, preventing cross-user leakage in shared or parallel interactions.
+  - In-memory rate limiting (`IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE`) enforces independent sliding windows per user without persistent profiles.
+- **Ephemeral State:** No conversational memory is carried across separate user requests. Zero persistent user profiles.
 
 ### C. Dedicated AI Intelligence Layer — Google Gemma 4
 - **Model:** Google Gemma 4 26B A4B (`gemma-4-26b-a4b-it`).
@@ -240,5 +244,59 @@ telegram_Automation_Bot/
     - `app/platforms/telegram/handlers/research.py`: Interactive research trigger with non-flooding progress indicators.
     - Integration of category research, pagination, and multi-user concurrency protection.
 
-- **Full Test Suite Status:** 57 passed tests in 4.05s via `pytest tests/unit -p no:cacheprovider -v`.
-- **Final Execution Report:** Generated at [docs/loop-engineering/EXECUTION_REPORT.md](file:///D:/telegram_Automation_Bot/docs/loop-engineering/EXECUTION_REPORT.md).
+- **Full Test Suite Status (Phase 02 Baseline):** 57 passed tests in 4.05s via `pytest tests/unit -p no:cacheprovider -v`.
+- **Phase 03 (System Integration & E2E Validation — OS-007):** **COMPLETED & VERIFIED (67/67 TESTS PASSED — 57 UNIT + 10 INTEGRATION)**
+  - `docs/loop-engineering/phase-03-inspection.md`: Pre-flight inspection identified and resolved 13 integration gaps across startup, routing, async Gemma 4, browser lifecycle, and multi-user isolation.
+  - `prd/OS-007-system-integration-and-e2e-validation.md`: Defined measurable acceptance criteria for application integration; registered and completed.
+  - `app/main.py`: Full startup lifecycle wired to `TelegramBotClient` with conditional polling and graceful teardown.
+  - `app/platforms/telegram/`: Registered all 6 routers (`start`, `menu`, `categories`, `research`, `filters`, `sources`), resolved `cat:*` callback collision, implemented ephemeral filters UI, custom URL research with SSRF safety, in-memory pagination, and unhandled callback fallback.
+  - `app/ai/providers/google_gemma.py`: Non-blocking async inference via `client.aio.models.generate_content`, markdown fence stripping, and fast failure on quota exhaustion without burning retries.
+  - `app/research/browser/playwright_client.py`: Enforced `try/finally` resource cleanup, HTML parser script/style stripping, and safe link filtering.
+  - `tests/fixtures/`: Created HTML fixtures for open hackathons, closed/concluded events, and startup pitch competitions.
+  - `tests/integration/`: Created 10 automated integration tests covering end-to-end pipeline, source failure isolation, SSRF rejection, concurrent multi-user isolation, Telegram client startup, ephemeral filters, custom URLs, and pagination.
+  - **Full Test Suite Status (Phase 03):** 67 passed tests in 3.56s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -v`.
+  - **Phase 03 Execution Report:** Generated at [docs/loop-engineering/PHASE-03-EXECUTION-REPORT.md](file:///D:/telegram_Automation_Bot/docs/loop-engineering/PHASE-03-EXECUTION-REPORT.md).
+- **Phase 04 (Live Acceptance Testing & External Service Validation — OS-008):** **COMPLETED & VERIFIED (72/72 TESTS PASSED — 57 UNIT + 15 INTEGRATION)**
+  - `prd/OS-008-live-acceptance-and-provider-validation.md`: Defined acceptance criteria for external services validation, provider checks, and dependency audit.
+  - `docs/loop-engineering/PHASE-04-EXECUTION-REPORT.md`: Comprehensive execution report strictly categorizing outcomes into PASS, BLOCKED, FAIL, and NOT TESTED.
+  - **Host Environment Audit:** Validated Python 3.13.15 on Windows. Discovered and resolved Windows `aiodns` ProactorEventLoop collision in `app/ai/providers/google_gemma.py` by dynamically routing through `asyncio.to_thread` on Windows while keeping `client.aio` on POSIX systems.
+  - **Live Google Gemma 4 Validation:** Verified API endpoint connection to `generativelanguage.googleapis.com` for model `gemma-4-26b-a4b-it`. API returned HTTP 403 Forbidden ("not allowed by policy"), accurately diagnosing GCP project key restrictions. Added fast-fail handling in `app/ai/client.py` and `app/ai/providers/google_gemma.py` to prevent retry churn on policy denials.
+  - **Public Source Catalog & Scraping Reality:** Verified all 6 categories populated in `app/sources/default_sources.yaml`. Live probes of Devpost, MLH, and Unstop returned HTTP 403 Forbidden due to Cloudflare anti-bot mechanisms, confirming full browser automation (Playwright/Obscura) is strictly required in production.
+  - **SSRF Hardening:** Hardened `app/utils/urls.py` `is_safe_url()` against `.internal`, `.local`, `metadata.google.internal`, and `instance-data`.
+  - **Obscura Gate Enforcement:** Confirmed `.test-artifacts/` absence keeps Obscura gated under `OBSCURA_UNVERIFIED_PENDING_POC` with Playwright fallback.
+  - **Ten No-Persistence Invariants:** Re-verified 100% adherence (zero disk databases, zero Redis, zero saved user state).
+  - **Full Test Suite Status (Phase 04 Baseline):** 72 passed tests in 4.24s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -v`.
+- **Task 09 (Public Multi-User Telegram Bot & Strict Isolation):** **COMPLETED & VERIFIED (77/77 TESTS PASSED — 57 UNIT + 20 INTEGRATION)**
+  - Removed mandatory dependency on `TELEGRAM_BOT_USERNAME`. `TELEGRAM_BOT_TOKEN` is the single server-side bot credential.
+  - Added `verify_identity()` in `app/platforms/telegram/client.py` using Telegram `getMe` API to automatically retrieve and verify bot identity.
+  - Verified complete absence of hardcoded developer allowlists, admin gates, or user ID blocks.
+  - Implemented strict multi-user pagination cache isolation in `app/platforms/telegram/handlers/research.py` keyed by `f"{chat_id}:{user_id}"`.
+  - Added `tests/integration/test_public_multi_user.py` validating independent multi-user `/start`, FSM filter isolation, pagination isolation, independent rate-limiting, and startup without `TELEGRAM_BOT_USERNAME`.
+  - **Full Test Suite Status (Current):** 77 passed tests in 3.86s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -v`.
+- **Task 10 (Telegram User Journey & Functional Validation — OS-009):** **COMPLETED & VERIFIED (85/85 TESTS PASSED — 57 UNIT + 28 INTEGRATION)**
+  - `prd/OS-009-telegram-user-journey-validation.md`: Defined functional criteria for all 5 main menu buttons and live research pipeline.
+  - `docs/loop-engineering/PHASE-05-EXECUTION-REPORT.md`: Comprehensive execution report with manual checklist for verified bot `@Timepazz_Bot`.
+  - **Browse Categories:** Verified all 6 categories initiate research (`cat:<category>`) and produce formatted cards or diagnostics.
+  - **Quick Research All:** Verified broad multi-source research across all categories without filtering.
+  - **Custom URL Research:** Hardened `app/utils/urls.py` `is_safe_url()` with DNS resolution SSRF validation; added filter inheritance, memory cleanup, and pagination.
+  - **Ephemeral Filters Wire-Up:** Repaired disconnect by connecting `RequestContext.filters` to `ResearchOrchestrator.execute_research`; added online/offline/hybrid mode cycling.
+  - **Transparent Error & Diagnostic Reporting:** Enhanced `format_research_response` and `ResearchResponse.warnings` to surface provider WAF/policy errors honestly.
+  - **About & Privacy:** Updated to accurately reflect stateless in-memory execution and external processing boundaries.
+  - **Full Test Suite Status (Current):** 85 passed tests in 3.74s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -v`.
+- **Task 11 (Telegram Callback Reliability & Clean Shutdown — OS-010):** **COMPLETED & VERIFIED (95/95 TESTS PASSED — 57 UNIT + 38 INTEGRATION)**
+  - `prd/OS-010-telegram-callback-reliability-and-clean-shutdown.md`: Diagnosed and resolved inline button expiration warnings and Windows Ctrl+C tracebacks.
+  - `docs/loop-engineering/PHASE-06-EXECUTION-REPORT.md`: Comprehensive execution report detailing root cause analysis and verification.
+  - **Fallback Router Isolation:** Resolved root dispatcher priority collision by encapsulating `fallback_callback` inside a dedicated `Router(name="fallback")` included last. Valid functional routers (`start`, `menu`, `filters`, `sources`, `research`, `categories`) now evaluate first; unknown actions trigger a polite alert.
+  - **Callback Diagnostics Middleware:** Added `CallbackDiagnosticsMiddleware` to log action identifier, handler, outcome, and duration in ms without leaking secrets.
+  - **Prompt Acknowledgements:** Verified immediate `answer()` calls to dismiss button loading spinners before asynchronous operations.
+  - **Clean Windows / Python 3.13 Shutdown:** Handled `KeyboardInterrupt` in `app/main.py` and `scripts/run_bot.py`. Graceful termination cancels active tasks, stops polling, closes sessions, and returns code 0 with zero traceback.
+  - **Full Test Suite Status (Phase 06):** 95 passed tests in 20.25s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -v`.
+- **Task 12 (Research Pipeline Reliability & External Provider Resilience — OS-011):** **COMPLETED & VERIFIED (108/108 TESTS PASSED — 57 UNIT + 51 INTEGRATION)**
+  - `prd/OS-011-research-pipeline-reliability-and-provider-resilience.md`: Defined criteria for Playwright runtime readiness, anti-bot source classification, Gemma 4 token budgeting, 503 backoff, and 429 circuit breaker.
+  - `docs/loop-engineering/PHASE-07-EXECUTION-REPORT.md`: Comprehensive execution report detailing browser diagnostics, source probes, and quota resilience.
+  - **Playwright Runtime Readiness & Diagnostics (R1):** Implemented `check_browser_readiness()` in `app/research/browser/playwright_client.py`. When Chromium is missing, returns actionable error code `PLAYWRIGHT_BROWSER_NOT_INSTALLED` and guidance: `playwright install chromium`. Configured modern desktop browser user-agent and viewport.
+  - **Source Fetching Reliability & Error Classification (R2):** Probed Devpost, MLH, Unstop, and Startup India. Differentiated WAF 403 blocks from upstream server errors; zero CAPTCHA bypasses; zero fabricated data.
+  - **Gemma 4 Quota Management & Availability (R3):** Preserved `gemma-4-26b-a4b-it`. Enforced strict input-token budgeting (`ai_max_input_chars: 12000`, ~3,000 tokens) in `GoogleGemmaProvider` to comfortably fit the 16,000 TPM limit. Handled transient 503 with exponential backoff retries. Implemented volatile in-memory `AICircuitBreaker` in `app/ai/circuit_breaker.py` that immediately trips on 429 quota exhaustion and fast-fails downstream requests during cooldown (default 60s).
+  - **Pre-Filtering & Partial Results (R4 & R5):** In `ResearchOrchestrator`, scanned pages for bot challenges and opportunity keywords prior to AI invocation, saving 100% of token quota on blocked/irrelevant pages. Healthy sources continue when one fails, surfacing honest provider notices in Telegram without fabricating data.
+  - **Ten No-Persistence Invariants:** Confirmed 100% volatile RAM execution (zero disk databases, zero Redis).
+  - **Full Test Suite Status (Current):** 108 passed tests in 27.98s via `python -m pytest tests/unit tests/integration -p no:cacheprovider -q`.
