@@ -106,11 +106,14 @@ class SourceConfig:
             return False
         if self.is_manual_link_only:
             return False
-        if self.access_method == SourceAccessMethod.DISABLED_NEEDS_REVIEW.value:
+        if self.access_method in (
+            SourceAccessMethod.DISABLED_NEEDS_REVIEW.value,
+            SourceAccessMethod.DISCOVERY_ONLY.value,
+        ):
             return False
         if self.access_method not in AUTOMATED_FETCH_ACCESS_METHODS:
             return False
-        if (self.health_status or "").lower().strip() in ("disabled", "manual_only", "sunset"):
+        if (self.health_status or "").lower().strip() in ("disabled", "manual_only", "sunset", "rejected"):
             return False
         if _is_sunset_url(self.url) or _is_sunset_url(self.canonical_base_url):
             return False

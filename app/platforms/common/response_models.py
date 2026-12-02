@@ -4,7 +4,17 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import List, Optional
+
+
+class JobStatus(str, Enum):
+    """Terminal lifecycle states for a research job (OS-015)."""
+
+    COMPLETED = "COMPLETED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
 
 
 @dataclass
@@ -36,6 +46,11 @@ class ResearchResponse:
     warnings: List[str] = field(default_factory=list)
     execution_time_seconds: float = 0.0
     timestamp: float = field(default_factory=time.time)
+    status: str = JobStatus.COMPLETED.value
+    sources_selected: int = 0
+    sources_succeeded: int = 0
+    sources_failed: int = 0
+    ai_requests_made: int = 0
 
     @property
     def total_count(self) -> int:
@@ -43,4 +58,7 @@ class ResearchResponse:
 
     @property
     def is_success(self) -> bool:
-        return self.error_message is None
+        return self.error_message is None and self.status in (
+            JobStatus.COMPLETED.value,
+            JobStatus.PARTIAL.value,
+        )

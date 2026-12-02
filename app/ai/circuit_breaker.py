@@ -23,6 +23,7 @@ class AICircuitBreaker:
         self._tripped_until: float = 0.0
         self._trip_reason: str = ""
         self._trip_count: int = 0
+        self._consecutive_failures: int = 0
 
     def is_open(self) -> bool:
         """Return True if circuit breaker is open (blocking requests during cooldown)."""
@@ -64,9 +65,38 @@ class AICircuitBreaker:
             remaining = self._tripped_until - time.monotonic()
             return max(0.0, remaining)
 
+    def record_transient_failure(
+        self,
+        threshold: int = 2,
+        cooldown_seconds: Optional[float] = None,
+        reason: str = "",
+    ) -> bool:
+        """Record a transient failure (e.g., 503/timeout) and trip if threshold is reached."""
+        with self._lock:
+            self._consecutive_failures += 1
+            if self._consecutive_failures < max(1, threshold):
+                return False
+            duration = (
+                cooldown_seconds
+                if (cooldown_seconds is not None and cooldown_seconds > 0)
+                else self.default_cooldown_seconds
+            )
+            self._tripped_until = time.monotonic() + duration
+            self._trip_reason = reason or "Repeated AI transient failures (503/timeout)"
+            self._trip_count += 1
+            self._consecutive_failures = 0
+            logger.warning(
+                "AI_CIRCUIT_BREAKER_TRIPPED: Requests suppressed for %.1fs after %d failures. Reason: %s",
+                duration,
+                threshold,
+                self._trip_reason,
+            )
+            return True
+
     def record_success(self) -> None:
         """Record successful invocation."""
         with self._lock:
+            self._consecutive_failures = 0
             if self._tripped_until > 0.0 and time.monotonic() >= self._tripped_until:
                 self._tripped_until = 0.0
                 self._trip_reason = ""
@@ -76,6 +106,7 @@ class AICircuitBreaker:
         with self._lock:
             self._tripped_until = 0.0
             self._trip_reason = ""
+            self._consecutive_failures = 0
 
 
 # Shared singleton instance in volatile memory

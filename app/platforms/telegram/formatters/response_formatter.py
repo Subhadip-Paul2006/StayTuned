@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 from typing import List
 
-from app.platforms.common.response_models import OpportunityItem, ResearchResponse
+from app.platforms.common.response_models import JobStatus, OpportunityItem, ResearchResponse
 from app.utils.urls import is_safe_url
 
 MAX_TELEGRAM_MESSAGE_LENGTH = 4096
@@ -50,6 +50,9 @@ def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
 
 def format_research_response(response: ResearchResponse, page: int = 1, page_size: int = 3) -> str:
     """Format a paginated research response message within Telegram length limits."""
+    if response.status == JobStatus.CANCELLED.value:
+        return "🛑 <b>Research Cancelled</b>\n\n<i>This search was cancelled. Tap Retry to start again.</i>"
+
     if not response.is_success:
         err = html.escape(response.error_message or "An unexpected research error occurred.")
         return f"❌ <b>Research Failed</b>\n\n{err}\n\n<i>Please try again shortly.</i>"
@@ -73,8 +76,9 @@ def format_research_response(response: ResearchResponse, page: int = 1, page_siz
     end_idx = start_idx + page_size
     items_slice = response.opportunities[start_idx:end_idx]
 
+    partial_tag = " (Partial)" if response.status == JobStatus.PARTIAL.value else ""
     header = (
-        f"🚀 <b>Opportunity Scout Results</b>"
+        f"🚀 <b>Opportunity Scout Results{partial_tag}</b>"
         f" ({response.total_count} found, showing {start_idx + 1}-{min(end_idx, response.total_count)})\n"
         f"⏱ <i>Execution time: {response.execution_time_seconds:.2f}s</i>\n\n"
     )

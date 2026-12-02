@@ -5,8 +5,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import List, Optional
+from typing import Any, Awaitable, Callable, Dict, List, Optional
 
+from app.ai.circuit_breaker import AICircuitBreaker
 from app.ai.client import AIClient
 from app.ai.schemas.opportunity_output import ExtractedOpportunity
 from app.config.settings import Settings, get_settings
@@ -15,7 +16,7 @@ from app.freshness.checker import FreshnessChecker
 from app.opportunities.deduplication import OpportunityDeduplicator
 from app.opportunities.enums import get_family_for_subtype
 from app.opportunities.schemas import FilterCriteria, Opportunity
-from app.platforms.common.response_models import OpportunityItem, ResearchResponse
+from app.platforms.common.response_models import JobStatus, OpportunityItem, ResearchResponse
 from app.research.extractors import DeterministicExtractorRegistry
 from app.research.fetchers import PageFetcher
 from app.runtime.cleanup import cleanup_request
@@ -52,14 +53,31 @@ class ResearchOrchestrator:
         self,
         context: RequestContext,
         filter_criteria: Optional[FilterCriteria] = None,
+        progress_callback: Optional[Callable[[str], Awaitable[None]]] = None,
     ) -> ResearchResponse:
-        """Run the end-to-end stateless research pipeline for a request context (OS-012 §13)."""
+        """Run the end-to-end bounded stateless research pipeline for a request context (OS-012, OS-015)."""
         start_time = time.time()
-        logger.info("RESEARCH_RUN_STARTED: %s", context.request_id)
+        logger.info("RESEARCH_RUN_STARTED: %s (category=%s)", context.request_id, context.category)
+
+        async def _emit_progress(stage: str) -> None:
+            if progress_callback is None:
+                return
+            try:
+                await progress_callback(stage)
+            except Exception as cb_err:
+                logger.debug("Progress callback error (non-fatal): %s", cb_err)
+
+        cat_label = (
+            "hackathon"
+            if (context.category or "").lower() == "hackathons"
+            else (context.category or "verified").replace("_", " ")
+        )
 
         try:
+            await _emit_progress(f"Selecting {cat_label} sources")
+
             # 1. Resolve automated-fetch eligible sources for requested category + custom URLs
-            # Do not automatically scrape MANUAL_LINK_ONLY or DISABLED_NEEDS_REVIEW sources
+            # Excludes MANUAL_LINK_ONLY, DISCOVERY_ONLY, DISABLED_NEEDS_REVIEW, and sunset sources
             sources = self.registry.get_sources_for_request(
                 context=context,
                 category=context.category,
@@ -73,29 +91,117 @@ class ResearchOrchestrator:
                     opportunities=[],
                     warnings=[],
                     execution_time_seconds=time.time() - start_time,
+                    status=JobStatus.COMPLETED.value,
+                    sources_selected=0,
                 )
 
-            # 2. Concurrency-limited source crawling
+            if context.is_cancelled:
+                return ResearchResponse(
+                    request_id=context.request_id,
+                    category=context.category,
+                    opportunities=[],
+                    error_message="Research job was cancelled.",
+                    execution_time_seconds=time.time() - start_time,
+                    status=JobStatus.CANCELLED.value,
+                    sources_selected=len(sources),
+                )
+
+            await _emit_progress("Fetching selected sources")
+
+            # 2. Bounded concurrency + per-source timeout + overall job deadline
             warnings: List[str] = []
-            max_concurrent = min(len(sources), self.settings.research_max_concurrent_sources)
+            source_timeout = float(getattr(self.settings, "research_source_timeout_seconds", 15.0))
+            job_deadline = float(getattr(self.settings, "research_job_deadline_seconds", 45.0))
+            max_concurrent = min(len(sources), max(1, self.settings.research_max_concurrent_sources))
             sem = asyncio.Semaphore(max_concurrent)
 
+            job_ai_state: Dict[str, Any] = {
+                "requests_made": 0,
+                "max_requests": int(getattr(self.settings, "ai_max_requests_per_job", 3)),
+                "lock": asyncio.Lock(),
+            }
+            sources_succeeded = 0
+            sources_failed = 0
+
             async def process_source(source: SourceConfig) -> List[Opportunity]:
+                nonlocal sources_succeeded, sources_failed
                 async with sem:
                     if context.is_cancelled:
                         return []
-                    return await self._research_single_source(source, context, warnings=warnings)
+                    try:
+                        opps = await asyncio.wait_for(
+                            self._research_single_source(
+                                source, context, warnings=warnings, job_ai_state=job_ai_state
+                            ),
+                            timeout=source_timeout,
+                        )
+                        sources_succeeded += 1
+                        return opps
+                    except asyncio.TimeoutError:
+                        sources_failed += 1
+                        warn_msg = f"{source.name}: Source timed out after {source_timeout:.0f}s"
+                        logger.warning("SOURCE_TIMEOUT: %s (%s)", source.id, warn_msg)
+                        warnings.append(warn_msg)
+                        return []
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as src_err:
+                        sources_failed += 1
+                        warn_msg = f"{source.name}: Source processing error ({type(src_err).__name__})"
+                        logger.error("SOURCE_ERROR: %s - %s", source.id, src_err)
+                        warnings.append(warn_msg)
+                        return []
 
-            source_tasks = [process_source(s) for s in sources]
-            results_nested = await asyncio.gather(*source_tasks, return_exceptions=True)
+            source_tasks = [asyncio.create_task(process_source(s), name=f"src_{s.id}") for s in sources]
+            done, pending = await asyncio.wait(source_tasks, timeout=job_deadline)
+
+            deadline_reached = len(pending) > 0
+            if pending:
+                logger.warning(
+                    "RESEARCH_JOB_DEADLINE_REACHED: %s after %.1fs (%d pending sources cancelled)",
+                    context.request_id,
+                    job_deadline,
+                    len(pending),
+                )
+                for p in pending:
+                    p.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+                sources_failed += len(pending)
+                warnings.append(
+                    f"Reached {job_deadline:.0f}s time limit; skipped {len(pending)} slow source(s)."
+                )
+
+            if context.is_cancelled:
+                return ResearchResponse(
+                    request_id=context.request_id,
+                    category=context.category,
+                    opportunities=[],
+                    error_message="Research job was cancelled.",
+                    warnings=warnings,
+                    execution_time_seconds=time.time() - start_time,
+                    status=JobStatus.CANCELLED.value,
+                    sources_selected=len(sources),
+                    sources_succeeded=sources_succeeded,
+                    sources_failed=sources_failed,
+                    ai_requests_made=job_ai_state["requests_made"],
+                )
+
+            await _emit_progress("Extracting opportunities")
 
             all_raw_opps: List[Opportunity] = []
-            for res in results_nested:
-                if isinstance(res, list):
-                    all_raw_opps.extend(res)
-                elif isinstance(res, Exception):
-                    logger.error("Source processing error: %s", res)
-                    warnings.append(f"Source processing error: {res}")
+            for task in done:
+                if task.cancelled():
+                    continue
+                exc = task.exception()
+                if exc is not None:
+                    logger.error("Source task exception: %s", exc)
+                    warnings.append(f"Source processing error: {exc}")
+                else:
+                    res = task.result()
+                    if isinstance(res, list):
+                        all_raw_opps.extend(res)
+
+            await _emit_progress("Verifying eligibility and deadlines")
 
             # 3. Intra-run deduplication (prefers official organiser authority over aggregators)
             deduped_opps = self.deduplicator.deduplicate(all_raw_opps)
@@ -131,6 +237,8 @@ class ResearchOrchestrator:
 
             filtered_opps = self.filters.apply(verified_opps, criteria)
 
+            await _emit_progress("Preparing results")
+
             # 6. Map to DTOs
             items = [
                 OpportunityItem(
@@ -151,11 +259,30 @@ class ResearchOrchestrator:
             ]
 
             elapsed = time.time() - start_time
+            if deadline_reached:
+                if items:
+                    final_status = JobStatus.PARTIAL.value
+                    err_msg = None
+                else:
+                    final_status = JobStatus.FAILED.value
+                    err_msg = (
+                        f"Research reached the {job_deadline:.0f}s time limit before verified "
+                        "opportunities could be retrieved."
+                    )
+            else:
+                final_status = JobStatus.COMPLETED.value
+                err_msg = None
+
             logger.info(
-                "RESEARCH_RUN_COMPLETED: %s, found=%d, verified=%d, elapsed=%.2fs",
+                "RESEARCH_RUN_%s: %s, selected=%d, succeeded=%d, failed=%d, found=%d, verified=%d, ai_reqs=%d, elapsed=%.2fs",
+                final_status,
                 context.request_id,
+                len(sources),
+                sources_succeeded,
+                sources_failed,
                 len(all_raw_opps),
                 len(items),
+                job_ai_state["requests_made"],
                 elapsed,
             )
 
@@ -163,10 +290,26 @@ class ResearchOrchestrator:
                 request_id=context.request_id,
                 category=context.category,
                 opportunities=items,
+                error_message=err_msg,
                 warnings=warnings,
                 execution_time_seconds=elapsed,
+                status=final_status,
+                sources_selected=len(sources),
+                sources_succeeded=sources_succeeded,
+                sources_failed=sources_failed,
+                ai_requests_made=job_ai_state["requests_made"],
             )
 
+        except asyncio.CancelledError:
+            logger.info("RESEARCH_RUN_CANCELLED: %s", context.request_id)
+            return ResearchResponse(
+                request_id=context.request_id,
+                category=context.category,
+                opportunities=[],
+                error_message="Research job was cancelled.",
+                execution_time_seconds=time.time() - start_time,
+                status=JobStatus.CANCELLED.value,
+            )
         except Exception as err:
             logger.error("RESEARCH_RUN_FAILED: %s - %s", context.request_id, err)
             return ResearchResponse(
@@ -175,6 +318,7 @@ class ResearchOrchestrator:
                 opportunities=[],
                 error_message=str(err),
                 execution_time_seconds=time.time() - start_time,
+                status=JobStatus.FAILED.value,
             )
         finally:
             cleanup_request(context)
@@ -184,6 +328,7 @@ class ResearchOrchestrator:
         source: SourceConfig,
         context: RequestContext,
         warnings: Optional[List[str]] = None,
+        job_ai_state: Optional[Dict[str, Any]] = None,
     ) -> List[Opportunity]:
         """Fetch, parse, and extract opportunities from a single website source."""
         if not source.can_auto_fetch:
@@ -289,10 +434,36 @@ class ResearchOrchestrator:
             ]
 
         extracted_items: List[ExtractedOpportunity] = []
+        breaker = getattr(self.ai, "circuit_breaker", None)
+        breaker_available = (
+            breaker.is_available()
+            if isinstance(breaker, AICircuitBreaker)
+            else True
+        )
+
+        async def _consume_ai_budget() -> bool:
+            if job_ai_state is None:
+                return True
+            lock = job_ai_state.get("lock")
+            if lock is not None:
+                async with lock:
+                    if job_ai_state["requests_made"] >= job_ai_state["max_requests"]:
+                        return False
+                    job_ai_state["requests_made"] += 1
+                    return True
+            if job_ai_state["requests_made"] >= job_ai_state["max_requests"]:
+                return False
+            job_ai_state["requests_made"] += 1
+            return True
+
         if det_items:
             extracted_items = det_items
-            if self.settings.ai_enabled and self.settings.gemini_api_key:
-                if not self.ai.circuit_breaker.is_available():
+            if (
+                self.settings.ai_enabled
+                and self.settings.gemini_api_key
+                and self._needs_ai_enrichment(det_items)
+            ):
+                if not breaker_available:
                     diag = (
                         f"{source.name}: AI enrichment unavailable (circuit breaker active); "
                         "delivered deterministic structured extraction."
@@ -300,6 +471,11 @@ class ResearchOrchestrator:
                     logger.info("AI_ENRICHMENT_SKIPPED: %s", diag)
                     if warnings is not None and diag not in warnings:
                         warnings.append(diag)
+                elif not await _consume_ai_budget():
+                    logger.info(
+                        "AI_ENRICHMENT_SKIPPED_BUDGET: %s (per-job AI budget reached)",
+                        source.id,
+                    )
                 else:
                     extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
                     if extraction.opportunities:
@@ -315,18 +491,31 @@ class ResearchOrchestrator:
                             warnings.append(diag)
         else:
             # Extract opportunities via AI layer when no deterministic structure matched
-            extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
-            if extraction.reasoning_summary and warnings is not None:
-                sum_lower = extraction.reasoning_summary.lower()
-                if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
-                    quota_warn = (
-                        "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
-                    )
-                    if quota_warn not in warnings:
-                        warnings.append(quota_warn)
-                elif "forbidden" in sum_lower:
-                    warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
-            extracted_items = extraction.opportunities
+            if not breaker_available:
+                logger.info("AI_EXTRACTION_SKIPPED_BREAKER: %s", source.id)
+                if warnings is not None:
+                    diag = f"{source.name}: AI extraction skipped (provider temporarily unavailable)."
+                    if diag not in warnings:
+                        warnings.append(diag)
+            elif not await _consume_ai_budget():
+                logger.info("AI_EXTRACTION_SKIPPED_BUDGET: %s (per-job AI budget reached)", source.id)
+                if warnings is not None:
+                    diag = f"{source.name}: AI extraction skipped (per-job AI request budget reached)."
+                    if diag not in warnings:
+                        warnings.append(diag)
+            else:
+                extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
+                if extraction.reasoning_summary and warnings is not None:
+                    sum_lower = extraction.reasoning_summary.lower()
+                    if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
+                        quota_warn = (
+                            "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
+                        )
+                        if quota_warn not in warnings:
+                            warnings.append(quota_warn)
+                    elif "forbidden" in sum_lower:
+                        warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
+                extracted_items = extraction.opportunities
 
         opps: List[Opportunity] = []
         for item in extracted_items:
@@ -381,6 +570,23 @@ class ResearchOrchestrator:
             )
 
         return opps
+
+    @staticmethod
+    def _needs_ai_enrichment(det_items: List[ExtractedOpportunity]) -> bool:
+        """Return True only when deterministic candidates are missing key user-facing fields."""
+        key_fields = (
+            "registration_deadline",
+            "prize_pool",
+            "eligibility",
+            "participation_mode",
+            "location",
+        )
+        for item in det_items:
+            for field_name in key_fields:
+                val = getattr(item, field_name, "Unknown")
+                if val in ("Unknown", "", None):
+                    return True
+        return False
 
     @staticmethod
     def _enrich_deterministic_items(

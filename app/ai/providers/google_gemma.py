@@ -91,7 +91,8 @@ class GoogleGemmaProvider:
         }
 
         attempts = 0
-        max_retries = max(1, self.settings.ai_max_retries)
+        # Bounded retry for 503: at most 1 retry to avoid cascading delays/token waste
+        max_503_retries = min(1, max(0, self.settings.ai_max_retries))
 
         while True:
             try:
@@ -132,18 +133,20 @@ class GoogleGemmaProvider:
                 return ExtractionResult(opportunities=[], reasoning_summary="Parse failure: invalid JSON from model.")
             except Exception as err:
                 err_str = str(err).lower()
-                # 1. 503 Service Unavailable / Model Overloaded: Exponential backoff retry
-                if ("503" in err_str or "unavailable" in err_str or "overloaded" in err_str) and attempts < max_retries:
-                    attempts += 1
-                    delay = 1.0 * (2 ** (attempts - 1)) + 0.2
-                    logger.warning(
-                        "Gemma 4 service unavailable (503/overloaded). Retrying in %.2fs (attempt %d/%d)...",
-                        delay,
-                        attempts,
-                        max_retries,
-                    )
-                    await asyncio.sleep(delay)
-                    continue
+                # 1. 503 Service Unavailable / Model Overloaded: Single bounded retry, then fail fast
+                if ("503" in err_str or "unavailable" in err_str or "overloaded" in err_str):
+                    if attempts < max_503_retries:
+                        attempts += 1
+                        delay = 1.0
+                        logger.warning(
+                            "Gemma 4 service unavailable (503/overloaded). Retrying once in %.2fs (attempt %d/%d)...",
+                            delay,
+                            attempts,
+                            max_503_retries,
+                        )
+                        await asyncio.sleep(delay)
+                        continue
+                    raise GemmaProviderError(f"AI service unavailable (503): {err}") from err
 
                 # 2. 429 Resource Exhausted / Quota: Immediate circuit breaker trip
                 if "429" in err_str or "quota" in err_str or "resource_exhausted" in err_str:

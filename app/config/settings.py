@@ -48,9 +48,13 @@ class Settings:
     ai_max_concurrent_requests: int = 2
     ai_max_input_chars: int = 12000  # Token budget: ~3,000 tokens per request to respect 16k TPM limit
     ai_circuit_breaker_cooldown_seconds: float = 60.0
+    ai_max_requests_per_job: int = 3
+    ai_circuit_breaker_503_threshold: int = 2
 
     # Research Engine
     research_request_timeout_seconds: int = 30
+    research_source_timeout_seconds: float = 15.0
+    research_job_deadline_seconds: float = 45.0
     research_delay_between_requests_seconds: float = 2.0
     research_max_concurrent_sources: int = 3
     research_max_pages_per_source: int = 10
@@ -114,8 +118,16 @@ class Settings:
             raise ConfigurationError("AI_MAX_RETRIES must be non-negative.")
         if self.ai_max_concurrent_requests <= 0:
             raise ConfigurationError("AI_MAX_CONCURRENT_REQUESTS must be greater than 0.")
+        if self.ai_max_requests_per_job < 0:
+            raise ConfigurationError("AI_MAX_REQUESTS_PER_JOB must be non-negative.")
+        if self.ai_circuit_breaker_503_threshold <= 0:
+            raise ConfigurationError("AI_CIRCUIT_BREAKER_503_THRESHOLD must be greater than 0.")
         if self.research_request_timeout_seconds <= 0:
             raise ConfigurationError("RESEARCH_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
+        if self.research_source_timeout_seconds <= 0:
+            raise ConfigurationError("RESEARCH_SOURCE_TIMEOUT_SECONDS must be greater than 0.")
+        if self.research_job_deadline_seconds <= 0:
+            raise ConfigurationError("RESEARCH_JOB_DEADLINE_SECONDS must be greater than 0.")
         if self.research_delay_between_requests_seconds < 0:
             raise ConfigurationError("RESEARCH_DELAY_BETWEEN_REQUESTS_SECONDS must be non-negative.")
         if self.research_max_concurrent_sources <= 0:
@@ -192,7 +204,11 @@ def load_settings_from_env() -> Settings:
         ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 60),
         ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 2),
         ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
+        ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 3),
+        ai_circuit_breaker_503_threshold=_parse_int(os.getenv("AI_CIRCUIT_BREAKER_503_THRESHOLD"), 2),
         research_request_timeout_seconds=_parse_int(os.getenv("RESEARCH_REQUEST_TIMEOUT_SECONDS"), 30),
+        research_source_timeout_seconds=_parse_float(os.getenv("RESEARCH_SOURCE_TIMEOUT_SECONDS"), 15.0),
+        research_job_deadline_seconds=_parse_float(os.getenv("RESEARCH_JOB_DEADLINE_SECONDS"), 45.0),
         research_delay_between_requests_seconds=_parse_float(
             os.getenv("RESEARCH_DELAY_BETWEEN_REQUESTS_SECONDS"), 2.0
         ),

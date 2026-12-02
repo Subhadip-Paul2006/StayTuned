@@ -1,7 +1,7 @@
 # PROJECT MEMORY — OPPORTUNITY SCOUT
 
 **Canonical Project Memory**  
-*Last Updated: Phase 10 — OS-014 Deterministic Source Extraction & Live Opportunity Delivery*
+*Last Updated: Phase 11 — OS-015 Hackathon-Only Research Isolation & Bounded Job Completion*
 
 ---
 
@@ -98,6 +98,13 @@
   - **PRD & Report:** [prd/OS-014-deterministic-extraction-and-live-opportunity-delivery.md](prd/OS-014-deterministic-extraction-and-live-opportunity-delivery.md), [docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md).
   - **Key Outcomes:**
     - Added `DeterministicExtractor` protocol, `SchemaOrgEventExtractor` (JSON-LD), `DeterministicExtractorRegistry`, and 5 deterministic adapters (`devfolio`, `hackindia`, `unstop`, `hack2skill`, `ukri_innovate_uk`) in `app/research/extractors/`.
+- **Phase 11 (OS-015 Hackathon-Only Research Isolation & Bounded Job Completion):** **COMPLETED & VERIFIED (140/140 MOCKED AUTOMATED TESTS PASSED)**
+  - **PRD & Report:** [prd/OS-015-hackathon-isolation-and-bounded-job-completion.md](prd/OS-015-hackathon-isolation-and-bounded-job-completion.md), [docs/loop-engineering/PHASE-11-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-11-EXECUTION-REPORT.md).
+  - **Key Outcomes:**
+    - Excluded `DISCOVERY_ONLY` and `rejected` sources from automated fetching (`can_auto_fetch`); Hackathons research selects strictly 13 active hackathon sources and excludes 36 non-hackathon/discovery/manual/sunset sources.
+    - Added configurable per-source timeout (`15.0s`), overall job deadline (`45.0s`), and terminal `JobStatus` states (`COMPLETED`, `PARTIAL`, `FAILED`, `CANCELLED`).
+    - Eliminated nested 503 retries, added 503/timeout circuit breaker tripping (`ai_circuit_breaker_503_threshold=2`), and capped per-job Gemini requests (`ai_max_requests_per_job=3`).
+    - Replaced indefinite Telegram progress text with throttled stage-based updates and guaranteed final-response replacement with a `Retry` keyboard.
     - Extended `FetchedPage` with in-memory `raw_html` and added Playwright `networkidle` SPA hydration wait + HTTP `>= 400` status handling.
     - Integrated deterministic extraction into `ResearchOrchestrator` with Gemma 4 `503`/circuit-breaker resilience diagnostics while preserving `EvidenceValidator`, `FreshnessChecker`, `OpportunityDeduplicator`, and `FilterEngine`.
     - Verified live deterministic delivery across all 5 sources (`devfolio`, `hackindia`, `unstop`, `hack2skill`, `ukri_innovate_uk`) and end-to-end `ResearchOrchestrator` -> Telegram formatting for `grants` (`10` open) and `hackathons` (`21` open) even during upstream Gemma 4 `503 UNAVAILABLE`.

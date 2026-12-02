@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Awaitable, Callable, Optional
 
 from app.config.settings import Settings, get_settings
 from app.opportunities.schemas import FilterCriteria
@@ -27,6 +27,13 @@ class ResearchService(ResearchServiceProtocol):
         self,
         context: RequestContext,
         filter_criteria: Optional[FilterCriteria] = None,
+        progress_callback: Optional[Callable[[str], Awaitable[None]]] = None,
     ) -> ResearchResponse:
         """Run research for the provided request context."""
+        if progress_callback is not None:
+            return await self.orchestrator.execute_research(
+                context,
+                filter_criteria=filter_criteria,
+                progress_callback=progress_callback,
+            )
         return await self.orchestrator.execute_research(context, filter_criteria=filter_criteria)

@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+import html
+import inspect
 import logging
+import time
 from typing import Any, Dict, Optional
 
 from app.platforms.common.request_context import RequestContext
-from app.platforms.common.response_models import ResearchResponse
+from app.platforms.common.response_models import JobStatus, ResearchResponse
 from app.platforms.telegram.formatters.response_formatter import format_research_response
 from app.platforms.telegram.keyboards.pagination import get_pagination_keyboard
 from app.runtime.cleanup import cleanup_request
@@ -18,7 +22,8 @@ logger = logging.getLogger("opportunity_scout.telegram.handlers.research")
 try:
     from aiogram import F, Router
     from aiogram.fsm.context import FSMContext
-    from aiogram.types import CallbackQuery
+    from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+    from aiogram.utils.keyboard import InlineKeyboardBuilder
     _HAS_AIOGRAM = True
 except ImportError:
     _HAS_AIOGRAM = False
@@ -43,6 +48,60 @@ def get_rate_limiter() -> RateLimiter:
     if _GLOBAL_RATE_LIMITER is None:
         _GLOBAL_RATE_LIMITER = RateLimiter(max_requests_per_minute=10)
     return _GLOBAL_RATE_LIMITER
+
+
+def get_retry_keyboard(category: Optional[str]) -> Any:
+    """Build an inline keyboard with a Retry button for failed or empty results."""
+    retry_cb = f"cat:{category}" if category else "menu:research_all"
+    if _HAS_AIOGRAM:
+        builder = InlineKeyboardBuilder()
+        builder.button(text="🔄 Retry", callback_data=retry_cb)
+        builder.button(text="🎯 Categories", callback_data="menu:categories")
+        builder.button(text="🏠 Main Menu", callback_data="menu:main")
+        builder.adjust(2, 1)
+        return builder.as_markup()
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "🔄 Retry", "callback_data": retry_cb},
+                {"text": "🎯 Categories", "callback_data": "menu:categories"},
+            ],
+            [{"text": "🏠 Main Menu", "callback_data": "menu:main"}],
+        ]
+    }
+
+
+async def _safe_edit_text(
+    message: Any,
+    text: str,
+    reply_markup: Any = None,
+    parse_mode: str = "HTML",
+    allow_answer_fallback: bool = False,
+) -> bool:
+    """Safely edit a Telegram message, handling Telegram API edit errors gracefully."""
+    if message is None:
+        return False
+    try:
+        kwargs: Dict[str, Any] = {"text": text, "parse_mode": parse_mode}
+        if reply_markup is not None:
+            kwargs["reply_markup"] = reply_markup
+        await message.edit_text(**kwargs)
+        return True
+    except Exception as err:
+        err_str = str(err).lower()
+        if "message is not modified" in err_str:
+            return True
+        logger.debug("Telegram message.edit_text failed safely: %s", err)
+        if allow_answer_fallback and hasattr(message, "answer"):
+            try:
+                ans_kwargs: Dict[str, Any] = {"text": text, "parse_mode": parse_mode}
+                if reply_markup is not None:
+                    ans_kwargs["reply_markup"] = reply_markup
+                await message.answer(**ans_kwargs)
+                return True
+            except Exception as ans_err:
+                logger.warning("Telegram message.answer fallback failed: %s", ans_err)
+        return False
 
 
 async def handle_trigger_research(
@@ -71,14 +130,42 @@ async def handle_trigger_research(
     # Acknowledge callback query
     await callback_query.answer()
 
-    # Inform user of active research
-    await callback_query.message.edit_text(
-        text=(
-            "🔎 <b>Researching verified sources...</b>\n\n"
-            "Querying public event pages, verifying registration openness, and extracting opportunities."
-        ),
-        parse_mode="HTML",
+    cat_title = (
+        "Hackathons"
+        if category == "hackathons"
+        else (category.replace("_", " ").title() if category else "All Categories")
     )
+    initial_stage = (
+        "Selecting hackathon sources" if category == "hackathons" else f"Selecting {cat_title.lower()} sources"
+    )
+
+    last_progress_stage = initial_stage
+    last_edit_ts = time.monotonic()
+    job_terminated = False
+    final_sent = False
+
+    def _format_progress(stage: str) -> str:
+        return (
+            f"🎯 <b>{html.escape(cat_title)}</b>\n\n"
+            f"⏳ <b>{html.escape(stage)}...</b>"
+        )
+
+    # Inform user of active stage-based research
+    await _safe_edit_text(callback_query.message, _format_progress(initial_stage))
+
+    async def on_progress(stage: str) -> None:
+        nonlocal last_progress_stage, last_edit_ts
+        if job_terminated or final_sent:
+            return
+        if stage == last_progress_stage:
+            return
+        now = time.monotonic()
+        # Update on stage transitions, throttled to avoid Telegram flood limits
+        if (now - last_edit_ts) < 0.8 and stage != "Preparing results":
+            return
+        last_progress_stage = stage
+        last_edit_ts = now
+        await _safe_edit_text(callback_query.message, _format_progress(stage))
 
     # Read ephemeral filters from state if set
     filter_opts = {}
@@ -101,9 +188,42 @@ async def handle_trigger_research(
     )
 
     service = getattr(runtime, "research_service", None) or get_research_service()
+    response: Optional[ResearchResponse] = None
     try:
-        response = await service.execute_research(ctx)
+        # Pass progress_callback only if the service's execute_research accepts it
+        exec_fn = service.execute_research
+        try:
+            sig = inspect.signature(exec_fn)
+            accepts_progress = "progress_callback" in sig.parameters or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            )
+        except (ValueError, TypeError):
+            accepts_progress = False
+
+        if accepts_progress:
+            response = await exec_fn(ctx, progress_callback=on_progress)
+        else:
+            response = await exec_fn(ctx)
+    except asyncio.CancelledError:
+        ctx.cancel()
+        response = ResearchResponse(
+            request_id=ctx.request_id,
+            category=category,
+            opportunities=[],
+            error_message="Research job was cancelled.",
+            status=JobStatus.CANCELLED.value,
+        )
+    except Exception as err:
+        logger.error("Telegram research handler error: %s", err)
+        response = ResearchResponse(
+            request_id=ctx.request_id,
+            category=category,
+            opportunities=[],
+            error_message="Research could not be completed right now. Please try again.",
+            status=JobStatus.FAILED.value,
+        )
     finally:
+        job_terminated = True
         cleanup_request(ctx)
 
     # Store ephemeral result in volatile RAM cache for in-memory pagination
@@ -123,12 +243,18 @@ async def handle_trigger_research(
     reply_markup = None
     if total_pages > 1 and response.is_success:
         reply_markup = get_pagination_keyboard(current_page=1, total_pages=total_pages, category=category or "all")
+    elif not response.is_success or response.total_count == 0:
+        reply_markup = get_retry_keyboard(category)
 
-    await callback_query.message.edit_text(
-        text=formatted,
-        reply_markup=reply_markup,
-        parse_mode="HTML",
-    )
+    if not final_sent:
+        final_sent = True
+        await _safe_edit_text(
+            callback_query.message,
+            text=formatted,
+            reply_markup=reply_markup,
+            parse_mode="HTML",
+            allow_answer_fallback=True,
+        )
 
 
 async def handle_pagination_callback(callback_query: Any) -> None:

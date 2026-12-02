@@ -215,7 +215,6 @@ AUTOMATED_FETCH_ACCESS_METHODS: Set[str] = {
     SourceAccessMethod.OFFICIAL_API.value,
     SourceAccessMethod.PUBLIC_HTML.value,
     SourceAccessMethod.PLAYWRIGHT_PUBLIC.value,
-    SourceAccessMethod.DISCOVERY_ONLY.value,
 }
 
 

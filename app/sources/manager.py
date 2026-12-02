@@ -93,7 +93,9 @@ class SourceManager:
             )
         )
         fetchable_including_discovery = sum(
-            1 for s in enabled_sources if s.can_auto_fetch
+            1
+            for s in enabled_sources
+            if s.can_auto_fetch or s.access_method == SourceAccessMethod.DISCOVERY_ONLY.value
         )
 
         by_access_method: Dict[str, int] = {}

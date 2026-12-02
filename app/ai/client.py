@@ -70,6 +70,7 @@ class AIClient:
                     grounded_opps = self.validator.validate_all(
                         raw_result.opportunities, source_text=source_text
                     )
+                    self.circuit_breaker.record_success()
                     return ExtractionResult(
                         opportunities=grounded_opps,
                         reasoning_summary=raw_result.reasoning_summary,
@@ -78,6 +79,17 @@ class AIClient:
                 except asyncio.TimeoutError as err:
                     logger.warning("AI request timed out on attempt %d/%d.", attempts, max_attempts)
                     last_error = err
+                    threshold = getattr(self.settings, "ai_circuit_breaker_503_threshold", 2)
+                    cooldown = getattr(self.settings, "ai_circuit_breaker_cooldown_seconds", 60.0)
+                    if self.circuit_breaker.record_transient_failure(
+                        threshold=threshold,
+                        cooldown_seconds=cooldown,
+                        reason="Repeated AI request timeouts",
+                    ):
+                        return ExtractionResult(
+                            opportunities=[],
+                            reasoning_summary="AI request timed out (circuit breaker tripped).",
+                        )
                 except (GemmaProviderError, Exception) as err:
                     err_str = str(err).lower()
                     if any(q in err_str for q in ("429", "quota", "resource_exhausted", "rate limit")):
@@ -86,6 +98,19 @@ class AIClient:
                         logger.error("AI_QUOTA_EXCEEDED: Gemma 4 quota limit reached: %s", err)
                         return ExtractionResult(
                             opportunities=[], reasoning_summary="AI quota limit reached (429)."
+                        )
+                    if any(q in err_str for q in ("503", "unavailable", "overloaded")):
+                        threshold = getattr(self.settings, "ai_circuit_breaker_503_threshold", 2)
+                        cooldown = getattr(self.settings, "ai_circuit_breaker_cooldown_seconds", 60.0)
+                        self.circuit_breaker.record_transient_failure(
+                            threshold=threshold,
+                            cooldown_seconds=cooldown,
+                            reason=str(err),
+                        )
+                        logger.warning("AI_UNAVAILABLE_503: Fast-failing without outer retry: %s", err)
+                        return ExtractionResult(
+                            opportunities=[],
+                            reasoning_summary="AI service unavailable (503).",
                         )
                     if any(q in err_str for q in ("403", "forbidden", "not allowed by policy")):
                         logger.error("AI_AUTH_FORBIDDEN: Gemma 4 API access not allowed by policy: %s", err)
