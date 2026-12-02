@@ -57,6 +57,7 @@ class GoogleGemmaProvider:
             fallback_key=getattr(self.settings, "gemini_api_key_fallback", None),
             rotate_on_auth_failure=getattr(self.settings, "gemini_key_rotation_on_auth_failure", True),
             rotate_on_429=getattr(self.settings, "gemini_key_rotation_on_429", False),
+            numbered_keys=getattr(self.settings, "gemini_api_keys", None),
         )
         self.circuit_breaker = circuit_breaker or get_provider_circuit_breaker("gemini")
         self.last_usage: ProviderUsage = ProviderUsage()
@@ -95,7 +96,22 @@ class GoogleGemmaProvider:
             from google import genai
             from google.genai import types
 
-            timeout_ms = max(1000, int(float(self.settings.ai_request_timeout_seconds) * 1000))
+            configured_timeout = float(
+                getattr(self.settings, "gemini_request_timeout_seconds", 0)
+                or getattr(self.settings, "ai_request_timeout_seconds", 12)
+            )
+            if configured_timeout < 10.0:
+                logger.error(
+                    "GEMINI_CONFIG_ERROR: configured Gemini timeout %.1fs is below minimum 10s deadline.",
+                    configured_timeout,
+                )
+                raise GemmaProviderError(
+                    f"Invalid Gemini timeout configuration ({configured_timeout:.1f}s < 10s minimum).",
+                    provider="gemini",
+                    category=ProviderErrorCategory.INVALID_REQUEST,
+                    status_code=400,
+                )
+            timeout_ms = int(configured_timeout * 1000)
             http_options = types.HttpOptions(
                 timeout=timeout_ms,
                 retry_options=types.HttpRetryOptions(attempts=1),
@@ -166,6 +182,8 @@ class GoogleGemmaProvider:
         attempts = 0
         # Bounded retry for 503: at most 1 retry to avoid cascading delays/token waste
         max_503_retries = min(1, max(0, self.settings.ai_max_retries))
+        remaining_auth_retries = max(0, self.credential_manager.configured_slot_count - 1)
+        active_key = self.credential_manager.get_active_key()
 
         while True:
             try:
@@ -223,14 +241,34 @@ class GoogleGemmaProvider:
                 return ExtractionResult(opportunities=[], reasoning_summary="Parse failure: invalid JSON from model.")
             except Exception as err:
                 err_str = str(err).lower()
+                # 0a. 400 / INVALID_ARGUMENT: Never retry, never rotate credentials
+                if "400" in err_str or "invalid_argument" in err_str:
+                    logger.error(
+                        "GEMINI_INVALID_ARGUMENT (400): Request rejected by Gemini API (no retry, no rotation): %s",
+                        str(err)[:250],
+                    )
+                    raise GemmaProviderError(
+                        f"Gemini invalid request (400): {err}",
+                        provider="gemini",
+                        category=ProviderErrorCategory.INVALID_REQUEST,
+                        status_code=400,
+                    ) from err
+
                 # 0. 401 / Confirmed invalid API key: rotate only on confirmed auth failure
                 if ("401" in err_str or "api_key_invalid" in err_str or "api key not valid" in err_str) and not self._injected_client:
-                    rotated = self.credential_manager.handle_auth_failure(
-                        ProviderErrorCategory.AUTH_401,
-                        is_confirmed_invalid_key=True,
+                    rotated = (
+                        remaining_auth_retries > 0
+                        and self.credential_manager.handle_auth_failure(
+                            ProviderErrorCategory.AUTH_401,
+                            is_confirmed_invalid_key=True,
+                            failed_key=active_key,
+                        )
                     )
                     if rotated:
+                        remaining_auth_retries -= 1
                         self._client = None
+                        client = self._get_client()
+                        active_key = self.credential_manager.get_active_key()
                         continue
                     raise GemmaProviderError(
                         f"Gemini authentication failed (401): {err}",

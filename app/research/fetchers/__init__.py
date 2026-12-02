@@ -25,9 +25,11 @@ logger = logging.getLogger("opportunity_scout.research.fetchers")
 
 
 def classify_fetch_error(page: FetchedPage) -> str:
-    """Map a FetchedPage outcome to OS-018 granular error classifications."""
+    """Map a FetchedPage outcome to OS-020B granular error/content classifications."""
     err = (page.error_code or "").upper()
     code = page.status_code or 0
+    if page.is_success:
+        return "HTTP_200_WITH_CONTENT" if page.has_content else "HTTP_200_EMPTY_CONTENT"
     if code == 403 or "403" in err:
         return "HTTP_403_BLOCKED"
     if code == 404 or "404" in err:
@@ -35,20 +37,22 @@ def classify_fetch_error(page: FetchedPage) -> str:
     if code == 429 or "429" in err:
         return "HTTP_429_RATE_LIMITED"
     if code >= 500 or "5XX" in err or "500" in err or "502" in err or "503" in err or "504" in err:
-        return "HTTP_5XX_SERVER_ERROR"
+        return "HTTP_5XX"
     if "TLS" in err or "SSL" in err or "CERTIFICATE" in err:
         return "TLS_CERTIFICATE_ERROR"
     if "DNS" in err or "GAIERROR" in err or "NAME_RESOLUTION" in err or "GETADDRINFO" in err:
         return "DNS_ERROR"
     if "HTTP2" in err or "ERR_HTTP2" in err:
         return "HTTP2_PROTOCOL_ERROR"
+    if "REMOTEDISCONNECTED" in err or "REMOTE_DISCONNECTED" in err or "ERR_CONNECTION_CLOSED" in err:
+        return "REMOTE_DISCONNECTED"
     if "TIMEOUT" in err:
         return "NETWORK_TIMEOUT"
+    if "PLAYWRIGHT_NAVIGATION" in err:
+        return "PLAYWRIGHT_NAVIGATION_ERROR"
     if "PARSER" in err:
         return "PARSER_FAILURE"
-    if page.is_success and not page.has_content:
-        return "EMPTY_CONTENT"
-    return err or "EMPTY_CONTENT"
+    return err or "PLAYWRIGHT_NAVIGATION_ERROR"
 
 
 class PageFetcher:
@@ -99,6 +103,7 @@ class PageFetcher:
             logger.warning("SSRF_GUARD_REJECTED: Unsafe or disallowed URL scheme/target: %s", url)
             return FetchedPage(
                 url=url,
+                status_code=0,
                 is_success=False,
                 error_code="UNSAFE_URL_REJECTED",
             )
@@ -137,7 +142,7 @@ class PageFetcher:
                 )
         except asyncio.TimeoutError:
             logger.warning("FETCH_TIMEOUT: Request for %s timed out after %.1fs", url, timeout)
-            return FetchedPage(url=url, is_success=False, error_code="NETWORK_TIMEOUT")
+            return FetchedPage(url=url, status_code=0, is_success=False, error_code="NETWORK_TIMEOUT")
 
     async def _call_playwright(self, url: str, timeout_seconds: Optional[float] = None) -> FetchedPage:
         try:
@@ -180,6 +185,8 @@ class PageFetcher:
             if http_result.status_code == 404 or "404" in (http_result.error_code or ""):
                 self._stale_urls.add(url)
                 return http_result
+            if "TIMEOUT" in (http_result.error_code or "").upper():
+                return http_result
             remaining = total_budget - (time.monotonic() - start_ts)
             if remaining > 2.0 and self.playwright.is_available():
                 logger.info(
@@ -194,7 +201,7 @@ class PageFetcher:
                         self._blocked_hosts[host] = "HTTP_403_BLOCKED"
                 if pw_result.is_success:
                     return pw_result
-                return pw_result if pw_result.status_code else http_result
+                return pw_result if not pw_result.is_success else http_result
             return http_result
 
         # Step 1: Attempt Obscura if available and verified
@@ -205,20 +212,35 @@ class PageFetcher:
             logger.info("Obscura failed for %s. Attempting Playwright fallback.", url)
 
         # Step 2: Attempt Playwright fallback
+        pw_result: Optional[FetchedPage] = None
         if self.playwright.is_available():
             remaining = max(1.0, total_budget - (time.monotonic() - start_ts))
-            result = await self._call_playwright(url, timeout_seconds=remaining)
-            if result.status_code == 403 or "403" in (result.error_code or ""):
+            pw_result = await self._call_playwright(url, timeout_seconds=remaining)
+            if pw_result.status_code == 403 or "403" in (pw_result.error_code or ""):
                 if host:
                     self._blocked_hosts[host] = "HTTP_403_BLOCKED"
-                return result
-            if result.is_success:
-                return result
-            logger.info("Playwright failed for %s. Attempting lightweight HTTP fallback.", url)
+                return pw_result
+            if pw_result.status_code == 404 or "404" in (pw_result.error_code or ""):
+                self._stale_urls.add(url)
+                return pw_result
+            if pw_result.is_success:
+                return pw_result
+            logger.info(
+                "Playwright failed for %s (%s). Attempting single HTTP/1.1 fallback.",
+                url,
+                pw_result.error_code or "navigation_failed",
+            )
 
-        # Step 3: Lightweight in-memory HTTP fallback for simple HTML pages
+        # Step 3: Single bounded HTTP/1.1 fallback (with Connection: close)
         remaining = max(1.0, min(12.0, total_budget - (time.monotonic() - start_ts)))
-        return await asyncio.to_thread(self._fetch_http_lightweight, url, remaining)
+        http_fallback = await asyncio.to_thread(self._fetch_http_lightweight, url, remaining)
+        if http_fallback.is_success:
+            return http_fallback
+        if pw_result is not None and not pw_result.is_success:
+            # Preserve original transport error (e.g. HTTP2_PROTOCOL_ERROR) if HTTP/1.1 fallback also failed
+            if "HTTP2" in (pw_result.error_code or "").upper():
+                return pw_result
+        return http_fallback
 
     async def close(self) -> None:
         """Cleanly release underlying browser/HTTP resources."""
@@ -241,6 +263,7 @@ class PageFetcher:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
+            "Connection": "close",
         }
         try:
             req = urllib.request.Request(url, headers=headers)
@@ -301,6 +324,7 @@ class PageFetcher:
             logger.warning("URL/Network error fetching %s: %s", url, reason)
             return FetchedPage(
                 url=url,
+                status_code=0,
                 is_success=False,
                 engine_used="http_lightweight",
                 error_code=code,
@@ -308,21 +332,26 @@ class PageFetcher:
         except (socket.timeout, TimeoutError) as err:
             return FetchedPage(
                 url=url,
+                status_code=0,
                 is_success=False,
                 engine_used="http_lightweight",
                 error_code=f"NETWORK_TIMEOUT: {err}",
             )
         except Exception as err:
             err_str = str(err)
-            if "HTTP2" in err_str.upper():
+            err_type = type(err).__name__
+            if "RemoteDisconnected" in err_type or "RemoteDisconnected" in err_str:
+                code = f"REMOTE_DISCONNECTED: {err}"
+            elif "HTTP2" in err_str.upper():
                 code = f"HTTP2_PROTOCOL_ERROR: {err}"
             elif "SSL" in err_str.upper() or "CERTIFICATE" in err_str.upper():
                 code = f"TLS_CERTIFICATE_ERROR: {err}"
             else:
-                code = f"HTTP_ERROR: {type(err).__name__}"
+                code = f"HTTP_ERROR: {err_type}"
             logger.error("HTTP fetch failed for %s: %s", url, err)
             return FetchedPage(
                 url=url,
+                status_code=0,
                 is_success=False,
                 engine_used="http_lightweight",
                 error_code=code,

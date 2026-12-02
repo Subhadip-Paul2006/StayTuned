@@ -50,6 +50,17 @@ class ApplicationRuntime:
             self.settings.in_memory_max_concurrent_jobs,
             self.settings.in_memory_rate_limit_per_user_per_minute,
         )
+        diag = self.settings.get_credential_diagnostics()
+        logger.info(
+            "AI credential diagnostics: groq_slots=%d active_slot=%s legacy=%s, gemini_slots=%d active_slot=%s legacy=%s, enabled_providers=%s.",
+            diag["groq"]["configured_slots"],
+            diag["groq"]["active_slot_number"],
+            diag["groq"]["using_legacy_config"],
+            diag["gemini"]["configured_slots"],
+            diag["gemini"]["active_slot_number"],
+            diag["gemini"]["using_legacy_config"],
+            diag["enabled_providers"],
+        )
 
         token = self.settings.telegram_bot_token
         if not token:

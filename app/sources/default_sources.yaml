@@ -347,7 +347,7 @@ sources:
   - id: startup_world_cup
     name: Startup World Cup Global Pitch Competition
     canonical_base_url: https://www.startupworldcup.io/
-    url: https://www.startupworldcup.io/apply
+    url: https://www.startupworldcup.io/
     geographic_coverage: Global
     category: startup_opportunities
     supported_categories:
@@ -505,7 +505,7 @@ sources:
     access_method: PUBLIC_HTML
     auth_required: false
     robots_tos_status: allowed_public
-    health_status: healthy
+    health_status: degraded
     is_standing_scheme: true
     enabled: true
     parser_type: generic_html

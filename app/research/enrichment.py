@@ -173,28 +173,47 @@ class MetadataEnricher:
         if context.is_cancelled:
             return 0, 0
 
-        # Stage 2: Optional Groq Browser Search + Structured Extraction for still-missing fields
+        # Stage 2: Optional AI enrichment via ProviderManager (Groq primary -> Gemini fallback) or Groq browser_search
+        groq_browser_enabled = bool(getattr(self.settings, "groq_browser_search_enabled", False))
         groq_enabled = bool(
-            getattr(self.settings, "groq_enrichment_enabled", False)
-            or getattr(self.settings, "groq_browser_search_enabled", False)
+            getattr(self.settings, "groq_enrichment_enabled", False) or groq_browser_enabled
         )
-        remaining_groq = remaining_budget_seconds - (time.monotonic() - start_ts)
+        ai_enrichment_enabled = bool(getattr(self.settings, "ai_enrichment_enabled", False))
+        remaining_ai = remaining_budget_seconds - (time.monotonic() - start_ts)
         still_missing = [o for o in candidates if _missing_fields_for_opportunity(o)]
-        if not groq_enabled or not still_missing or not self.groq.is_configured() or remaining_groq <= 1.5:
+        if not still_missing or remaining_ai <= 1.5:
             return 0, 0
 
-        max_search_calls = max(0, int(getattr(self.settings, "groq_max_browser_search_calls_per_job", 2)))
-        if max_search_calls == 0 or not self.groq.circuit_breaker.is_available():
-            return 0, 0
+        if groq_browser_enabled and self.groq.is_configured() and self.groq.circuit_breaker.is_available():
+            max_search_calls = max(0, int(getattr(self.settings, "groq_max_browser_search_calls_per_job", 2)))
+            if max_search_calls > 0:
+                try:
+                    return await asyncio.wait_for(
+                        self._enrich_with_groq(still_missing, context, max_search_calls=max_search_calls),
+                        timeout=remaining_ai,
+                    )
+                except asyncio.TimeoutError:
+                    logger.warning("Groq enrichment bounded by remaining job deadline (%.1fs).", remaining_ai)
+                    return 0, 0
 
-        try:
-            return await asyncio.wait_for(
-                self._enrich_with_groq(still_missing, context, max_search_calls=max_search_calls),
-                timeout=remaining_groq,
+        if ai_enrichment_enabled or groq_enabled:
+            payload = [
+                {
+                    "title": o.title,
+                    "official_source_url": o.official_source_url,
+                    "missing_fields": _missing_fields_for_opportunity(o),
+                }
+                for o in still_missing
+            ]
+            pm_res = await self.provider_manager.enrich_metadata_sequentially(
+                "\n".join(f"{o.title}: {o.description or o.evidence_summary}" for o in still_missing),
+                payload,
+                context,
+                remaining_deadline_seconds=remaining_ai,
             )
-        except asyncio.TimeoutError:
-            logger.warning("Groq enrichment bounded by remaining job deadline (%.1fs).", remaining_groq)
-            return 0, 0
+            return 0, pm_res.requests_made
+
+        return 0, 0
 
     async def _enrich_from_detail_pages(
         self,

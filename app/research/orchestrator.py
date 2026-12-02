@@ -613,7 +613,7 @@ class ResearchOrchestrator:
                     source_diag.fetch_result = SourceOutcome.FAILED.value
                     source_diag.outcome = SourceOutcome.FAILED.value
                     source_diag.failure_reason = classified_err
-            elif status_code:
+            elif status_code >= 400:
                 warn_msg = f"{source.name}: Server responded with HTTP {status_code}"
                 if source_diag is not None:
                     source_diag.fetch_result = SourceOutcome.FAILED.value
@@ -777,98 +777,128 @@ class ResearchOrchestrator:
             return True
 
         if det_items:
-            # Never call Gemma in production for sources with deterministic extraction
+            # Never call AI in production for sources with complete deterministic extraction;
+            # when enrichment is explicitly enabled, route through ProviderManager (Groq -> Gemini).
             extracted_items = det_items
             if (
                 (
-                    self._injected_ai_client
-                    or (
-                        getattr(self.settings, "ai_enrichment_enabled", False)
-                        and getattr(self.settings, "gemini_enrichment_enabled", False)
-                    )
+                    (self._injected_ai_client and bool(self.settings.gemini_api_key))
+                    or getattr(self.settings, "ai_enrichment_enabled", False)
                 )
                 and self.settings.ai_enabled
-                and self.settings.gemini_api_key
                 and self._needs_ai_enrichment(det_items)
             ):
-                if not breaker_available:
-                    diag = (
-                        f"{source.name}: AI enrichment unavailable (circuit breaker active); "
-                        "delivered deterministic structured extraction."
-                    )
-                    if warnings is not None and diag not in warnings:
-                        warnings.append(diag)
-                elif await _consume_ai_budget():
-                    enrichment_timeout = min(
-                        5.0,
-                        float(getattr(self.settings, "ai_request_timeout_seconds", 60)),
-                    )
-                    try:
-                        extraction = await asyncio.wait_for(
-                            self.ai.extract_and_validate(page.text, source_url=source.url),
-                            timeout=enrichment_timeout,
+                if self._injected_ai_client:
+                    if not breaker_available:
+                        diag = (
+                            f"{source.name}: AI enrichment unavailable (circuit breaker active); "
+                            "delivered deterministic structured extraction."
                         )
-                        if extraction.opportunities:
-                            self._enrich_deterministic_items(extracted_items, extraction.opportunities)
-                        else:
-                            reason = extraction.reasoning_summary or "provider unavailable"
+                        if warnings is not None and diag not in warnings:
+                            warnings.append(diag)
+                    elif await _consume_ai_budget():
+                        enrichment_timeout = min(
+                            5.0,
+                            float(getattr(self.settings, "ai_request_timeout_seconds", 12)),
+                        )
+                        try:
+                            extraction = await asyncio.wait_for(
+                                self.ai.extract_and_validate(page.text, source_url=source.url),
+                                timeout=enrichment_timeout,
+                            )
+                            if extraction.opportunities:
+                                self._enrich_deterministic_items(extracted_items, extraction.opportunities)
+                            else:
+                                reason = extraction.reasoning_summary or "provider unavailable"
+                                diag_msg = (
+                                    f"{source.name}: AI enrichment unavailable ({reason}); "
+                                    "delivered deterministic structured extraction."
+                                )
+                                if warnings is not None and diag_msg not in warnings:
+                                    warnings.append(diag_msg)
+                        except asyncio.TimeoutError:
                             diag_msg = (
-                                f"{source.name}: AI enrichment unavailable ({reason}); "
+                                f"{source.name}: AI enrichment timed out after {enrichment_timeout:.0f}s; "
                                 "delivered deterministic structured extraction."
                             )
                             if warnings is not None and diag_msg not in warnings:
                                 warnings.append(diag_msg)
-                    except asyncio.TimeoutError:
+                else:
+                    pm_res = await self.enricher.provider_manager.enrich_metadata_sequentially(
+                        page.text,
+                        [{"title": it.title, "official_source_url": it.official_source_url or source.url} for it in det_items[:5]],
+                        context,
+                        job_requests_made=(job_ai_state["requests_made"] if job_ai_state else 0),
+                        remaining_deadline_seconds=source_timeout,
+                    )
+                    if job_ai_state is not None and pm_res.requests_made > 0:
+                        job_ai_state["requests_made"] += pm_res.requests_made
+                    if not pm_res.items and pm_res.error_summary and warnings is not None:
                         diag_msg = (
-                            f"{source.name}: AI enrichment timed out after {enrichment_timeout:.0f}s; "
+                            f"{source.name}: AI enrichment unavailable ({pm_res.selection_reason}); "
                             "delivered deterministic structured extraction."
                         )
-                        if warnings is not None and diag_msg not in warnings:
+                        if diag_msg not in warnings:
                             warnings.append(diag_msg)
         else:
             # Extract opportunities via AI layer only when explicitly enabled (or injected in tests)
             if not gemma_enrichment_allowed:
                 global_budget.record_skipped()
                 logger.debug("AI_EXTRACTION_DISABLED_DEFAULT: %s (deterministic mode)", source.id)
-            elif not breaker_available:
-                global_budget.record_skipped()
-                logger.info("AI_EXTRACTION_SKIPPED_BREAKER: %s", source.id)
-                if warnings is not None:
-                    diag = f"{source.name}: AI extraction skipped (provider temporarily unavailable)."
-                    if diag not in warnings:
-                        warnings.append(diag)
-            elif not await _consume_ai_budget():
-                logger.info("AI_EXTRACTION_SKIPPED_BUDGET: %s (AI request budget reached)", source.id)
-                if warnings is not None:
-                    diag = f"{source.name}: AI extraction skipped (AI request budget reached)."
-                    if diag not in warnings:
-                        warnings.append(diag)
-            else:
-                try:
-                    extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
-                    if extraction.opportunities:
-                        global_budget.record_success()
-                    else:
+            elif self._injected_ai_client:
+                if not breaker_available:
+                    global_budget.record_skipped()
+                    logger.info("AI_EXTRACTION_SKIPPED_BREAKER: %s", source.id)
+                    if warnings is not None:
+                        diag = f"{source.name}: AI extraction skipped (provider temporarily unavailable)."
+                        if diag not in warnings:
+                            warnings.append(diag)
+                elif not await _consume_ai_budget():
+                    logger.info("AI_EXTRACTION_SKIPPED_BUDGET: %s (AI request budget reached)", source.id)
+                    if warnings is not None:
+                        diag = f"{source.name}: AI extraction skipped (AI request budget reached)."
+                        if diag not in warnings:
+                            warnings.append(diag)
+                else:
+                    try:
+                        extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
+                        if extraction.opportunities:
+                            global_budget.record_success()
+                        else:
+                            global_budget.record_failure()
+                        if extraction.reasoning_summary and warnings is not None:
+                            sum_lower = extraction.reasoning_summary.lower()
+                            if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
+                                quota_warn = (
+                                    "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
+                                )
+                                if quota_warn not in warnings:
+                                    warnings.append(quota_warn)
+                            elif "forbidden" in sum_lower:
+                                warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
+                        extracted_items = extraction.opportunities
+                    except asyncio.CancelledError:
+                        global_budget.record_cancelled()
+                        raise
+                    except Exception:
                         global_budget.record_failure()
-                    if extraction.reasoning_summary and warnings is not None:
-                        sum_lower = extraction.reasoning_summary.lower()
-                        if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
-                            quota_warn = (
-                                "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
-                            )
-                            if quota_warn not in warnings:
-                                warnings.append(quota_warn)
-                        elif "forbidden" in sum_lower:
-                            warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
-                    extracted_items = extraction.opportunities
-                except asyncio.CancelledError:
-                    global_budget.record_cancelled()
-                    raise
-                except Exception:
-                    global_budget.record_failure()
-                    if job_ai_state is not None:
-                        job_ai_state["extraction_errors"] = job_ai_state.get("extraction_errors", 0) + 1
-                    raise
+                        if job_ai_state is not None:
+                            job_ai_state["extraction_errors"] = job_ai_state.get("extraction_errors", 0) + 1
+                        raise
+            else:
+                pm_res = await self.enricher.provider_manager.enrich_metadata_sequentially(
+                    page.text,
+                    [{"title": source.name, "official_source_url": source.url}],
+                    context,
+                    job_requests_made=(job_ai_state["requests_made"] if job_ai_state else 0),
+                    remaining_deadline_seconds=source_timeout,
+                )
+                if job_ai_state is not None and pm_res.requests_made > 0:
+                    job_ai_state["requests_made"] += pm_res.requests_made
+                if not pm_res.items and pm_res.selection_reason == "AI_SKIPPED_INSUFFICIENT_DEADLINE" and warnings is not None:
+                    diag = f"{source.name}: AI enrichment skipped (insufficient remaining deadline)."
+                    if diag not in warnings:
+                        warnings.append(diag)
 
         if source_diag is not None:
             source_diag.extracted_count = len(extracted_items)

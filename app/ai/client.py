@@ -44,7 +44,11 @@ class AIClient:
             logger.info("AI extraction is disabled via AI_ENABLED=false.")
             return ExtractionResult(opportunities=[], reasoning_summary="AI extraction disabled.")
 
-        if not self.settings.gemini_api_key:
+        if not (
+            self.settings.gemini_api_key
+            or self.settings.gemini_api_key_fallback
+            or getattr(self.settings, "gemini_api_keys", None)
+        ):
             logger.warning("GEMINI_API_KEY is not set. Skipping live AI inference.")
             return ExtractionResult(
                 opportunities=[], reasoning_summary="GEMINI_API_KEY not configured."

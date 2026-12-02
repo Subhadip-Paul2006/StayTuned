@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 try:
     from dotenv import load_dotenv
@@ -44,11 +44,13 @@ class Settings:
     ai_provider: str = "google"
     gemini_api_key: Optional[str] = None
     gemini_api_key_fallback: Optional[str] = None
+    gemini_api_keys: List[str] = field(default_factory=list)
     gemini_key_rotation_on_auth_failure: bool = True
     gemini_key_rotation_on_429: bool = False
     ai_model: str = "gemma-4-26b-a4b-it"
     ai_thinking_level: str = "high"
-    ai_request_timeout_seconds: int = 60
+    ai_request_timeout_seconds: int = 12
+    gemini_request_timeout_seconds: int = 12
     ai_max_retries: int = 1
     ai_max_concurrent_requests: int = 2
     ai_max_input_chars: int = 12000  # Token budget: ~3,000 tokens per request to respect 16k TPM limit
@@ -64,6 +66,7 @@ class Settings:
     # Groq Browser Search & Structured Enrichment (OS-017, OS-018, OS-020)
     groq_api_key: Optional[str] = None
     groq_api_key_fallback: Optional[str] = None
+    groq_api_keys: List[str] = field(default_factory=list)
     groq_key_rotation_on_auth_failure: bool = True
     groq_key_rotation_on_429: bool = False
     groq_api_base_url: str = "https://api.groq.com/openai/v1"
@@ -73,7 +76,7 @@ class Settings:
     groq_structured_extraction_model: str = "openai/gpt-oss-20b"
     groq_max_browser_search_calls_per_job: int = 2
     groq_max_enrichment_items_per_job: int = 5
-    groq_request_timeout_seconds: int = 20
+    groq_request_timeout_seconds: int = 5
 
     # Tavily Web Discovery Search Provider (OS-018)
     tavily_api_key: Optional[str] = None
@@ -148,6 +151,10 @@ class Settings:
             raise ConfigurationError("IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE must be greater than 0.")
         if self.ai_request_timeout_seconds <= 0:
             raise ConfigurationError("AI_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
+        if self.gemini_request_timeout_seconds < 10:
+            raise ConfigurationError(
+                "GEMINI_REQUEST_TIMEOUT_SECONDS must be at least 10 seconds (minimum allowed Gemini API deadline)."
+            )
         if self.ai_max_retries < 0:
             raise ConfigurationError("AI_MAX_RETRIES must be non-negative.")
         if self.ai_max_concurrent_requests <= 0:
@@ -195,6 +202,41 @@ class Settings:
         if self.playwright_timeout_ms <= 0:
             raise ConfigurationError("PLAYWRIGHT_TIMEOUT_MS must be greater than 0.")
 
+    def get_credential_diagnostics(self) -> Dict[str, Any]:
+        """Return privacy-safe credential pool diagnostics without any secret values."""
+
+        def _summarize(numbered: List[str], primary: Optional[str], fallback: Optional[str]) -> Dict[str, Any]:
+            if numbered:
+                return {
+                    "configured_slots": len(numbered),
+                    "active_slot_number": 1,
+                    "using_legacy_config": False,
+                }
+            legacy_seen: List[str] = []
+            for raw in (primary, fallback):
+                cleaned = (raw or "").strip()
+                if cleaned and cleaned not in legacy_seen:
+                    legacy_seen.append(cleaned)
+            count = len(legacy_seen)
+            return {
+                "configured_slots": count,
+                "active_slot_number": 1 if count > 0 else None,
+                "using_legacy_config": count > 0,
+            }
+
+        groq_diag = _summarize(self.groq_api_keys, self.groq_api_key, self.groq_api_key_fallback)
+        gemini_diag = _summarize(self.gemini_api_keys, self.gemini_api_key, self.gemini_api_key_fallback)
+        enabled: List[str] = []
+        if groq_diag["configured_slots"] > 0:
+            enabled.append("groq")
+        if gemini_diag["configured_slots"] > 0:
+            enabled.append("gemini")
+        return {
+            "groq": groq_diag,
+            "gemini": gemini_diag,
+            "enabled_providers": enabled,
+        }
+
     def __repr__(self) -> str:
         """Privacy-safe representation that redacts all secrets."""
         redacted = "[REDACTED]"
@@ -213,8 +255,10 @@ class Settings:
             f"telegram_bot_token={telegram_token!r}, "
             f"gemini_api_key={gemini_key!r}, "
             f"gemini_api_key_fallback={gemini_fb!r}, "
+            f"gemini_api_keys_count={len(self.gemini_api_keys)}, "
             f"groq_api_key={groq_key!r}, "
             f"groq_api_key_fallback={groq_fb!r}, "
+            f"groq_api_keys_count={len(self.groq_api_keys)}, "
             f"discord_bot_token={discord_token!r}, "
             f"in_memory_max_concurrent_jobs={self.in_memory_max_concurrent_jobs}, "
             f"in_memory_rate_limit_per_user_per_minute={self.in_memory_rate_limit_per_user_per_minute}"
@@ -249,8 +293,32 @@ def _parse_float(val: Optional[str], default: float) -> float:
         return default
 
 
+def _load_numbered_api_keys(prefix: str, max_slots: int = 5) -> List[str]:
+    """Load non-empty numbered API keys (e.g. PREFIX_1..PREFIX_5) in numerical order, deduplicated."""
+    keys: List[str] = []
+    seen = set()
+    for slot in range(1, max_slots + 1):
+        raw = os.getenv(f"{prefix}_{slot}")
+        cleaned = (raw or "").strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        keys.append(cleaned)
+    return keys
+
+
 def load_settings_from_env() -> Settings:
     """Load settings from process environment variables and validate."""
+    raw_gemini_timeout = _parse_int(os.getenv("GEMINI_REQUEST_TIMEOUT_SECONDS"), 12)
+    if raw_gemini_timeout < 10:
+        import logging as _logging
+
+        _logging.getLogger("opportunity_scout.config.settings").error(
+            "GEMINI_CONFIG_CORRECTION: GEMINI_REQUEST_TIMEOUT_SECONDS=%ds is below Google GenAI minimum 10s; overriding to 12s.",
+            raw_gemini_timeout,
+        )
+        raw_gemini_timeout = 12
+
     settings = Settings(
         app_env=os.getenv("APP_ENV", "development"),
         app_timezone=os.getenv("APP_TIMEZONE", "Asia/Kolkata"),
@@ -264,11 +332,13 @@ def load_settings_from_env() -> Settings:
         ai_provider=os.getenv("AI_PROVIDER", "google"),
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
         gemini_api_key_fallback=os.getenv("GEMINI_API_KEY_FALLBACK") or None,
+        gemini_api_keys=_load_numbered_api_keys("GEMINI_API_KEY"),
         gemini_key_rotation_on_auth_failure=_parse_bool(os.getenv("GEMINI_KEY_ROTATION_ON_AUTH_FAILURE"), True),
         gemini_key_rotation_on_429=_parse_bool(os.getenv("GEMINI_KEY_ROTATION_ON_429"), False),
         ai_model=os.getenv("GEMINI_MODEL") or os.getenv("AI_MODEL", "gemma-4-26b-a4b-it"),
         ai_thinking_level=os.getenv("AI_THINKING_LEVEL", "high"),
-        ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 60),
+        ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 12),
+        gemini_request_timeout_seconds=raw_gemini_timeout,
         ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 1),
         ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
         ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 0),
@@ -280,6 +350,7 @@ def load_settings_from_env() -> Settings:
         ai_provider_failover_mode=os.getenv("AI_PROVIDER_FAILOVER_MODE", "sequential").strip().lower(),
         groq_api_key=os.getenv("GROQ_API_KEY") or None,
         groq_api_key_fallback=os.getenv("GROQ_API_KEY_FALLBACK") or None,
+        groq_api_keys=_load_numbered_api_keys("GROQ_API_KEY"),
         groq_key_rotation_on_auth_failure=_parse_bool(os.getenv("GROQ_KEY_ROTATION_ON_AUTH_FAILURE"), True),
         groq_key_rotation_on_429=_parse_bool(os.getenv("GROQ_KEY_ROTATION_ON_429"), False),
         groq_api_base_url=os.getenv("GROQ_API_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"),
@@ -293,7 +364,7 @@ def load_settings_from_env() -> Settings:
         groq_max_enrichment_items_per_job=_parse_int(
             os.getenv("GROQ_MAX_ENRICHMENT_ITEMS_PER_JOB"), 5
         ),
-        groq_request_timeout_seconds=_parse_int(os.getenv("GROQ_REQUEST_TIMEOUT_SECONDS"), 20),
+        groq_request_timeout_seconds=_parse_int(os.getenv("GROQ_REQUEST_TIMEOUT_SECONDS"), 5),
         tavily_api_key=os.getenv("TAVILY_API_KEY") or None,
         tavily_api_base_url=os.getenv("TAVILY_API_BASE_URL", "https://api.tavily.com").rstrip("/"),
         tavily_search_enabled=_parse_bool(os.getenv("TAVILY_SEARCH_ENABLED"), True),

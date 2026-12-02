@@ -85,7 +85,7 @@ class ProviderManager:
         context: RequestContext,
         *,
         job_requests_made: int = 0,
-        remaining_deadline_seconds: float = 10.0,
+        remaining_deadline_seconds: float = 15.0,
     ) -> ProviderManagerResult:
         """Attempt sequential enrichment: Primary (Groq) -> Fallback (Gemini) -> Deterministic.
 
@@ -103,19 +103,24 @@ class ProviderManager:
         max_per_job = max(0, int(getattr(self.settings, "ai_max_requests_per_job", 1)))
         max_per_process = max(0, int(getattr(self.settings, "ai_max_requests_per_process", 6)))
         max_concurrent = max(1, int(getattr(self.settings, "ai_max_concurrent_requests", 1)))
-        req_timeout = min(
-            float(getattr(self.settings, "ai_request_timeout_seconds", 5)),
-            remaining_deadline_seconds,
-        )
+        failover_mode = (getattr(self.settings, "ai_provider_failover_mode", "sequential") or "sequential").strip().lower()
+        task_id = getattr(context, "job_id", None) or f"enrich-{id(candidates_payload) & 0xFFFF:04x}"
+        call_start = asyncio.get_running_loop().time()
 
         providers = self._ordered_providers()
         requests_this_call = 0
         last_error: Optional[str] = None
         failover_occurred = False
+        skipped_reason: Optional[str] = None
 
         sem = self.budget.get_semaphore(max_concurrent)
 
         for idx, provider in enumerate(providers):
+            elapsed = asyncio.get_running_loop().time() - call_start
+            effective_remaining = max(0.0, remaining_deadline_seconds - elapsed)
+            slot_num = getattr(getattr(provider, "credential_manager", None), "active_slot_number", None)
+            selection_reason_tag = "primary" if idx == 0 else "sequential_failover"
+
             if context.is_cancelled:
                 self.budget.record_cancelled(provider.name)
                 return ProviderManagerResult(
@@ -130,8 +135,37 @@ class ProviderManager:
                 continue
             if not health.available:
                 last_error = f"{provider.name}: circuit breaker {health.state}"
-                if idx == 0:
+                if idx == 0 and failover_mode == "sequential":
                     failover_occurred = True
+                continue
+
+            if provider.name == "gemini" and effective_remaining < 10.0:
+                logger.info(
+                    "AI_SKIPPED_INSUFFICIENT_DEADLINE: task=%s provider=gemini slot=%s remaining=%.2fs (<10.0s min) fallback_attempted=%s",
+                    task_id,
+                    slot_num,
+                    effective_remaining,
+                    failover_occurred,
+                )
+                self.budget.record_skipped("gemini")
+                last_error = "AI_SKIPPED_INSUFFICIENT_DEADLINE"
+                skipped_reason = "AI_SKIPPED_INSUFFICIENT_DEADLINE"
+                continue
+
+            if provider.name == "groq":
+                prov_timeout = float(getattr(self.settings, "groq_request_timeout_seconds", 5))
+            elif provider.name == "gemini":
+                prov_timeout = float(
+                    getattr(self.settings, "gemini_request_timeout_seconds", 0)
+                    or getattr(self.settings, "ai_request_timeout_seconds", 12)
+                )
+            else:
+                prov_timeout = float(getattr(self.settings, "ai_request_timeout_seconds", 12))
+            req_timeout = min(prov_timeout, effective_remaining)
+            if req_timeout <= 0.5:
+                self.budget.record_skipped(provider.name)
+                last_error = "AI_SKIPPED_INSUFFICIENT_DEADLINE"
+                skipped_reason = "AI_SKIPPED_INSUFFICIENT_DEADLINE"
                 continue
 
             if (job_requests_made + requests_this_call) >= max_per_job:
@@ -152,6 +186,15 @@ class ProviderManager:
                 )
 
             requests_this_call += 1
+            logger.info(
+                "AI_ROUTING_START: task=%s provider=%s slot=%s reason=%s timeout=%.1fs fallback_attempted=%s",
+                task_id,
+                provider.name,
+                slot_num,
+                selection_reason_tag,
+                req_timeout,
+                failover_occurred,
+            )
             try:
                 async with sem:
                     if context.is_cancelled:
@@ -170,6 +213,14 @@ class ProviderManager:
                     )
                 self.budget.record_success(provider.name, resp.usage)
                 reason = "failover_success" if failover_occurred else "primary_success"
+                logger.info(
+                    "AI_ROUTING_END: task=%s provider=%s slot=%s status=success reason=%s fallback_attempted=%s",
+                    task_id,
+                    provider.name,
+                    slot_num,
+                    reason,
+                    failover_occurred,
+                )
                 return ProviderManagerResult(
                     items=resp.items,
                     provider_used=provider.name,
@@ -180,19 +231,40 @@ class ProviderManager:
                 )
             except asyncio.CancelledError:
                 self.budget.record_cancelled(provider.name)
+                logger.info(
+                    "AI_ROUTING_END: task=%s provider=%s slot=%s status=cancelled fallback_attempted=%s",
+                    task_id,
+                    provider.name,
+                    slot_num,
+                    failover_occurred,
+                )
                 raise
             except asyncio.TimeoutError:
                 self.budget.record_failure(provider.name)
                 last_error = f"{provider.name}: timeout after {req_timeout:.1f}s"
-                logger.warning("PROVIDER_TIMEOUT: %s", last_error)
-                if idx == 0:
+                logger.warning(
+                    "AI_ROUTING_FAIL: task=%s provider=%s slot=%s category=timeout fallback_attempted=%s",
+                    task_id,
+                    provider.name,
+                    slot_num,
+                    failover_occurred,
+                )
+                if idx == 0 and failover_mode == "sequential":
                     failover_occurred = True
-                continue
+                    continue
+                break
             except ProviderError as err:
                 self.budget.record_failure(provider.name)
                 last_error = f"{provider.name}: {err.category.value}"
-                logger.warning("PROVIDER_FAILOVER_ELIGIBLE: %s (%s)", last_error, err)
-                if idx == 0 and err.category in (
+                logger.warning(
+                    "AI_ROUTING_FAIL: task=%s provider=%s slot=%s category=%s fallback_attempted=%s",
+                    task_id,
+                    provider.name,
+                    slot_num,
+                    err.category.value,
+                    failover_occurred,
+                )
+                if idx == 0 and failover_mode == "sequential" and err.category in (
                     ProviderErrorCategory.SERVER_5XX,
                     ProviderErrorCategory.TIMEOUT,
                     ProviderErrorCategory.RATE_LIMIT_429,
@@ -205,15 +277,23 @@ class ProviderManager:
             except Exception as err:
                 self.budget.record_failure(provider.name)
                 last_error = f"{provider.name}: {type(err).__name__}"
-                logger.warning("PROVIDER_ERROR: %s", last_error)
-                if idx == 0:
+                logger.warning(
+                    "AI_ROUTING_FAIL: task=%s provider=%s slot=%s category=%s fallback_attempted=%s",
+                    task_id,
+                    provider.name,
+                    slot_num,
+                    type(err).__name__,
+                    failover_occurred,
+                )
+                if idx == 0 and failover_mode == "sequential":
                     failover_occurred = True
-                continue
+                    continue
+                break
 
         return ProviderManagerResult(
             items=[],
             provider_used=None,
-            selection_reason="all_providers_unavailable_deterministic_fallback",
+            selection_reason=skipped_reason or "all_providers_unavailable_deterministic_fallback",
             failover_occurred=failover_occurred,
             requests_made=requests_this_call,
             error_summary=last_error,

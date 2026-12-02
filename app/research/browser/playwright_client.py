@@ -158,7 +158,16 @@ class PlaywrightClient(BrowserClientProtocol):
             page = await context.new_page()
 
             response = await page.goto(url, timeout=timeout_ms, wait_until="domcontentloaded")
-            status = response.status if response else 200
+            if response is None:
+                logger.warning("Playwright navigation returned no response for %s", url)
+                return FetchedPage(
+                    url=url,
+                    status_code=0,
+                    is_success=False,
+                    engine_used="playwright",
+                    error_code="PLAYWRIGHT_NAVIGATION_ERROR",
+                )
+            status = response.status
             try:
                 await page.wait_for_load_state("networkidle", timeout=min(2500, timeout_ms))
             except asyncio.CancelledError:
@@ -203,24 +212,45 @@ class PlaywrightClient(BrowserClientProtocol):
                 logger.error("Playwright browser binary missing: %s. Action: Run 'playwright install chromium'", err)
                 return FetchedPage(
                     url=url,
+                    status_code=0,
                     is_success=False,
                     engine_used="playwright",
                     error_code="PLAYWRIGHT_BROWSER_NOT_INSTALLED",
+                )
+            if "ERR_HTTP2" in err_str.upper() or "HTTP2_PROTOCOL_ERROR" in err_str.upper():
+                logger.warning("Playwright HTTP/2 protocol error fetching %s: %s", url, err)
+                return FetchedPage(
+                    url=url,
+                    status_code=0,
+                    is_success=False,
+                    engine_used="playwright",
+                    error_code="HTTP2_PROTOCOL_ERROR",
+                )
+            if "ERR_CONNECTION_CLOSED" in err_str.upper() or "REMOTEDISCONNECTED" in err_str.upper():
+                logger.warning("Playwright remote disconnected fetching %s: %s", url, err)
+                return FetchedPage(
+                    url=url,
+                    status_code=0,
+                    is_success=False,
+                    engine_used="playwright",
+                    error_code="REMOTE_DISCONNECTED",
                 )
             if "Timeout" in type(err).__name__ or "timeout" in err_str.lower():
                 logger.warning("Playwright timed out fetching %s: %s", url, err)
                 return FetchedPage(
                     url=url,
+                    status_code=0,
                     is_success=False,
                     engine_used="playwright",
-                    error_code="FETCH_TIMEOUT",
+                    error_code="NETWORK_TIMEOUT",
                 )
             logger.error("Playwright failed to fetch %s: %s", url, err)
             return FetchedPage(
                 url=url,
+                status_code=0,
                 is_success=False,
                 engine_used="playwright",
-                error_code=f"FETCH_ERROR: {type(err).__name__}",
+                error_code=f"PLAYWRIGHT_NAVIGATION_ERROR: {type(err).__name__}",
             )
         finally:
             if page is not None:
