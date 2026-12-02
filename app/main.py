@@ -86,16 +86,30 @@ class ApplicationRuntime:
 
         if self.telegram_bot:
             try:
-                await self.telegram_bot.stop()
+                try:
+                    await self.telegram_bot.stop(close_session=False)
+                except TypeError:
+                    await self.telegram_bot.stop()
             except Exception as err:
                 logger.warning("Error stopping Telegram bot: %s", err)
 
         if self._telegram_task and not self._telegram_task.done():
-            self._telegram_task.cancel()
             try:
-                await self._telegram_task
+                await asyncio.wait_for(self._telegram_task, timeout=5.0)
+            except asyncio.TimeoutError:
+                self._telegram_task.cancel()
+                try:
+                    await self._telegram_task
+                except (asyncio.CancelledError, Exception):
+                    pass
             except (asyncio.CancelledError, Exception):
                 pass
+
+        if self.telegram_bot and hasattr(self.telegram_bot, "close_session"):
+            try:
+                await self.telegram_bot.close_session()
+            except Exception as err:
+                logger.warning("Error closing Telegram bot session: %s", err)
 
         logger.info("Cancelling active in-memory research tasks...")
         await self.task_manager.cancel_all(timeout_seconds=5.0)
@@ -158,6 +172,9 @@ async def run_app() -> None:
         logger.info("Shutdown requested via user signal.")
     finally:
         await runtime.stop()
+        # Allow Windows ProactorEventLoop pipe/subprocess transports and aiohttp SSL
+        # close callbacks to drain before asyncio.run() closes the event loop.
+        await asyncio.sleep(0.1)
 
 
 def main() -> int:

@@ -142,10 +142,14 @@ class TelegramBotClient(PlatformBot):
             "Starting outbound long polling for Telegram updates (public bot: @%s)...",
             self.verified_username or self.settings.telegram_bot_username or "public",
         )
-        await self.dp.start_polling(self.bot)
+        await self.dp.start_polling(
+            self.bot,
+            handle_signals=False,
+            close_bot_session=False,
+        )
 
-    async def stop(self) -> None:
-        """Stop polling and close the Telegram bot session."""
+    async def stop(self, close_session: bool = True) -> None:
+        """Stop polling and optionally close the Telegram bot session."""
         try:
             if self._is_polling and self.dp:
                 logger.info("Stopping Telegram dispatcher...")
@@ -160,11 +164,16 @@ class TelegramBotClient(PlatformBot):
                         sub._parent_router = None
                     except Exception:
                         pass
-            if self.bot and hasattr(self.bot, "session"):
-                try:
-                    logger.info("Closing Telegram Bot session...")
-                    await self.bot.session.close()
-                except Exception as err:
-                    logger.warning("Error closing bot session: %s", err)
-                finally:
-                    self.bot = None
+            if close_session:
+                await self.close_session()
+
+    async def close_session(self) -> None:
+        """Close the Telegram bot aiohttp session cleanly after polling has stopped."""
+        if self.bot and hasattr(self.bot, "session") and self.bot.session is not None:
+            try:
+                logger.info("Closing Telegram Bot session...")
+                await self.bot.session.close()
+            except Exception as err:
+                logger.warning("Error closing bot session: %s", err)
+            finally:
+                self.bot = None

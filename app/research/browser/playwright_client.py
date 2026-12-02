@@ -94,6 +94,7 @@ class PlaywrightClient(BrowserClientProtocol):
             return self._browser
 
     async def _close_locked(self) -> None:
+        had_resources = any(x is not None for x in (self._browser, self._pw_cm, self._pw))
         if self._browser is not None:
             try:
                 await self._browser.close()
@@ -113,6 +114,8 @@ class PlaywrightClient(BrowserClientProtocol):
             except Exception:
                 pass
             self._pw = None
+        if had_resources:
+            await asyncio.sleep(0.05)
 
     async def close(self) -> None:
         """Close the shared Playwright browser and driver process."""
