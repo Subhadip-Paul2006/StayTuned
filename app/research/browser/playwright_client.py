@@ -96,6 +96,10 @@ class PlaywrightClient(BrowserClientProtocol):
 
                     response = await page.goto(url, timeout=timeout_ms, wait_until="domcontentloaded")
                     status = response.status if response else 200
+                    try:
+                        await page.wait_for_load_state("networkidle", timeout=min(5000, timeout_ms))
+                    except Exception:
+                        pass
 
                     title = await page.title()
                     content = await page.content()
@@ -104,6 +108,16 @@ class PlaywrightClient(BrowserClientProtocol):
                     parsed_title, parsed_text, parsed_links = parse_html_page(content, base_url=url)
                     valid_links = [l for l in parsed_links if is_safe_url(l)]
 
+                    is_ok = status < 400
+                    err_code = None
+                    if not is_ok:
+                        if status == 403:
+                            err_code = "HTTP_403_FORBIDDEN"
+                        elif status == 429:
+                            err_code = "HTTP_429_TOO_MANY_REQUESTS"
+                        else:
+                            err_code = f"HTTP_{status}"
+
                     return FetchedPage(
                         url=url,
                         status_code=status,
@@ -111,7 +125,9 @@ class PlaywrightClient(BrowserClientProtocol):
                         text=parsed_text,
                         links=list(set(valid_links)),
                         engine_used="playwright",
-                        is_success=True,
+                        error_code=err_code,
+                        is_success=is_ok,
+                        raw_html=content,
                     )
                 finally:
                     if page:

@@ -18,6 +18,7 @@ class FetchedPage:
     engine_used: str = "none"
     error_code: Optional[str] = None
     is_success: bool = True
+    raw_html: str = ""
 
     @property
     def has_content(self) -> bool:

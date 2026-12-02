@@ -90,6 +90,7 @@ class PageFetcher:
                 links=links,
                 engine_used="http_lightweight",
                 is_success=True,
+                raw_html=raw_html,
             )
         except urllib.error.HTTPError as err:
             logger.warning("HTTP %d error fetching %s: %s", err.code, url, err.reason)

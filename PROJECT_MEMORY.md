@@ -1,7 +1,7 @@
 # PROJECT MEMORY — OPPORTUNITY SCOUT
 
 **Canonical Project Memory**  
-*Last Updated: Phase 08 — OS-012 Global Source Discovery, Registry Expansion & Opportunity Coverage*
+*Last Updated: Phase 10 — OS-014 Deterministic Source Extraction & Live Opportunity Delivery*
 
 ---
 
@@ -94,3 +94,10 @@
     - Audited all 43 auto-fetchable sources live: `29` `ACCESSIBLE_AND_EXTRACTABLE`, `2` `ACCESSIBLE_BUT_NO_USEFUL_LISTING`, `6` `HTTP_403_BLOCKED`, `4` `TIMEOUT`, `2` `DNS_OR_NETWORK_ERROR`.
     - Verified Telegram `getMe` (`@Timepazz_Bot`, id `9231662901`) and Gemma 4 authentication/503 retry behavior; live end-to-end opportunity extraction blocked by upstream `503 UNAVAILABLE` high demand on `gemma-4-26b-a4b-it`.
     - Fixed `OpportunityDeduplicator` `seen_by_url` re-indexing after authority upgrades (+1 regression test) and eliminated the pre-existing `RuntimeWarning` in `tests/integration/test_callback_reliability_and_shutdown.py`.
+- **Phase 10 (OS-014 Deterministic Source Extraction & First Successful Live Opportunity Delivery):** **COMPLETED & VERIFIED (138/138 AUTOMATED TESTS PASSED + LIVE EXTRACTION VERIFIED)**
+  - **PRD & Report:** [prd/OS-014-deterministic-extraction-and-live-opportunity-delivery.md](prd/OS-014-deterministic-extraction-and-live-opportunity-delivery.md), [docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md).
+  - **Key Outcomes:**
+    - Added `DeterministicExtractor` protocol, `SchemaOrgEventExtractor` (JSON-LD), `DeterministicExtractorRegistry`, and 5 deterministic adapters (`devfolio`, `hackindia`, `unstop`, `hack2skill`, `ukri_innovate_uk`) in `app/research/extractors/`.
+    - Extended `FetchedPage` with in-memory `raw_html` and added Playwright `networkidle` SPA hydration wait + HTTP `>= 400` status handling.
+    - Integrated deterministic extraction into `ResearchOrchestrator` with Gemma 4 `503`/circuit-breaker resilience diagnostics while preserving `EvidenceValidator`, `FreshnessChecker`, `OpportunityDeduplicator`, and `FilterEngine`.
+    - Verified live deterministic delivery across all 5 sources (`devfolio`, `hackindia`, `unstop`, `hack2skill`, `ukri_innovate_uk`) and end-to-end `ResearchOrchestrator` -> Telegram formatting for `grants` (`10` open) and `hackathons` (`21` open) even during upstream Gemma 4 `503 UNAVAILABLE`.

@@ -70,10 +70,10 @@ The application operates as a **fully stateless research engine** with no persis
 - **`app/runtime/`**: Ephemeral task management, rate limiting, request context lifecycle, and cleanup.
 - **`deploy/aws/`**: Deployment blueprints and architecture specifications for AWS EC2.
 - **`docs/`**: Comprehensive guides for architecture, data privacy, setup, source management, and Loop Engineering reports.
-- **`prd/`**: Product Requirement Documents (`OS-001` through `OS-006` and `OS-012`).
+- **`prd/`**: Product Requirement Documents (`OS-001` through `OS-014`).
 
 ---
 
 ## 4. Current Status
 
-All 6 MVP PRDs (`OS-001` through `OS-006`), Phase 07 Research Reliability (`OS-011`), and Phase 08 Global Source Expansion (`OS-012`) are implemented and verified with **127 passing unit and integration tests** (**71 unit** + **56 integration**, including **17 OS-012 source-expansion tests** and **4 OS-012 validator tests**). See [docs/loop-engineering/PHASE-08-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-08-EXECUTION-REPORT.md) for full details.
+All 6 MVP PRDs (`OS-001` through `OS-006`), System Integration & Live Acceptance (`OS-007` through `OS-010`), Research Pipeline Reliability (`OS-011`), Global Source Expansion (`OS-012`), Live Host Validation & Source Reliability (`OS-013`), and Deterministic Source Extraction & Live Opportunity Delivery (`OS-014`) are implemented and verified with **138 passing unit and integration tests** (`0` failed, `0` skipped). See [docs/loop-engineering/PHASE-08-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-08-EXECUTION-REPORT.md), [docs/loop-engineering/PHASE-09-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-09-EXECUTION-REPORT.md), and [docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-10-EXECUTION-REPORT.md) for full details.

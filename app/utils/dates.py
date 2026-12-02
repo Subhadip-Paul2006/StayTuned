@@ -42,6 +42,8 @@ def parse_date(date_str: Optional[str]) -> Optional[datetime.datetime]:
         "%Y/%m/%d",
         "%b %d, %Y",
         "%B %d, %Y",
+        "%b %d %Y",
+        "%B %d %Y",
         "%d %b %Y",
         "%d %B %Y",
     ):

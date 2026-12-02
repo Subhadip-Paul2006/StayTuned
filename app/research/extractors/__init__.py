@@ -1,1 +1,67 @@
-"""Content and metadata extractors package."""
+"""Content and metadata deterministic extractors package (OS-014)."""
+
+from __future__ import annotations
+
+from typing import List, Sequence
+
+from app.ai.schemas.opportunity_output import ExtractedOpportunity
+from app.research.browser import FetchedPage
+from app.research.extractors.adapters import (
+    DevfolioExtractor,
+    Hack2SkillExtractor,
+    HackIndiaExtractor,
+    UKRIInnovateUKExtractor,
+    UnstopExtractor,
+)
+from app.research.extractors.base import DeterministicExtractor
+from app.research.extractors.structured_data import SchemaOrgEventExtractor
+from app.sources.registry import SourceConfig
+
+
+class DeterministicExtractorRegistry:
+    """Coordinates source-specific and Schema.org JSON-LD deterministic extractors."""
+
+    def __init__(
+        self,
+        adapters: Sequence[DeterministicExtractor] | None = None,
+        fallback_extractor: DeterministicExtractor | None = None,
+    ) -> None:
+        self.adapters: List[DeterministicExtractor] = list(
+            adapters
+            if adapters is not None
+            else (
+                DevfolioExtractor(),
+                HackIndiaExtractor(),
+                UnstopExtractor(),
+                Hack2SkillExtractor(),
+                UKRIInnovateUKExtractor(),
+            )
+        )
+        self.fallback_extractor: DeterministicExtractor = (
+            fallback_extractor if fallback_extractor is not None else SchemaOrgEventExtractor()
+        )
+
+    def extract(self, source: SourceConfig, page: FetchedPage) -> List[ExtractedOpportunity]:
+        """Run matching deterministic extractors and return grounded candidates."""
+        for adapter in self.adapters:
+            if adapter.can_extract(source, page):
+                items = adapter.extract(source, page)
+                if items:
+                    return items
+
+        if self.fallback_extractor.can_extract(source, page):
+            return self.fallback_extractor.extract(source, page)
+
+        return []
+
+
+__all__ = [
+    "DeterministicExtractor",
+    "DeterministicExtractorRegistry",
+    "DevfolioExtractor",
+    "Hack2SkillExtractor",
+    "HackIndiaExtractor",
+    "SchemaOrgEventExtractor",
+    "UKRIInnovateUKExtractor",
+    "UnstopExtractor",
+]

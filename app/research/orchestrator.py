@@ -8,6 +8,7 @@ import time
 from typing import List, Optional
 
 from app.ai.client import AIClient
+from app.ai.schemas.opportunity_output import ExtractedOpportunity
 from app.config.settings import Settings, get_settings
 from app.filters.engine import FilterEngine
 from app.freshness.checker import FreshnessChecker
@@ -15,6 +16,7 @@ from app.opportunities.deduplication import OpportunityDeduplicator
 from app.opportunities.enums import get_family_for_subtype
 from app.opportunities.schemas import FilterCriteria, Opportunity
 from app.platforms.common.response_models import OpportunityItem, ResearchResponse
+from app.research.extractors import DeterministicExtractorRegistry
 from app.research.fetchers import PageFetcher
 from app.runtime.cleanup import cleanup_request
 from app.runtime.request_context import RequestContext
@@ -35,6 +37,7 @@ class ResearchOrchestrator:
         freshness_checker: Optional[FreshnessChecker] = None,
         deduplicator: Optional[OpportunityDeduplicator] = None,
         filter_engine: Optional[FilterEngine] = None,
+        deterministic_extractor: Optional[DeterministicExtractorRegistry] = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.registry = source_registry or SourceRegistry()
@@ -43,6 +46,7 @@ class ResearchOrchestrator:
         self.freshness = freshness_checker or FreshnessChecker(self.settings.app_timezone)
         self.deduplicator = deduplicator or OpportunityDeduplicator()
         self.filters = filter_engine or FilterEngine()
+        self.deterministic_extractor = deterministic_extractor or DeterministicExtractorRegistry()
 
     async def execute_research(
         self,
@@ -273,21 +277,59 @@ class ResearchOrchestrator:
                 warnings.append(warn_msg)
             return []
 
-        # Extract opportunities via AI layer
-        extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
-        if extraction.reasoning_summary and warnings is not None:
-            sum_lower = extraction.reasoning_summary.lower()
-            if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
-                quota_warn = (
-                    "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
-                )
-                if quota_warn not in warnings:
-                    warnings.append(quota_warn)
-            elif "forbidden" in sum_lower:
-                warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
+        # 3. Deterministic extraction first (OS-014); Gemma enriches when healthy
+        det_items = self.deterministic_extractor.extract(source, page)
+        if det_items:
+            evidence_text = f"{page.text}\n{page.raw_html}" if page.raw_html else page.text
+            det_items = self.ai.validator.validate_all(det_items, source_text=evidence_text)
+            det_items = [
+                item
+                for item in det_items
+                if (item.title or "").strip() and (item.official_source_url or "").strip()
+            ]
+
+        extracted_items: List[ExtractedOpportunity] = []
+        if det_items:
+            extracted_items = det_items
+            if self.settings.ai_enabled and self.settings.gemini_api_key:
+                if not self.ai.circuit_breaker.is_available():
+                    diag = (
+                        f"{source.name}: AI enrichment unavailable (circuit breaker active); "
+                        "delivered deterministic structured extraction."
+                    )
+                    logger.info("AI_ENRICHMENT_SKIPPED: %s", diag)
+                    if warnings is not None and diag not in warnings:
+                        warnings.append(diag)
+                else:
+                    extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
+                    if extraction.opportunities:
+                        self._enrich_deterministic_items(extracted_items, extraction.opportunities)
+                    else:
+                        reason = extraction.reasoning_summary or "provider unavailable"
+                        diag = (
+                            f"{source.name}: AI enrichment unavailable ({reason}); "
+                            "delivered deterministic structured extraction."
+                        )
+                        logger.info("AI_ENRICHMENT_UNAVAILABLE: %s", diag)
+                        if warnings is not None and diag not in warnings:
+                            warnings.append(diag)
+        else:
+            # Extract opportunities via AI layer when no deterministic structure matched
+            extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
+            if extraction.reasoning_summary and warnings is not None:
+                sum_lower = extraction.reasoning_summary.lower()
+                if "quota" in sum_lower or "429" in sum_lower or "circuit breaker" in sum_lower:
+                    quota_warn = (
+                        "AI extraction reached quota limit (16k TPM free tier). Requests paused temporarily."
+                    )
+                    if quota_warn not in warnings:
+                        warnings.append(quota_warn)
+                elif "forbidden" in sum_lower:
+                    warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
+            extracted_items = extraction.opportunities
 
         opps: List[Opportunity] = []
-        for item in extraction.opportunities:
+        for item in extracted_items:
             raw_subtype = (item.opportunity_subtype or "").strip()
             subtype = (
                 raw_subtype
@@ -339,3 +381,49 @@ class ResearchOrchestrator:
             )
 
         return opps
+
+    @staticmethod
+    def _enrich_deterministic_items(
+        det_items: List[ExtractedOpportunity],
+        ai_items: List[ExtractedOpportunity],
+    ) -> None:
+        """Enrich Unknown fields on deterministic candidates with grounded AI-extracted values."""
+        ai_by_url = {
+            (a.official_source_url or "").strip().lower(): a
+            for a in ai_items
+            if (a.official_source_url or "").strip()
+        }
+        ai_by_title = {
+            (a.title or "").strip().lower(): a
+            for a in ai_items
+            if (a.title or "").strip()
+        }
+        enrichable_fields = (
+            "participation_mode",
+            "participation_fee",
+            "ppo_or_internship",
+            "eligibility",
+            "team_size_restrictions",
+            "location",
+            "prize_pool",
+            "cash_prize",
+            "grant_amount",
+            "investment_or_equity",
+            "cloud_credits_or_perks",
+            "non_cash_benefits",
+            "registration_start_date",
+            "registration_deadline",
+            "event_date",
+            "timezone_info",
+        )
+        for det in det_items:
+            match = ai_by_url.get((det.official_source_url or "").strip().lower()) or ai_by_title.get(
+                (det.title or "").strip().lower()
+            )
+            if not match:
+                continue
+            for field_name in enrichable_fields:
+                det_val = getattr(det, field_name, "Unknown")
+                ai_val = getattr(match, field_name, "Unknown")
+                if det_val in ("Unknown", "", None) and ai_val not in ("Unknown", "", None):
+                    setattr(det, field_name, ai_val)
