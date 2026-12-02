@@ -7,6 +7,7 @@ import logging
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.ai.manager import ProviderManager
 from app.ai.providers.groq import GroqEnrichedField, GroqEnrichedOpportunity, GroqProvider, GroqProviderError
 from app.ai.schemas.opportunity_output import ExtractedOpportunity
 from app.ai.validators.evidence_validator import EvidenceValidator
@@ -124,14 +125,21 @@ class MetadataEnricher:
         fetcher: Optional[PageFetcher] = None,
         groq_provider: Optional[GroqProvider] = None,
         validator: Optional[EvidenceValidator] = None,
+        provider_manager: Optional[ProviderManager] = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.fetcher = fetcher
         self.groq = groq_provider or GroqProvider(self.settings)
         self.validator = validator or EvidenceValidator()
+        self.provider_manager = provider_manager or ProviderManager(
+            self.settings,
+            groq_provider=self.groq,
+        )
 
     async def close(self) -> None:
-        if hasattr(self.groq, "close"):
+        if hasattr(self.provider_manager, "close"):
+            await self.provider_manager.close()
+        elif hasattr(self.groq, "close"):
             await self.groq.close()
 
     async def enrich_opportunities(

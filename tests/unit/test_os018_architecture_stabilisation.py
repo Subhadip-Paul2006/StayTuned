@@ -341,7 +341,7 @@ async def test_mocked_no_gemma_calls_in_deterministic_mode():
     html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(next_data)}</script></html>'
     fetcher = AsyncMock(spec=PageFetcher)
     fetcher.fetch.return_value = FetchedPage(
-        url=src.url, status_code=200, title="Devfolio", text="Det Hack 2099", raw_html=html, is_success=True
+        url=src.url, status_code=200, title="Devfolio", text="Det Hackathon 2099 registration open", raw_html=html, is_success=True
     )
     registry = MagicMock(spec=SourceRegistry)
     registry.get_sources_for_request.return_value = [src]
@@ -437,10 +437,10 @@ async def test_mocked_verification_diagnostics_tracks_rejections():
             ],
         }}}]}}}
     }
-    html = f'<html><script id="__NEXT_DATA__" type="application/ld+json"></script><script id="__NEXT_DATA__" type="application/json">{json.dumps(next_data)}</script></html>'
+    html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(next_data)}</script></html>'
     fetcher = AsyncMock(spec=PageFetcher)
     fetcher.fetch.return_value = FetchedPage(
-        url=src.url, status_code=200, title="Devfolio", text="Open Hack 2099 Old Hack 2020", raw_html=html, is_success=True
+        url=src.url, status_code=200, title="Devfolio", text="Open Hackathon 2099 Old Hackathon 2020", raw_html=html, is_success=True
     )
     registry = MagicMock(spec=SourceRegistry)
     registry.get_sources_for_request.return_value = [src]
@@ -467,7 +467,7 @@ async def test_mocked_task_cancellation_and_user_isolation():
         started.set()
         await asyncio.sleep(10)
 
-    await tm.submit_job("job_a", long_job())
-    await started.wait()
+    await tm.spawn_task("job_a", long_job)
+    await asyncio.wait_for(started.wait(), timeout=2.0)
     await tm.cancel_all()
-    assert tm.active_count == 0
+    assert tm.active_task_count == 0

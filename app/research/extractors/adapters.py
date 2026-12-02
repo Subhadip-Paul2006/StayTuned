@@ -763,12 +763,13 @@ class UKRIInnovateUKExtractor:
                 ExtractedOpportunity(
                     title=title,
                     category=source.category or "grants",
-                    opportunity_subtype=source.opportunity_subtype or "grant",
+                    opportunity_subtype="funding_competition" if "competition" in (source.opportunity_subtype or "").lower() else (source.opportunity_subtype or "grant"),
+                    participation_mode="Not applicable",
                     eligibility=eligibility,
                     geography=source.geographic_coverage or "UK",
-                    location="UK",
+                    location="Not applicable",
                     grant_amount=grant_amount,
-                    prize_pool=grant_amount,
+                    prize_pool="Unknown",
                     registration_start_date=reg_start,
                     registration_deadline=reg_deadline,
                     official_source_url=official_url,
@@ -882,6 +883,9 @@ class SemanticListingExtractor:
             seen_urls.add(official_url)
             title, loc = _sanitize_title_and_location(text)
             if not title or len(title) < 6:
+                continue
+            from app.freshness.checker import is_generic_cta_title
+            if is_generic_cta_title(title):
                 continue
 
             date_match = self._DATE_RE.search(text)

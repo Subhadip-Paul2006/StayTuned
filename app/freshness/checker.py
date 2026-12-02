@@ -20,6 +20,36 @@ from app.utils.dates import is_expired, parse_date
 logger = logging.getLogger("opportunity_scout.freshness.checker")
 
 
+_GENERIC_CTA_TITLES = frozenset(
+    {
+        "apply now",
+        "apply now for open challenge",
+        "open challenge",
+        "register now",
+        "click here",
+        "learn more",
+        "view details",
+        "submit now",
+        "join now",
+        "explore challenges",
+        "apply here",
+    }
+)
+
+
+def is_generic_cta_title(title: str) -> bool:
+    """Return True if the opportunity title is merely a generic CTA button/banner."""
+    norm = " ".join((title or "").lower().strip().split())
+    if not norm:
+        return True
+    if norm in _GENERIC_CTA_TITLES:
+        return True
+    return bool(
+        len(norm.split()) <= 6
+        and norm.startswith(("apply now", "register now", "click here", "learn more", "submit now"))
+    )
+
+
 class FreshnessChecker:
     """Evaluates whether an opportunity is currently OPEN, UPCOMING, ROLLING, CLOSED, EXPIRED, or UNKNOWN."""
 
@@ -30,6 +60,11 @@ class FreshnessChecker:
         self, opportunity: Opportunity, source_evidence_text: str = ""
     ) -> Opportunity:
         """Evaluate and attach strict FreshnessStatus to the opportunity."""
+        if is_generic_cta_title(opportunity.title):
+            logger.info("GENERIC_CTA_REJECTED: '%s' is not an identifiable opportunity name.", opportunity.title)
+            opportunity.freshness_status = FreshnessStatus.UNKNOWN_STATUS
+            return opportunity
+
         evidence_lower = (source_evidence_text or opportunity.evidence_summary or "").lower()
         deadline_clean = (opportunity.registration_deadline or "").strip()
         deadline_lower = deadline_clean.lower()

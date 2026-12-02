@@ -425,6 +425,15 @@ class ResearchOrchestrator:
                     event_date=o.event_date,
                     event_end_date=o.event_end_date,
                     organizer=o.organizer,
+                    opportunity_subtype=o.opportunity_subtype,
+                    grant_amount=o.grant_amount,
+                    eligibility=o.eligibility,
+                    geography=o.geography,
+                    application_channel=(
+                        "Online official application portal"
+                        if (o.category == "grants" and (o.official_source_url or "").startswith("https://"))
+                        else "Unknown"
+                    ),
                     field_evidence=dict(o.field_evidence or {}),
                 )
                 for o in filtered_opps
@@ -445,6 +454,7 @@ class ResearchOrchestrator:
                 final_status = JobStatus.COMPLETED.value
                 err_msg = None
 
+            total_ai_calls = job_ai_state["requests_made"] + groq_search_calls + groq_extract_calls
             logger.info(
                 "RESEARCH_RUN_%s: %s, selected=%d, fetched=%d, blocked_or_timeout=%d, extracted_sources=%d, found=%d, verified=%d, ai_reqs=%d, elapsed=%.2fs",
                 final_status,
@@ -455,7 +465,7 @@ class ResearchOrchestrator:
                 sources_extracted,
                 len(all_raw_opps),
                 len(items),
-                job_ai_state["requests_made"],
+                total_ai_calls,
                 elapsed,
             )
 
@@ -475,7 +485,7 @@ class ResearchOrchestrator:
                 sources_extracted=sources_extracted,
                 opportunities_extracted=len(all_raw_opps),
                 opportunities_verified=len(items),
-                ai_requests_made=job_ai_state["requests_made"],
+                ai_requests_made=total_ai_calls,
                 groq_browser_search_calls_made=groq_search_calls,
                 groq_extraction_calls_made=groq_extract_calls,
                 tavily_requests_made=job_ai_state.get("tavily_queries_made", 0),
@@ -767,8 +777,54 @@ class ResearchOrchestrator:
             return True
 
         if det_items:
-            # Never call Gemma for sources that already produced deterministic extraction
+            # Never call Gemma in production for sources with deterministic extraction
             extracted_items = det_items
+            if (
+                (
+                    self._injected_ai_client
+                    or (
+                        getattr(self.settings, "ai_enrichment_enabled", False)
+                        and getattr(self.settings, "gemini_enrichment_enabled", False)
+                    )
+                )
+                and self.settings.ai_enabled
+                and self.settings.gemini_api_key
+                and self._needs_ai_enrichment(det_items)
+            ):
+                if not breaker_available:
+                    diag = (
+                        f"{source.name}: AI enrichment unavailable (circuit breaker active); "
+                        "delivered deterministic structured extraction."
+                    )
+                    if warnings is not None and diag not in warnings:
+                        warnings.append(diag)
+                elif await _consume_ai_budget():
+                    enrichment_timeout = min(
+                        5.0,
+                        float(getattr(self.settings, "ai_request_timeout_seconds", 60)),
+                    )
+                    try:
+                        extraction = await asyncio.wait_for(
+                            self.ai.extract_and_validate(page.text, source_url=source.url),
+                            timeout=enrichment_timeout,
+                        )
+                        if extraction.opportunities:
+                            self._enrich_deterministic_items(extracted_items, extraction.opportunities)
+                        else:
+                            reason = extraction.reasoning_summary or "provider unavailable"
+                            diag_msg = (
+                                f"{source.name}: AI enrichment unavailable ({reason}); "
+                                "delivered deterministic structured extraction."
+                            )
+                            if warnings is not None and diag_msg not in warnings:
+                                warnings.append(diag_msg)
+                    except asyncio.TimeoutError:
+                        diag_msg = (
+                            f"{source.name}: AI enrichment timed out after {enrichment_timeout:.0f}s; "
+                            "delivered deterministic structured extraction."
+                        )
+                        if warnings is not None and diag_msg not in warnings:
+                            warnings.append(diag_msg)
         else:
             # Extract opportunities via AI layer only when explicitly enabled (or injected in tests)
             if not gemma_enrichment_allowed:

@@ -65,6 +65,12 @@ class PageFetcher:
         self.playwright = playwright_client or PlaywrightClient(self.settings)
         self._http_session: Optional[aiohttp.ClientSession] = None
         self._host_semaphores: Dict[str, asyncio.Semaphore] = {}
+        self._blocked_hosts: Dict[str, str] = {}
+        self._stale_urls: set[str] = set()
+
+    def is_host_blocked(self, url: str) -> bool:
+        host = urllib.parse.urlparse(url).netloc.lower()
+        return bool(host and host in self._blocked_hosts)
 
     def _get_host_semaphore(self, url: str) -> asyncio.Semaphore:
         host = urllib.parse.urlparse(url).netloc.lower() or "default"
@@ -95,6 +101,25 @@ class PageFetcher:
                 url=url,
                 is_success=False,
                 error_code="UNSAFE_URL_REJECTED",
+            )
+
+        # 1b. Host-level circuit breaker & stale URL guard (OS-019)
+        host = urllib.parse.urlparse(url).netloc.lower()
+        if host and host in self._blocked_hosts:
+            logger.info("HOST_BLOCKED_SKIP: %s (%s)", url, self._blocked_hosts[host])
+            return FetchedPage(
+                url=url,
+                status_code=403,
+                is_success=False,
+                error_code=self._blocked_hosts[host],
+            )
+        if url in self._stale_urls:
+            logger.info("STALE_URL_SKIP: %s (HTTP_404_STALE_URL)", url)
+            return FetchedPage(
+                url=url,
+                status_code=404,
+                is_success=False,
+                error_code="HTTP_404_STALE_URL",
             )
 
         timeout = float(
@@ -142,10 +167,18 @@ class PageFetcher:
         total_budget = float(timeout_seconds or self.settings.research_request_timeout_seconds)
 
         # Fast path for static HTML / public API sources: try lightweight HTTP before launching Chromium
+        host = urllib.parse.urlparse(url).netloc.lower()
         if access_method in ("PUBLIC_HTML", "OFFICIAL_API"):
             http_timeout = min(total_budget, 8.0)
             http_result = await asyncio.to_thread(self._fetch_http_lightweight, url, http_timeout)
             if self._looks_like_usable_html(http_result):
+                return http_result
+            if http_result.status_code == 403 or "403" in (http_result.error_code or ""):
+                if host:
+                    self._blocked_hosts[host] = "HTTP_403_BLOCKED"
+                return http_result
+            if http_result.status_code == 404 or "404" in (http_result.error_code or ""):
+                self._stale_urls.add(url)
                 return http_result
             remaining = total_budget - (time.monotonic() - start_ts)
             if remaining > 2.0 and self.playwright.is_available():
@@ -156,6 +189,9 @@ class PageFetcher:
                     remaining,
                 )
                 pw_result = await self._call_playwright(url, timeout_seconds=remaining)
+                if pw_result.status_code == 403 or "403" in (pw_result.error_code or ""):
+                    if host:
+                        self._blocked_hosts[host] = "HTTP_403_BLOCKED"
                 if pw_result.is_success:
                     return pw_result
                 return pw_result if pw_result.status_code else http_result
@@ -172,6 +208,10 @@ class PageFetcher:
         if self.playwright.is_available():
             remaining = max(1.0, total_budget - (time.monotonic() - start_ts))
             result = await self._call_playwright(url, timeout_seconds=remaining)
+            if result.status_code == 403 or "403" in (result.error_code or ""):
+                if host:
+                    self._blocked_hosts[host] = "HTTP_403_BLOCKED"
+                return result
             if result.is_success:
                 return result
             logger.info("Playwright failed for %s. Attempting lightweight HTTP fallback.", url)

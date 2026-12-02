@@ -61,7 +61,11 @@ _PRIZE_PATTERNS = (
 # Location patterns (Phase 2 aliases) - never match organizer/hosted-by lines
 _LOCATION_LABEL_PATTERNS = (
     re.compile(
-        r"\b(?:happening|venue|where|location)\s*[:\-–]\s*([^\n|•;?!]{3,100}?)(?=\.\s|\.$|\n|\||•|;|\?|\!|$)",
+        r"\b(?:happening|venue|where|location)\s*[:\-–]\s*([^\n|•;?!]{3,120}?)(?=\.\s|\.$|\n|\||•|;|\?|\!|$)",
+        re.I,
+    ),
+    re.compile(
+        r"\bhappening\s+(?!on\b|now\b|soon\b|online\b)([A-Z][^\n|•.;?!]{2,80}?,\s*[A-Z][^\n|•.;?!]{2,50})(?=\.\s|\.$|\n|\||•|;|\?|\!|$)",
         re.I,
     ),
     re.compile(

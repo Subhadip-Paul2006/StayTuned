@@ -43,6 +43,9 @@ class Settings:
     gemini_enrichment_enabled: bool = False
     ai_provider: str = "google"
     gemini_api_key: Optional[str] = None
+    gemini_api_key_fallback: Optional[str] = None
+    gemini_key_rotation_on_auth_failure: bool = True
+    gemini_key_rotation_on_429: bool = False
     ai_model: str = "gemma-4-26b-a4b-it"
     ai_thinking_level: str = "high"
     ai_request_timeout_seconds: int = 60
@@ -51,11 +54,18 @@ class Settings:
     ai_max_input_chars: int = 12000  # Token budget: ~3,000 tokens per request to respect 16k TPM limit
     ai_circuit_breaker_cooldown_seconds: float = 60.0
     ai_max_requests_per_job: int = 0
-    ai_max_requests_per_process: int = 3
+    ai_max_requests_per_process: int = 6
     ai_circuit_breaker_503_threshold: int = 2
+    ai_routing_mode: str = "deterministic_first"
+    ai_primary_provider: str = "groq"
+    ai_fallback_provider: str = "gemini"
+    ai_provider_failover_mode: str = "sequential"
 
-    # Groq Browser Search & Structured Enrichment (OS-017, OS-018)
+    # Groq Browser Search & Structured Enrichment (OS-017, OS-018, OS-020)
     groq_api_key: Optional[str] = None
+    groq_api_key_fallback: Optional[str] = None
+    groq_key_rotation_on_auth_failure: bool = True
+    groq_key_rotation_on_429: bool = False
     groq_api_base_url: str = "https://api.groq.com/openai/v1"
     groq_enrichment_enabled: bool = False
     groq_browser_search_enabled: bool = False
@@ -156,6 +166,12 @@ class Settings:
             raise ConfigurationError("TAVILY_TIMEOUT_SECONDS must be greater than 0.")
         if self.research_host_concurrency <= 0:
             raise ConfigurationError("RESEARCH_HOST_CONCURRENCY must be greater than 0.")
+        if self.ai_routing_mode not in ("deterministic_first", "ai_enabled"):
+            raise ConfigurationError(f"AI_ROUTING_MODE='{self.ai_routing_mode}' is invalid.")
+        if self.ai_provider_failover_mode not in ("sequential", "none"):
+            raise ConfigurationError(f"AI_PROVIDER_FAILOVER_MODE='{self.ai_provider_failover_mode}' is invalid.")
+        if self.groq_key_rotation_on_429 or self.gemini_key_rotation_on_429:
+            raise ConfigurationError("Key rotation on HTTP 429 quota errors is prohibited by policy.")
         if self.groq_max_browser_search_calls_per_job < 0:
             raise ConfigurationError("GROQ_MAX_BROWSER_SEARCH_CALLS_PER_JOB must be non-negative.")
         if self.groq_max_enrichment_items_per_job < 0:
@@ -184,7 +200,9 @@ class Settings:
         redacted = "[REDACTED]"
         telegram_token = redacted if self.telegram_bot_token else None
         gemini_key = redacted if self.gemini_api_key else None
+        gemini_fb = redacted if self.gemini_api_key_fallback else None
         groq_key = redacted if self.groq_api_key else None
+        groq_fb = redacted if self.groq_api_key_fallback else None
         discord_token = redacted if self.discord_bot_token else None
 
         return (
@@ -194,7 +212,9 @@ class Settings:
             f"bot_access_mode={self.bot_access_mode!r}, "
             f"telegram_bot_token={telegram_token!r}, "
             f"gemini_api_key={gemini_key!r}, "
+            f"gemini_api_key_fallback={gemini_fb!r}, "
             f"groq_api_key={groq_key!r}, "
+            f"groq_api_key_fallback={groq_fb!r}, "
             f"discord_bot_token={discord_token!r}, "
             f"in_memory_max_concurrent_jobs={self.in_memory_max_concurrent_jobs}, "
             f"in_memory_rate_limit_per_user_per_minute={self.in_memory_rate_limit_per_user_per_minute}"
@@ -243,20 +263,30 @@ def load_settings_from_env() -> Settings:
         gemini_enrichment_enabled=_parse_bool(os.getenv("GEMINI_ENRICHMENT_ENABLED"), False),
         ai_provider=os.getenv("AI_PROVIDER", "google"),
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-        ai_model=os.getenv("AI_MODEL", "gemma-4-26b-a4b-it"),
+        gemini_api_key_fallback=os.getenv("GEMINI_API_KEY_FALLBACK") or None,
+        gemini_key_rotation_on_auth_failure=_parse_bool(os.getenv("GEMINI_KEY_ROTATION_ON_AUTH_FAILURE"), True),
+        gemini_key_rotation_on_429=_parse_bool(os.getenv("GEMINI_KEY_ROTATION_ON_429"), False),
+        ai_model=os.getenv("GEMINI_MODEL") or os.getenv("AI_MODEL", "gemma-4-26b-a4b-it"),
         ai_thinking_level=os.getenv("AI_THINKING_LEVEL", "high"),
         ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 60),
         ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 1),
         ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
         ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 0),
-        ai_max_requests_per_process=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_PROCESS"), 3),
+        ai_max_requests_per_process=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_PROCESS"), 6),
         ai_circuit_breaker_503_threshold=_parse_int(os.getenv("AI_CIRCUIT_BREAKER_503_THRESHOLD"), 2),
+        ai_routing_mode=os.getenv("AI_ROUTING_MODE", "deterministic_first").strip().lower(),
+        ai_primary_provider=os.getenv("AI_PRIMARY_PROVIDER", "groq").strip().lower(),
+        ai_fallback_provider=os.getenv("AI_FALLBACK_PROVIDER", "gemini").strip().lower(),
+        ai_provider_failover_mode=os.getenv("AI_PROVIDER_FAILOVER_MODE", "sequential").strip().lower(),
         groq_api_key=os.getenv("GROQ_API_KEY") or None,
+        groq_api_key_fallback=os.getenv("GROQ_API_KEY_FALLBACK") or None,
+        groq_key_rotation_on_auth_failure=_parse_bool(os.getenv("GROQ_KEY_ROTATION_ON_AUTH_FAILURE"), True),
+        groq_key_rotation_on_429=_parse_bool(os.getenv("GROQ_KEY_ROTATION_ON_429"), False),
         groq_api_base_url=os.getenv("GROQ_API_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"),
         groq_enrichment_enabled=_parse_bool(os.getenv("GROQ_ENRICHMENT_ENABLED"), False),
         groq_browser_search_enabled=_parse_bool(os.getenv("GROQ_BROWSER_SEARCH_ENABLED"), False),
-        groq_browser_search_model=os.getenv("GROQ_BROWSER_SEARCH_MODEL", "openai/gpt-oss-20b"),
-        groq_structured_extraction_model=os.getenv("GROQ_STRUCTURED_EXTRACTION_MODEL", "openai/gpt-oss-20b"),
+        groq_browser_search_model=os.getenv("GROQ_MODEL") or os.getenv("GROQ_BROWSER_SEARCH_MODEL", "openai/gpt-oss-20b"),
+        groq_structured_extraction_model=os.getenv("GROQ_MODEL") or os.getenv("GROQ_STRUCTURED_EXTRACTION_MODEL", "openai/gpt-oss-20b"),
         groq_max_browser_search_calls_per_job=_parse_int(
             os.getenv("GROQ_MAX_BROWSER_SEARCH_CALLS_PER_JOB"), 2
         ),

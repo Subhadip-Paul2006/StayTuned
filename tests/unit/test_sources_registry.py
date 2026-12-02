@@ -36,16 +36,16 @@ def test_load_default_sources():
     summary = SourceService(registry=registry).get_catalog_summary()
     assert summary["discovered_total"] == 49
     assert summary["enabled_total"] == 48
-    assert summary["auto_fetchable"] == 43
-    assert summary["discovery_only"] == 2
+    assert summary["auto_fetchable"] == 41
+    assert summary["discovery_only"] == 4
     assert summary["manual_link_only"] == 3
     assert summary["sunset"] == 1
     assert summary["fetchable_including_discovery"] == 45
     assert summary["by_access_method"] == {
-        "PUBLIC_HTML": 32,
+        "PUBLIC_HTML": 30,
         "PLAYWRIGHT_PUBLIC": 10,
         "OFFICIAL_API": 1,
-        "DISCOVERY_ONLY": 2,
+        "DISCOVERY_ONLY": 4,
         "MANUAL_LINK_ONLY": 3,
     }
 

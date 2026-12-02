@@ -136,12 +136,12 @@ sources:
     opportunity_subtype: online_hackathon
     priority: 1
     authority_level: official_platform
-    access_method: PUBLIC_HTML
+    access_method: DISCOVERY_ONLY
     auth_required: false
-    robots_tos_status: allowed_public
+    robots_tos_status: tos_restricted_scraping
     health_status: healthy
     enabled: true
-    parser_type: generic_html
+    parser_type: discovery_only
     rate_limit_delay_seconds: 2
 
   - id: mlh
@@ -194,12 +194,12 @@ sources:
     opportunity_subtype: hybrid_hackathon
     priority: 1
     authority_level: official_organiser
-    access_method: PUBLIC_HTML
+    access_method: DISCOVERY_ONLY
     auth_required: false
-    robots_tos_status: allowed_public
-    health_status: healthy
+    robots_tos_status: waf_restricted_403
+    health_status: degraded
     enabled: true
-    parser_type: generic_html
+    parser_type: discovery_only
     rate_limit_delay_seconds: 2
 
   - id: dorahacks

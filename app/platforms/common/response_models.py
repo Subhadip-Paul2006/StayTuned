@@ -68,6 +68,11 @@ class OpportunityItem:
     event_date: str = "Unknown"
     event_end_date: str = "Unknown"
     organizer: str = "Unknown"
+    opportunity_subtype: str = "Unknown"
+    grant_amount: str = "Unknown"
+    eligibility: str = "Unknown"
+    geography: str = "Unknown"
+    application_channel: str = "Unknown"
     field_evidence: Dict[str, Any] = field(default_factory=dict)
 
 

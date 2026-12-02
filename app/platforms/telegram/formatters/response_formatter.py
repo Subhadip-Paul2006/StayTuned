@@ -15,6 +15,8 @@ MAX_TELEGRAM_MESSAGE_LENGTH = 4096
 def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, Any]) -> str:
     """Format a metadata field using evidence status instead of raw 'Unknown'."""
     val = (raw_value or "").strip()
+    if val.lower() == "not applicable":
+        return "Not applicable"
     if val and val.lower() != "unknown":
         return html.escape(val)
 
@@ -25,6 +27,8 @@ def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, An
         status = getattr(ev, "status", None) if not isinstance(ev, dict) else ev.get("status")
         ev_val = getattr(ev, "value", None) if not isinstance(ev, dict) else ev.get("value")
 
+    if status == FieldVerificationStatus.NOT_APPLICABLE.value:
+        return "Not applicable"
     if status == FieldVerificationStatus.NOT_DISCLOSED.value:
         return "Not disclosed"
     if status == FieldVerificationStatus.CONFLICTING_EVIDENCE.value:
@@ -34,27 +38,31 @@ def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, An
     return "Not verified"
 
 
+_FUNDING_SUBTYPES = frozenset(
+    {
+        "grant",
+        "government_grant",
+        "funding_competition",
+        "seed_funding",
+        "prototype_grant",
+        "research_grant",
+        "public_procurement_challenge",
+    }
+)
+
+
 def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
-    """Format an individual opportunity into an informative Telegram message card."""
+    """Format an individual opportunity into an opportunity-type-aware Telegram card."""
     ev_map = getattr(item, "field_evidence", None) or {}
     title = html.escape(item.title)
+    cat_lower = (item.category or "").strip().lower()
+    subtype_lower = (getattr(item, "opportunity_subtype", "") or "").strip().lower()
     category = html.escape(item.category.capitalize())
-    mode = _display_field(item.mode, "participation_mode", ev_map)
-
-    raw_loc = (item.location or "").strip()
-    if (not raw_loc or raw_loc.lower() == "unknown") and (item.mode or "").strip().lower() == "online":
-        location = "Online"
-    else:
-        location = _display_field(item.location, "location", ev_map)
-
-    prize = _display_field(item.prize_pool, "prize_pool", ev_map)
-    deadline = _display_field(item.registration_deadline, "registration_deadline", ev_map)
-    fee = _display_field(item.participation_fee, "participation_fee", ev_map)
-
-    raw_ppo = (item.ppo_or_internship or "").strip()
-    is_career_cat = (item.category or "").strip().lower() in ("internships_ppo", "internship", "career")
-    has_explicit_ppo = bool(raw_ppo) and raw_ppo.lower() not in ("unknown", "no", "not disclosed", "not verified")
-    show_ppo = is_career_cat or has_explicit_ppo
+    subtype_label = (
+        html.escape(subtype_lower.replace("_", " ").title())
+        if subtype_lower and subtype_lower != "unknown"
+        else ""
+    )
 
     verified_badge = "✅ <b>Verified Open</b>" if item.is_verified_open else "⏳ <b>Status: Unverified / Check Source</b>"
 
@@ -65,22 +73,66 @@ def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
     else:
         link_line = "🔗 <i>Official link unavailable or invalid</i>"
 
-    fee_line = (
-        f"💰 <b>Fee:</b> {fee} | 💼 <b>PPO/Internship:</b> {html.escape(raw_ppo) if has_explicit_ppo else _display_field(raw_ppo, 'ppo_internship_info', ev_map)}"
-        if show_ppo
-        else f"💰 <b>Fee:</b> {fee}"
-    )
+    is_funding_opp = (cat_lower == "grants") or (subtype_lower in _FUNDING_SUBTYPES)
+    if is_funding_opp:
+        raw_grant = (getattr(item, "grant_amount", "") or "").strip()
+        funding_val = (
+            _display_field(raw_grant, "grant_amount", ev_map)
+            if raw_grant and raw_grant.lower() != "unknown"
+            else _display_field(item.prize_pool, "prize_pool", ev_map)
+        )
+        eligible_loc = _display_field(getattr(item, "geography", "") or item.location, "geography", ev_map)
+        eligibility = _display_field(getattr(item, "eligibility", "Unknown"), "eligibility", ev_map)
+        deadline = _display_field(item.registration_deadline, "registration_deadline", ev_map)
+        app_channel = (getattr(item, "application_channel", "") or "").strip()
+        type_str = f"{category} ({subtype_label})" if subtype_label else category
 
-    lines = [
-        f"<b>#{index} {title}</b>",
-        f"🏷 <b>Category:</b> {category}",
-        f"📍 <b>Mode:</b> {mode} | <b>Location:</b> {location}",
-        f"🏆 <b>Prize Pool:</b> {prize}",
-        f"📅 <b>Registration Deadline:</b> {deadline}",
-        fee_line,
-        f"🔍 {verified_badge}",
-        link_line,
-    ]
+        lines = [
+            f"<b>#{index} {title}</b>",
+            f"🏷 <b>Type:</b> {type_str}",
+            f"💰 <b>Funding Available:</b> {funding_val}",
+            f"🌍 <b>Eligible Location:</b> {eligible_loc}",
+            f"👥 <b>Eligibility:</b> {eligibility}",
+            f"📅 <b>Application Deadline:</b> {deadline}",
+        ]
+        if app_channel and app_channel.lower() != "unknown":
+            lines.append(f"🖥 <b>Application:</b> {html.escape(app_channel)}")
+        lines.append(f"🔍 {verified_badge}")
+        lines.append(link_line)
+    else:
+        mode = _display_field(item.mode, "participation_mode", ev_map)
+        raw_loc = (item.location or "").strip()
+        if (not raw_loc or raw_loc.lower() == "unknown") and (item.mode or "").strip().lower() == "online":
+            location = "Online"
+        else:
+            location = _display_field(item.location, "location", ev_map)
+
+        prize = _display_field(item.prize_pool, "prize_pool", ev_map)
+        deadline = _display_field(item.registration_deadline, "registration_deadline", ev_map)
+        fee = _display_field(item.participation_fee, "participation_fee", ev_map)
+
+        raw_ppo = (item.ppo_or_internship or "").strip()
+        is_career_cat = cat_lower in ("internships_ppo", "internship", "career")
+        has_explicit_ppo = bool(raw_ppo) and raw_ppo.lower() not in ("unknown", "no", "not disclosed", "not verified")
+        show_ppo = is_career_cat or has_explicit_ppo
+
+        fee_line = (
+            f"💰 <b>Fee:</b> {fee} | 💼 <b>PPO/Internship:</b> {html.escape(raw_ppo) if has_explicit_ppo else _display_field(raw_ppo, 'ppo_internship_info', ev_map)}"
+            if show_ppo
+            else f"💰 <b>Fee:</b> {fee}"
+        )
+        cat_str = f"{category} ({subtype_label})" if subtype_label else category
+
+        lines = [
+            f"<b>#{index} {title}</b>",
+            f"🏷 <b>Category:</b> {cat_str}",
+            f"📍 <b>Mode:</b> {mode} | <b>Location:</b> {location}",
+            f"🏆 <b>Prize Pool:</b> {prize}",
+            f"📅 <b>Registration Deadline:</b> {deadline}",
+            fee_line,
+            f"🔍 {verified_badge}",
+            link_line,
+        ]
 
     if item.description:
         desc = html.escape(item.description[:200]) + ("..." if len(item.description) > 200 else "")
