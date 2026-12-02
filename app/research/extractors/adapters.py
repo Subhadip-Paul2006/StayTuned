@@ -36,6 +36,39 @@ _NEXT_DATA_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+_ADDRESS_SPLIT_RE = re.compile(
+    r"\s*[|•—]\s*([^|•—]+,\s*[^|•—]+,\s*(?:India|USA|United States|UK|United Kingdom|Singapore|Canada|Australia|Germany|UAE|Kerala|Karnataka|Maharashtra|Tamil Nadu|Delhi|Telangana)[^|•—]*)$",
+    re.IGNORECASE,
+)
+_ADDRESS_SUFFIX_RE = re.compile(
+    r"(?:^|\s*[|\-•]\s*|\s+)([A-Z][^,|]{2,60},\s*[A-Z][^,|]{2,40},\s*(?:India|USA|United States|UK|United Kingdom|Singapore|Canada|Australia|Germany|UAE|Kerala|Karnataka|Maharashtra|Tamil Nadu|Delhi|Telangana)[^|]*)$",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_title_and_location(
+    raw_title: str,
+    existing_location: str = "Unknown",
+) -> Tuple[str, str]:
+    """Separate embedded address/venue suffixes from event titles without inferring mode."""
+    title = clean_whitespace(raw_title or "")
+    loc = existing_location or "Unknown"
+    if not title:
+        return "", loc
+
+    m = _ADDRESS_SPLIT_RE.search(title) or _ADDRESS_SUFFIX_RE.search(title)
+    if m:
+        candidate_addr = clean_whitespace(m.group(1))
+        prefix = clean_whitespace(title[: m.start()].rstrip("|-•— ,"))
+        if prefix and len(prefix) >= 3:
+            title = prefix
+            if loc in ("Unknown", "", None):
+                loc = candidate_addr
+
+    if len(title) > 120:
+        title = title[:120].rsplit(" ", 1)[0].strip() or title[:120]
+    return title, loc
+
 
 class DevfolioExtractor:
     """Deterministic extractor for Devfolio (__NEXT_DATA__ dehydratedState JSON)."""
@@ -409,15 +442,16 @@ class UnstopExtractor:
                 continue
             seen_urls.add(official_url)
 
-            # Title: extract before team-size / fee / Online / Posted markers
-            title = re.split(
+            title_raw = re.split(
                 r"\s+(?:\d+\s*-\s*\d+\s*Members?|\d+\s+Fee\b|Posted\s+[A-Za-z]{3}\s+\d{1,2})",
                 text,
                 maxsplit=1,
                 flags=re.I,
             )[0].strip()
-            if not title:
-                title = text[:120]
+            if not title_raw:
+                title_raw = text[:120]
+            loc_init = "Online" if "online" in text.lower() else "Unknown"
+            title, extracted_loc = _sanitize_title_and_location(title_raw, loc_init)
 
             # Team size
             team_match = re.search(r"(\d+\s*-\s*\d+\s*Members?)", text, re.I)
@@ -477,7 +511,7 @@ class UnstopExtractor:
                     ppo_or_internship=ppo,
                     geography=source.geographic_coverage,
                     team_size_restrictions=team_size,
-                    location="Online" if mode == "Online" else "Unknown",
+                    location=extracted_loc if extracted_loc != "Unknown" else ("Online" if mode == "Online" else "Unknown"),
                     prize_pool=prize_pool,
                     registration_deadline=reg_deadline,
                     official_source_url=official_url,
@@ -728,8 +762,8 @@ class UKRIInnovateUKExtractor:
             results.append(
                 ExtractedOpportunity(
                     title=title,
-                    category="grants",
-                    opportunity_subtype="grant",
+                    category=source.category or "grants",
+                    opportunity_subtype=source.opportunity_subtype or "grant",
                     eligibility=eligibility,
                     geography=source.geographic_coverage or "UK",
                     location="UK",
@@ -741,5 +775,136 @@ class UKRIInnovateUKExtractor:
                     evidence_snippet=evidence[:500],
                 )
             )
+
+        return results
+
+
+class SemanticListingExtractor:
+    """Deterministic extractor for official government, startup, and ideathon portals."""
+
+    _SUPPORTED_IDS = frozenset(
+        {
+            "innovate_india_mygov",
+            "birac_cfp",
+            "dst_nidhi",
+            "aim_gov",
+            "idex_challenges",
+            "startup_india",
+            "techstars",
+            "ycombinator",
+            "eic_europe",
+            "usagov_challenges",
+            "nasa_challenges",
+            "australia_business_grants",
+            "impact_canada",
+            "japan_nedo_dtsu",
+            "korea_kstartup",
+            "hackculture",
+        }
+    )
+
+    _OPP_KEYWORDS = (
+        "challenge",
+        "grant",
+        "call for",
+        "proposal",
+        "accelerator",
+        "apply",
+        "ideathon",
+        "innovation",
+        "hackathon",
+        "cohort",
+        "fund",
+        "pitch",
+        "fellowship",
+        "competition",
+        "scheme",
+        "nidhi",
+        "birac",
+        "idex",
+        "incubator",
+    )
+
+    _NAV_NOISE = (
+        "login",
+        "sign in",
+        "sign up",
+        "register account",
+        "privacy policy",
+        "terms of service",
+        "cookie",
+        "contact us",
+        "about us",
+        "read more",
+        "learn more",
+        "view all",
+        "skip to content",
+    )
+
+    _DATE_RE = re.compile(
+        r"(?:last\s+date|deadline|closes?\s+on|apply\s+by|ends?\s+on|closing\s+date)\s*[:\-–]?\s*"
+        r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})",
+        re.IGNORECASE,
+    )
+
+    def can_extract(self, source: SourceConfig, page: FetchedPage) -> bool:
+        return source.id.lower() in self._SUPPORTED_IDS and bool(page.raw_html)
+
+    def extract(self, source: SourceConfig, page: FetchedPage) -> List[ExtractedOpportunity]:
+        if not page.raw_html:
+            return []
+
+        base_url = page.url or source.url
+        parser = AnchorHTMLParser()
+        try:
+            parser.feed(page.raw_html)
+        except Exception:
+            return []
+
+        results: List[ExtractedOpportunity] = []
+        seen_urls: set[str] = set()
+
+        for href, raw_text in parser.anchors:
+            official_url = resolve_safe_url(href, base_url)
+            if not official_url or official_url in seen_urls:
+                continue
+
+            text = clean_whitespace(raw_text)
+            if not text or len(text) < 12:
+                continue
+
+            combined_lower = f"{text} {official_url}".lower()
+            if any(noise == text.lower() or text.lower().startswith(noise) for noise in self._NAV_NOISE):
+                continue
+            if not any(kw in combined_lower for kw in self._OPP_KEYWORDS):
+                continue
+
+            seen_urls.add(official_url)
+            title, loc = _sanitize_title_and_location(text)
+            if not title or len(title) < 6:
+                continue
+
+            date_match = self._DATE_RE.search(text)
+            reg_deadline = normalize_iso_date(date_match.group(1)) if date_match else "Unknown"
+
+            # Never infer OPEN merely because a link exists; preserve explicit evidence only
+            evidence = text[:500]
+            if reg_deadline != "Unknown" and "open" not in combined_lower and "deadline" not in combined_lower:
+                evidence = f"Deadline {reg_deadline}. {evidence}"
+
+            results.append(
+                ExtractedOpportunity(
+                    title=title,
+                    category=source.category,
+                    opportunity_subtype=source.opportunity_subtype,
+                    geography=source.geographic_coverage or "Global",
+                    location=loc,
+                    registration_deadline=reg_deadline,
+                    official_source_url=official_url,
+                    evidence_snippet=evidence[:500],
+                )
+            )
+            if len(results) >= 15:
+                break
 
         return results

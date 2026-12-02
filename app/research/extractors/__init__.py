@@ -10,6 +10,7 @@ from app.research.extractors.adapters import (
     DevfolioExtractor,
     Hack2SkillExtractor,
     HackIndiaExtractor,
+    SemanticListingExtractor,
     UKRIInnovateUKExtractor,
     UnstopExtractor,
 )
@@ -35,24 +36,39 @@ class DeterministicExtractorRegistry:
                 UnstopExtractor(),
                 Hack2SkillExtractor(),
                 UKRIInnovateUKExtractor(),
+                SemanticListingExtractor(),
             )
         )
         self.fallback_extractor: DeterministicExtractor = (
             fallback_extractor if fallback_extractor is not None else SchemaOrgEventExtractor()
         )
 
-    def extract(self, source: SourceConfig, page: FetchedPage) -> List[ExtractedOpportunity]:
+    def extract(
+        self,
+        source: SourceConfig,
+        page: FetchedPage,
+        target_category: str | None = None,
+    ) -> List[ExtractedOpportunity]:
         """Run matching deterministic extractors and return grounded candidates."""
+        items: List[ExtractedOpportunity] = []
         for adapter in self.adapters:
             if adapter.can_extract(source, page):
                 items = adapter.extract(source, page)
                 if items:
-                    return items
+                    break
 
-        if self.fallback_extractor.can_extract(source, page):
-            return self.fallback_extractor.extract(source, page)
+        if not items and self.fallback_extractor.can_extract(source, page):
+            items = self.fallback_extractor.extract(source, page)
 
-        return []
+        if items and target_category and target_category.lower() != "all":
+            tcat = target_category.strip().lower()
+            src_cats = {source.category.lower()} | {
+                c.lower() for c in (getattr(source, "supported_categories", None) or [])
+            }
+            if not getattr(source, "is_career_source", False) and tcat in src_cats:
+                for item in items:
+                    item.category = tcat
+        return items
 
 
 __all__ = [
@@ -62,6 +78,7 @@ __all__ = [
     "Hack2SkillExtractor",
     "HackIndiaExtractor",
     "SchemaOrgEventExtractor",
+    "SemanticListingExtractor",
     "UKRIInnovateUKExtractor",
     "UnstopExtractor",
 ]

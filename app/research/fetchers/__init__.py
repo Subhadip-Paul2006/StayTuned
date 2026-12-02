@@ -5,9 +5,14 @@ from __future__ import annotations
 import asyncio
 import inspect
 import logging
+import socket
+import ssl
 import time
+import urllib.parse
 import urllib.request
-from typing import Optional
+from typing import Dict, Optional
+
+import aiohttp
 
 from app.config.settings import Settings, get_settings
 from app.research.browser import FetchedPage
@@ -17,6 +22,33 @@ from app.research.parsers import parse_html_page
 from app.utils.urls import is_safe_url
 
 logger = logging.getLogger("opportunity_scout.research.fetchers")
+
+
+def classify_fetch_error(page: FetchedPage) -> str:
+    """Map a FetchedPage outcome to OS-018 granular error classifications."""
+    err = (page.error_code or "").upper()
+    code = page.status_code or 0
+    if code == 403 or "403" in err:
+        return "HTTP_403_BLOCKED"
+    if code == 404 or "404" in err:
+        return "HTTP_404_STALE_URL"
+    if code == 429 or "429" in err:
+        return "HTTP_429_RATE_LIMITED"
+    if code >= 500 or "5XX" in err or "500" in err or "502" in err or "503" in err or "504" in err:
+        return "HTTP_5XX_SERVER_ERROR"
+    if "TLS" in err or "SSL" in err or "CERTIFICATE" in err:
+        return "TLS_CERTIFICATE_ERROR"
+    if "DNS" in err or "GAIERROR" in err or "NAME_RESOLUTION" in err or "GETADDRINFO" in err:
+        return "DNS_ERROR"
+    if "HTTP2" in err or "ERR_HTTP2" in err:
+        return "HTTP2_PROTOCOL_ERROR"
+    if "TIMEOUT" in err:
+        return "NETWORK_TIMEOUT"
+    if "PARSER" in err:
+        return "PARSER_FAILURE"
+    if page.is_success and not page.has_content:
+        return "EMPTY_CONTENT"
+    return err or "EMPTY_CONTENT"
 
 
 class PageFetcher:
@@ -31,6 +63,23 @@ class PageFetcher:
         self.settings = settings or get_settings()
         self.obscura = obscura_client or ObscuraClient(self.settings)
         self.playwright = playwright_client or PlaywrightClient(self.settings)
+        self._http_session: Optional[aiohttp.ClientSession] = None
+        self._host_semaphores: Dict[str, asyncio.Semaphore] = {}
+
+    def _get_host_semaphore(self, url: str) -> asyncio.Semaphore:
+        host = urllib.parse.urlparse(url).netloc.lower() or "default"
+        sem = self._host_semaphores.get(host)
+        if sem is None:
+            limit = max(1, int(getattr(self.settings, "research_host_concurrency", 2)))
+            sem = asyncio.Semaphore(limit)
+            self._host_semaphores[host] = sem
+        return sem
+
+    async def _get_http_session(self) -> aiohttp.ClientSession:
+        if self._http_session is None or self._http_session.closed:
+            # Default SSL verification is always preserved (never ssl=False)
+            self._http_session = aiohttp.ClientSession()
+        return self._http_session
 
     async def fetch(
         self,
@@ -38,7 +87,7 @@ class PageFetcher:
         access_method: Optional[str] = None,
         timeout_seconds: Optional[float] = None,
     ) -> FetchedPage:
-        """Fetch a single URL with SSRF guard, engine fallback, and timeout isolation."""
+        """Fetch a single URL with SSRF guard, host-level concurrency, engine fallback, and timeout isolation."""
         # 1. SSRF and scheme validation
         if not is_safe_url(url):
             logger.warning("SSRF_GUARD_REJECTED: Unsafe or disallowed URL scheme/target: %s", url)
@@ -54,14 +103,16 @@ class PageFetcher:
             else self.settings.research_request_timeout_seconds
         )
 
+        host_sem = self._get_host_semaphore(url)
         try:
-            return await asyncio.wait_for(
-                self._fetch_with_fallback(url, access_method=access_method, timeout_seconds=timeout),
-                timeout=timeout,
-            )
+            async with host_sem:
+                return await asyncio.wait_for(
+                    self._fetch_with_fallback(url, access_method=access_method, timeout_seconds=timeout),
+                    timeout=timeout,
+                )
         except asyncio.TimeoutError:
             logger.warning("FETCH_TIMEOUT: Request for %s timed out after %.1fs", url, timeout)
-            return FetchedPage(url=url, is_success=False, error_code="FETCH_TIMEOUT")
+            return FetchedPage(url=url, is_success=False, error_code="NETWORK_TIMEOUT")
 
     async def _call_playwright(self, url: str, timeout_seconds: Optional[float] = None) -> FetchedPage:
         try:
@@ -131,6 +182,12 @@ class PageFetcher:
 
     async def close(self) -> None:
         """Cleanly release underlying browser/HTTP resources."""
+        if self._http_session is not None and not self._http_session.closed:
+            try:
+                await self._http_session.close()
+            except Exception as err:
+                logger.debug("Error closing aiohttp session: %s", err)
+            self._http_session = None
         if hasattr(self.playwright, "close"):
             try:
                 await self.playwright.close()
@@ -151,7 +208,17 @@ class PageFetcher:
                 status = resp.status
                 raw_html = resp.read().decode("utf-8", errors="replace")
 
-            title, text, links = parse_html_page(raw_html, base_url=url)
+            try:
+                title, text, links = parse_html_page(raw_html, base_url=url)
+            except Exception as parse_err:
+                return FetchedPage(
+                    url=url,
+                    status_code=status,
+                    is_success=False,
+                    engine_used="http_lightweight",
+                    error_code=f"PARSER_FAILURE: {type(parse_err).__name__}",
+                    raw_html=raw_html,
+                )
             return FetchedPage(
                 url=url,
                 status_code=status,
@@ -167,6 +234,8 @@ class PageFetcher:
             error_code = f"HTTP_{err.code}"
             if err.code == 403:
                 error_code = "HTTP_403_FORBIDDEN"
+            elif err.code == 404:
+                error_code = "HTTP_404_STALE_URL"
             elif err.code == 429:
                 error_code = "HTTP_429_TOO_MANY_REQUESTS"
             elif err.code >= 500:
@@ -179,18 +248,42 @@ class PageFetcher:
                 error_code=error_code,
             )
         except urllib.error.URLError as err:
-            logger.warning("URL/Network error fetching %s: %s", url, err.reason)
+            reason = err.reason
+            reason_str = str(reason)
+            if isinstance(reason, ssl.SSLError) or "CERTIFICATE_VERIFY_FAILED" in reason_str or "SSL" in reason_str.upper():
+                code = f"TLS_CERTIFICATE_ERROR: {reason_str}"
+            elif isinstance(reason, socket.gaierror) or "getaddrinfo" in reason_str.lower() or "name or service not known" in reason_str.lower():
+                code = f"DNS_ERROR: {reason_str}"
+            elif isinstance(reason, (socket.timeout, TimeoutError)) or "timed out" in reason_str.lower():
+                code = f"NETWORK_TIMEOUT: {reason_str}"
+            else:
+                code = f"NETWORK_ERROR: {reason_str}"
+            logger.warning("URL/Network error fetching %s: %s", url, reason)
             return FetchedPage(
                 url=url,
                 is_success=False,
                 engine_used="http_lightweight",
-                error_code=f"NETWORK_ERROR: {err.reason}",
+                error_code=code,
+            )
+        except (socket.timeout, TimeoutError) as err:
+            return FetchedPage(
+                url=url,
+                is_success=False,
+                engine_used="http_lightweight",
+                error_code=f"NETWORK_TIMEOUT: {err}",
             )
         except Exception as err:
+            err_str = str(err)
+            if "HTTP2" in err_str.upper():
+                code = f"HTTP2_PROTOCOL_ERROR: {err}"
+            elif "SSL" in err_str.upper() or "CERTIFICATE" in err_str.upper():
+                code = f"TLS_CERTIFICATE_ERROR: {err}"
+            else:
+                code = f"HTTP_ERROR: {type(err).__name__}"
             logger.error("HTTP fetch failed for %s: %s", url, err)
             return FetchedPage(
                 url=url,
                 is_success=False,
                 engine_used="http_lightweight",
-                error_code=f"HTTP_ERROR: {type(err).__name__}",
+                error_code=code,
             )

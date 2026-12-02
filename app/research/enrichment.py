@@ -157,6 +157,7 @@ class MetadataEnricher:
             return 0, 0
 
         # Stage 1: Deterministic detail-page fetch for candidates (bounded concurrency & time)
+        start_ts = time.monotonic()
         if self.fetcher is not None and remaining_budget_seconds > 2.5:
             detail_budget = min(remaining_budget_seconds * 0.45, 8.0)
             await self._enrich_from_detail_pages(candidates, context, timeout_seconds=detail_budget)
@@ -165,15 +166,27 @@ class MetadataEnricher:
             return 0, 0
 
         # Stage 2: Optional Groq Browser Search + Structured Extraction for still-missing fields
+        groq_enabled = bool(
+            getattr(self.settings, "groq_enrichment_enabled", False)
+            or getattr(self.settings, "groq_browser_search_enabled", False)
+        )
+        remaining_groq = remaining_budget_seconds - (time.monotonic() - start_ts)
         still_missing = [o for o in candidates if _missing_fields_for_opportunity(o)]
-        if not still_missing or not self.groq.is_configured():
+        if not groq_enabled or not still_missing or not self.groq.is_configured() or remaining_groq <= 1.5:
             return 0, 0
 
         max_search_calls = max(0, int(getattr(self.settings, "groq_max_browser_search_calls_per_job", 2)))
         if max_search_calls == 0 or not self.groq.circuit_breaker.is_available():
             return 0, 0
 
-        return await self._enrich_with_groq(still_missing, context, max_search_calls=max_search_calls)
+        try:
+            return await asyncio.wait_for(
+                self._enrich_with_groq(still_missing, context, max_search_calls=max_search_calls),
+                timeout=remaining_groq,
+            )
+        except asyncio.TimeoutError:
+            logger.warning("Groq enrichment bounded by remaining job deadline (%.1fs).", remaining_groq)
+            return 0, 0
 
     async def _enrich_from_detail_pages(
         self,

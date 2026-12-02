@@ -39,21 +39,25 @@ class Settings:
 
     # Google Gemma 4 AI Intelligence Layer
     ai_enabled: bool = True
+    ai_enrichment_enabled: bool = False
+    gemini_enrichment_enabled: bool = False
     ai_provider: str = "google"
     gemini_api_key: Optional[str] = None
     ai_model: str = "gemma-4-26b-a4b-it"
     ai_thinking_level: str = "high"
     ai_request_timeout_seconds: int = 60
-    ai_max_retries: int = 2
+    ai_max_retries: int = 1
     ai_max_concurrent_requests: int = 2
     ai_max_input_chars: int = 12000  # Token budget: ~3,000 tokens per request to respect 16k TPM limit
     ai_circuit_breaker_cooldown_seconds: float = 60.0
-    ai_max_requests_per_job: int = 3
+    ai_max_requests_per_job: int = 0
+    ai_max_requests_per_process: int = 3
     ai_circuit_breaker_503_threshold: int = 2
 
-    # Groq Browser Search & Structured Enrichment (OS-017)
+    # Groq Browser Search & Structured Enrichment (OS-017, OS-018)
     groq_api_key: Optional[str] = None
     groq_api_base_url: str = "https://api.groq.com/openai/v1"
+    groq_enrichment_enabled: bool = False
     groq_browser_search_enabled: bool = False
     groq_browser_search_model: str = "openai/gpt-oss-20b"
     groq_structured_extraction_model: str = "openai/gpt-oss-20b"
@@ -61,12 +65,22 @@ class Settings:
     groq_max_enrichment_items_per_job: int = 5
     groq_request_timeout_seconds: int = 20
 
+    # Tavily Web Discovery Search Provider (OS-018)
+    tavily_api_key: Optional[str] = None
+    tavily_api_base_url: str = "https://api.tavily.com"
+    tavily_search_enabled: bool = True
+    tavily_search_depth: str = "basic"
+    tavily_max_queries_per_job: int = 2
+    tavily_max_results: int = 5
+    tavily_timeout_seconds: float = 15.0
+
     # Research Engine
     research_request_timeout_seconds: int = 30
     research_source_timeout_seconds: float = 15.0
     research_job_deadline_seconds: float = 45.0
     research_delay_between_requests_seconds: float = 2.0
     research_max_concurrent_sources: int = 3
+    research_host_concurrency: int = 2
     research_max_pages_per_source: int = 10
 
     # Obscura Browser
@@ -130,8 +144,18 @@ class Settings:
             raise ConfigurationError("AI_MAX_CONCURRENT_REQUESTS must be greater than 0.")
         if self.ai_max_requests_per_job < 0:
             raise ConfigurationError("AI_MAX_REQUESTS_PER_JOB must be non-negative.")
+        if self.ai_max_requests_per_process < 0:
+            raise ConfigurationError("AI_MAX_REQUESTS_PER_PROCESS must be non-negative.")
         if self.ai_circuit_breaker_503_threshold <= 0:
             raise ConfigurationError("AI_CIRCUIT_BREAKER_503_THRESHOLD must be greater than 0.")
+        if self.tavily_max_queries_per_job < 0:
+            raise ConfigurationError("TAVILY_MAX_QUERIES_PER_JOB must be non-negative.")
+        if self.tavily_max_results <= 0:
+            raise ConfigurationError("TAVILY_MAX_RESULTS must be greater than 0.")
+        if self.tavily_timeout_seconds <= 0:
+            raise ConfigurationError("TAVILY_TIMEOUT_SECONDS must be greater than 0.")
+        if self.research_host_concurrency <= 0:
+            raise ConfigurationError("RESEARCH_HOST_CONCURRENCY must be greater than 0.")
         if self.groq_max_browser_search_calls_per_job < 0:
             raise ConfigurationError("GROQ_MAX_BROWSER_SEARCH_CALLS_PER_JOB must be non-negative.")
         if self.groq_max_enrichment_items_per_job < 0:
@@ -215,17 +239,21 @@ def load_settings_from_env() -> Settings:
         telegram_bot_username=os.getenv("TELEGRAM_BOT_USERNAME") or None,
         bot_access_mode=os.getenv("BOT_ACCESS_MODE", "public").lower(),
         ai_enabled=_parse_bool(os.getenv("AI_ENABLED"), True),
+        ai_enrichment_enabled=_parse_bool(os.getenv("AI_ENRICHMENT_ENABLED"), False),
+        gemini_enrichment_enabled=_parse_bool(os.getenv("GEMINI_ENRICHMENT_ENABLED"), False),
         ai_provider=os.getenv("AI_PROVIDER", "google"),
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
         ai_model=os.getenv("AI_MODEL", "gemma-4-26b-a4b-it"),
         ai_thinking_level=os.getenv("AI_THINKING_LEVEL", "high"),
         ai_request_timeout_seconds=_parse_int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS"), 60),
-        ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 2),
+        ai_max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), 1),
         ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
-        ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 3),
+        ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 0),
+        ai_max_requests_per_process=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_PROCESS"), 3),
         ai_circuit_breaker_503_threshold=_parse_int(os.getenv("AI_CIRCUIT_BREAKER_503_THRESHOLD"), 2),
         groq_api_key=os.getenv("GROQ_API_KEY") or None,
         groq_api_base_url=os.getenv("GROQ_API_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"),
+        groq_enrichment_enabled=_parse_bool(os.getenv("GROQ_ENRICHMENT_ENABLED"), False),
         groq_browser_search_enabled=_parse_bool(os.getenv("GROQ_BROWSER_SEARCH_ENABLED"), False),
         groq_browser_search_model=os.getenv("GROQ_BROWSER_SEARCH_MODEL", "openai/gpt-oss-20b"),
         groq_structured_extraction_model=os.getenv("GROQ_STRUCTURED_EXTRACTION_MODEL", "openai/gpt-oss-20b"),
@@ -236,6 +264,13 @@ def load_settings_from_env() -> Settings:
             os.getenv("GROQ_MAX_ENRICHMENT_ITEMS_PER_JOB"), 5
         ),
         groq_request_timeout_seconds=_parse_int(os.getenv("GROQ_REQUEST_TIMEOUT_SECONDS"), 20),
+        tavily_api_key=os.getenv("TAVILY_API_KEY") or None,
+        tavily_api_base_url=os.getenv("TAVILY_API_BASE_URL", "https://api.tavily.com").rstrip("/"),
+        tavily_search_enabled=_parse_bool(os.getenv("TAVILY_SEARCH_ENABLED"), True),
+        tavily_search_depth=os.getenv("TAVILY_SEARCH_DEPTH", "basic").strip().lower(),
+        tavily_max_queries_per_job=_parse_int(os.getenv("TAVILY_MAX_QUERIES_PER_JOB"), 2),
+        tavily_max_results=_parse_int(os.getenv("TAVILY_MAX_RESULTS"), 5),
+        tavily_timeout_seconds=_parse_float(os.getenv("TAVILY_TIMEOUT_SECONDS"), 15.0),
         research_request_timeout_seconds=_parse_int(os.getenv("RESEARCH_REQUEST_TIMEOUT_SECONDS"), 30),
         research_source_timeout_seconds=_parse_float(os.getenv("RESEARCH_SOURCE_TIMEOUT_SECONDS"), 15.0),
         research_job_deadline_seconds=_parse_float(os.getenv("RESEARCH_JOB_DEADLINE_SECONDS"), 45.0),
@@ -243,6 +278,7 @@ def load_settings_from_env() -> Settings:
             os.getenv("RESEARCH_DELAY_BETWEEN_REQUESTS_SECONDS"), 2.0
         ),
         research_max_concurrent_sources=_parse_int(os.getenv("RESEARCH_MAX_CONCURRENT_SOURCES"), 3),
+        research_host_concurrency=_parse_int(os.getenv("RESEARCH_HOST_CONCURRENCY"), 2),
         research_max_pages_per_source=_parse_int(os.getenv("RESEARCH_MAX_PAGES_PER_SOURCE"), 10),
         obscura_binary_path=os.getenv("OBSCURA_BINARY_PATH", "/usr/local/bin/obscura"),
         obscura_timeout_seconds=_parse_int(os.getenv("OBSCURA_TIMEOUT_SECONDS"), 45),

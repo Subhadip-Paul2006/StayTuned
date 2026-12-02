@@ -72,6 +72,25 @@ class OpportunityItem:
 
 
 @dataclass
+class VerificationDiagnostics:
+    """Detailed verification & rejection-reason telemetry for a research run (OS-018)."""
+
+    raw_discovered: int = 0
+    unique_after_dedup: int = 0
+    parsed: int = 0
+    rejected_category_mismatch: int = 0
+    rejected_stale: int = 0
+    rejected_past_deadline: int = 0
+    rejected_explicit_closed: int = 0
+    rejected_missing_evidence: int = 0
+    rejected_ambiguous_status: int = 0
+    extraction_errors: int = 0
+    passed_freshness: int = 0
+    passed_evidence: int = 0
+    final_verified_open: int = 0
+
+
+@dataclass
 class ResearchResponse:
     """Standardized result returned from a research run."""
 
@@ -94,6 +113,9 @@ class ResearchResponse:
     ai_requests_made: int = 0
     groq_browser_search_calls_made: int = 0
     groq_extraction_calls_made: int = 0
+    tavily_requests_made: int = 0
+    ai_budget_snapshot: Dict[str, int] = field(default_factory=dict)
+    verification_diagnostics: VerificationDiagnostics = field(default_factory=VerificationDiagnostics)
     source_diagnostics: List[SourceDiagnostic] = field(default_factory=list)
 
     @property
