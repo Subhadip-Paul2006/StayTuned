@@ -44,7 +44,11 @@ from app.platforms.telegram.handlers.sources import (
     handle_custom_url_prompt,
     handle_custom_url_submitted,
 )
-from app.platforms.telegram.keyboards.category_menu import CATEGORIES, get_category_menu_keyboard
+from app.platforms.telegram.keyboards.category_menu import (
+    CATEGORIES,
+    SIX_CANONICAL_CATEGORIES,
+    get_category_menu_keyboard,
+)
 from app.platforms.telegram.keyboards.filter_menu import get_filter_menu_keyboard
 from app.platforms.telegram.keyboards.main_menu import get_main_menu_keyboard
 from app.platforms.telegram.states import ResearchDialogState
@@ -54,20 +58,29 @@ from app.utils.urls import is_safe_url
 
 @pytest.mark.asyncio
 async def test_all_six_category_routes_execute_research():
-    """Verify that all six canonical opportunity categories trigger research."""
-    assert len(CATEGORIES) == 6
-    expected_categories = [
+    """Verify that all six canonical OS-012 opportunity categories and legacy aliases trigger research."""
+    assert len(SIX_CANONICAL_CATEGORIES) == 6
+    expected_canonical_categories = [
         "hackathons",
-        "startup_pitching",
-        "innovation_challenges",
+        "competitions",
+        "grants",
         "ideathons",
         "startup_opportunities",
         "internships_ppo",
     ]
+    assert [cb.split(":", 1)[1] for _, cb in SIX_CANONICAL_CATEGORIES] == expected_canonical_categories
+
+    # CATEGORIES preserves the 6 canonical routes + 2 legacy aliases for backward compatibility
+    all_route_keys = [cb.split(":", 1)[1] for _, cb in CATEGORIES]
+    assert "startup_pitching" in all_route_keys
+    assert "innovation_challenges" in all_route_keys
 
     for label, cb_data in CATEGORIES:
         cat_key = cb_data.split(":", 1)[1]
-        assert cat_key in expected_categories
+        assert cat_key in expected_canonical_categories + [
+            "startup_pitching",
+            "innovation_challenges",
+        ]
 
         mock_cb = AsyncMock()
         mock_cb.data = cb_data

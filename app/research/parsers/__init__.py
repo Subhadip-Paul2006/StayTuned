@@ -18,12 +18,15 @@ class SimpleHTMLParser(HTMLParser):
         self.base_url = base_url
         self.title: str = ""
         self._in_title = False
+        self._skip_depth = 0
         self._text_chunks: List[str] = []
         self.links: List[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag_lower = tag.lower()
-        if tag_lower == "title":
+        if tag_lower in ("script", "style", "noscript", "svg"):
+            self._skip_depth += 1
+        elif tag_lower == "title":
             self._in_title = True
         elif tag_lower == "a":
             for attr_name, attr_val in attrs:
@@ -33,10 +36,15 @@ class SimpleHTMLParser(HTMLParser):
                         self.links.append(full_url)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "title":
+        tag_lower = tag.lower()
+        if tag_lower in ("script", "style", "noscript", "svg") and self._skip_depth > 0:
+            self._skip_depth -= 1
+        elif tag_lower == "title":
             self._in_title = False
 
     def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
         if self._in_title:
             self.title += data
         else:

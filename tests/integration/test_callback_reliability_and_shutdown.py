@@ -326,8 +326,12 @@ async def test_callback_diagnostics_middleware_records_execution():
 
 def test_clean_shutdown_on_keyboard_interrupt_returns_zero():
     """Verify main() catches KeyboardInterrupt / SystemExit and returns exit code 0 without traceback."""
+    def _interrupt_and_close(coro, *_args, **_kwargs):
+        coro.close()
+        raise KeyboardInterrupt()
+
     with patch("app.main.asyncio.run") as mock_run:
-        mock_run.side_effect = KeyboardInterrupt()
+        mock_run.side_effect = _interrupt_and_close
 
         code = main()
         assert code == 0
@@ -335,8 +339,12 @@ def test_clean_shutdown_on_keyboard_interrupt_returns_zero():
 
 def test_fatal_error_in_main_returns_code_one():
     """Verify unexpected fatal exceptions return exit code 1."""
+    def _crash_and_close(coro, *_args, **_kwargs):
+        coro.close()
+        raise RuntimeError("Fatal crash")
+
     with patch("app.main.asyncio.run") as mock_run:
-        mock_run.side_effect = RuntimeError("Fatal crash")
+        mock_run.side_effect = _crash_and_close
 
         code = main()
         assert code == 1

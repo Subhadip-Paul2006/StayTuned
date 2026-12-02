@@ -33,3 +33,30 @@ def test_deduplication_by_title():
     results = dedup.deduplicate([opp1, opp2])
     assert len(results) == 1
     assert results[0].prize_pool == "$50000"
+
+
+def test_deduplication_reindexes_url_after_authority_upgrade():
+    """Verify seen_by_url indexes the upgraded official URL so a 3rd variant merges cleanly."""
+    dedup = OpportunityDeduplicator()
+    agg = Opportunity(
+        title="AI Hack 2027",
+        official_source_url="https://agg.example.com/ai-hack",
+        source_authority="aggregator",
+    )
+    official = Opportunity(
+        title="AI Hack 2027",
+        official_source_url="https://official.example.com/ai-hack",
+        source_authority="official_organiser",
+    )
+    third_variant = Opportunity(
+        title="AI Hack 2027 Official Portal",
+        official_source_url="https://official.example.com/ai-hack?utm_source=banner",
+        source_authority="official_organiser",
+        location="Bengaluru",
+    )
+
+    results = dedup.deduplicate([agg, official, third_variant])
+    assert len(results) == 1
+    assert results[0].official_source_url == "https://official.example.com/ai-hack"
+    assert results[0].discovery_source_url == "https://agg.example.com/ai-hack"
+    assert results[0].location == "Bengaluru"

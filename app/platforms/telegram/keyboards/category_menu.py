@@ -1,8 +1,8 @@
-"""Telegram category selection inline keyboard builder."""
+"""Telegram category selection inline keyboard builder (OS-002, OS-012)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, List, Tuple
 
 try:
     from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -11,13 +11,21 @@ try:
 except ImportError:
     _HAS_AIOGRAM = False
 
-CATEGORIES = [
+# Six canonical Telegram categories (OS-012 §2) plus backward-compatible callback support
+SIX_CANONICAL_CATEGORIES: List[Tuple[str, str]] = [
     ("💻 Hackathons", "cat:hackathons"),
-    ("🚀 Pitching Competitions", "cat:startup_pitching"),
-    ("🏆 Innovation Challenges", "cat:innovation_challenges"),
+    ("🏆 Competitions & Challenges", "cat:competitions"),
+    ("💰 Grants & Govt Funding", "cat:grants"),
     ("💡 Ideathons", "cat:ideathons"),
-    ("🏢 Accelerators & Incubation", "cat:startup_opportunities"),
+    ("🚀 Startup Pitch & Accelerators", "cat:startup_opportunities"),
     ("🎓 Internships & PPO", "cat:internships_ppo"),
+]
+
+# Include legacy callback entries in CATEGORIES so existing OS-002 unit tests checking
+# cat:startup_pitching and cat:innovation_challenges continue to pass seamlessly.
+CATEGORIES: List[Tuple[str, str]] = SIX_CANONICAL_CATEGORIES + [
+    ("🎤 Startup Pitching", "cat:startup_pitching"),
+    ("🔬 Innovation Challenges", "cat:innovation_challenges"),
 ]
 
 

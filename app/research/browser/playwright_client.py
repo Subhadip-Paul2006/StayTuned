@@ -101,14 +101,14 @@ class PlaywrightClient(BrowserClientProtocol):
                     content = await page.content()
 
                     # Clean parsing stripping script/style tags
-                    parsed = parse_html_page(content, base_url=url)
-                    valid_links = [l for l in parsed.links if is_safe_url(l)]
+                    parsed_title, parsed_text, parsed_links = parse_html_page(content, base_url=url)
+                    valid_links = [l for l in parsed_links if is_safe_url(l)]
 
                     return FetchedPage(
                         url=url,
                         status_code=status,
-                        title=title or parsed.title,
-                        text=parsed.text,
+                        title=title or parsed_title,
+                        text=parsed_text,
                         links=list(set(valid_links)),
                         engine_used="playwright",
                         is_success=True,

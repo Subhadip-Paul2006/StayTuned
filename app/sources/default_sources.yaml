@@ -1,73 +1,1035 @@
 # ==========================================
-# DEFAULT PUBLIC SOURCES CATALOG
+# DEFAULT PUBLIC SOURCES CATALOG (OS-012)
 # ==========================================
 # Static catalog of public sources monitored by Opportunity Scout.
 # Since no persistent database exists, this static configuration serves
 # as the immutable baseline for all stateless research operations.
 # Custom URLs supplied by users are used ephemerally for single requests only
 # and are discarded immediately upon request completion.
+#
+# Access Classifications (OS-012 §9):
+#   - OFFICIAL_API: Public official JSON/REST API or structured feed
+#   - PUBLIC_HTML: Standard public HTML listing accessible without login
+#   - PLAYWRIGHT_PUBLIC: Public JS-rendered SPA listing accessible via headless Playwright
+#   - DISCOVERY_ONLY: Aggregator / calendar used only for link discovery, never primary authority
+#   - MANUAL_LINK_ONLY: Auth-walled or bot-restricted platform surfaced as an official link only
+#   - DISABLED_NEEDS_REVIEW: Sunset, broken, or policy-restricted source excluded from active runs
 
 sources:
+  # ============================================================================
+  # SECTION A: DEVELOPER-PROVIDED HACKATHON & COMPETITION SOURCES (MUST INCLUDE)
+  # ============================================================================
+  - id: devfolio
+    name: Devfolio Hackathons
+    canonical_base_url: https://devfolio.co/
+    url: https://devfolio.co/hackathons
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - competitions
+    opportunity_subtype: online_hackathon
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: hackculture
+    name: HackCulture
+    canonical_base_url: https://hackculture.io/
+    url: https://hackculture.io/
+    geographic_coverage: India
+    category: ideathons
+    supported_categories:
+      - ideathons
+      - hackathons
+    opportunity_subtype: hybrid_hackathon
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: hackindia
+    name: HackIndia
+    canonical_base_url: https://hackindia.org/
+    url: https://hackindia.org/
+    geographic_coverage: India
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - ideathons
+    opportunity_subtype: university_hackathon
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: unstop
+    name: Unstop Opportunities Hub
+    canonical_base_url: https://unstop.com/
+    url: https://unstop.com/hackathons
+    geographic_coverage: India
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - competitions
+      - ideathons
+    opportunity_subtype: corporate_hackathon
+    priority: 1
+    authority_level: official_platform
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: hack2skill
+    name: Hack2Skill
+    canonical_base_url: https://hack2skill.com/
+    url: https://hack2skill.com/
+    geographic_coverage: India
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - competitions
+      - ideathons
+    opportunity_subtype: innovation_challenge
+    priority: 1
+    authority_level: official_platform
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 2
+
+  # ============================================================================
+  # SECTION B: INTERNATIONAL HACKATHON & COMPETITION SOURCES (OS-012 §4)
+  # ============================================================================
   - id: devpost
     name: Devpost Hackathons
-    category: hackathons
+    canonical_base_url: https://devpost.com/
     url: https://devpost.com/hackathons
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - competitions
+    opportunity_subtype: online_hackathon
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
     enabled: true
     parser_type: generic_html
     rate_limit_delay_seconds: 2
 
   - id: mlh
     name: Major League Hacking (MLH)
-    category: hackathons
+    canonical_base_url: https://mlh.io/
     url: https://mlh.io/seasons/2026/events
-    enabled: true
-    parser_type: generic_html
-    rate_limit_delay_seconds: 2
-
-  - id: unstop_hackathons
-    name: Unstop Hackathons
+    geographic_coverage: Global
     category: hackathons
-    url: https://unstop.com/hackathons
-    enabled: true
-    parser_type: javascript_rendered
-    rate_limit_delay_seconds: 3
-
-  - id: unstop_quizzes_competitions
-    name: Unstop Innovation Challenges
-    category: innovation_challenges
-    url: https://unstop.com/competitions
-    enabled: true
-    parser_type: javascript_rendered
-    rate_limit_delay_seconds: 3
-
-  - id: startup_india
-    name: Startup India Innovation Challenges
-    category: startup_pitching
-    url: https://www.startupindia.gov.in/content/sih/en/reinnovate-bharat.html
+    supported_categories:
+      - hackathons
+    opportunity_subtype: university_hackathon
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
     enabled: true
     parser_type: generic_html
     rate_limit_delay_seconds: 2
 
-  - id: unstop_ideathons
-    name: Unstop Ideathons
-    category: ideathons
-    url: https://unstop.com/ideathons
+  - id: hackerearth
+    name: HackerEarth Hackathons & Coding Challenges
+    canonical_base_url: https://www.hackerearth.com/
+    url: https://www.hackerearth.com/challenges/hackathon/
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - competitions
+    opportunity_subtype: coding_competition
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: ethglobal
+    name: ETHGlobal Web3 Hackathons
+    canonical_base_url: https://ethglobal.com/
+    url: https://ethglobal.com/events
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+    opportunity_subtype: hybrid_hackathon
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: dorahacks
+    name: DoraHacks Global Hackathons & Grants
+    canonical_base_url: https://dorahacks.io/
+    url: https://dorahacks.io/hackathon
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+      - grants
+    opportunity_subtype: online_hackathon
+    priority: 1
+    authority_level: official_platform
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
     enabled: true
     parser_type: javascript_rendered
     rate_limit_delay_seconds: 3
 
-  - id: startup_india_programs
-    name: Startup India Accelerators & Programs
+  - id: kaggle
+    name: Kaggle Machine Learning & Data Science Competitions
+    canonical_base_url: https://www.kaggle.com/
+    url: https://www.kaggle.com/competitions
+    geographic_coverage: Global
+    category: competitions
+    supported_categories:
+      - competitions
+      - innovation_challenges
+    opportunity_subtype: data_science_competition
+    priority: 1
+    authority_level: official_platform
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: aicrowd
+    name: AIcrowd AI & ML Challenges
+    canonical_base_url: https://www.aicrowd.com/
+    url: https://www.aicrowd.com/challenges
+    geographic_coverage: Global
+    category: competitions
+    supported_categories:
+      - competitions
+      - innovation_challenges
+    opportunity_subtype: ai_ml_competition
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: hackclub
+    name: Hack Club High School Hackathons
+    canonical_base_url: https://hackathons.hackclub.com/
+    url: https://hackathons.hackclub.com/
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+    opportunity_subtype: university_hackathon
+    priority: 2
+    authority_level: official_organiser
+    access_method: OFFICIAL_API
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  # Secondary Hackathon Discovery Aggregators (DISCOVERY_ONLY — never primary evidence)
+  - id: hackathonradar
+    name: Hackathon Radar Aggregator
+    canonical_base_url: https://www.hackathonradar.com/
+    url: https://www.hackathonradar.com/
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+    opportunity_subtype: online_hackathon
+    priority: 3
+    authority_level: aggregator
+    access_method: DISCOVERY_ONLY
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 3
+
+  - id: hackathons_fun
+    name: Hackathons.fun Directory
+    canonical_base_url: https://hackathons.fun/
+    url: https://hackathons.fun/
+    geographic_coverage: Global
+    category: hackathons
+    supported_categories:
+      - hackathons
+    opportunity_subtype: online_hackathon
+    priority: 3
+    authority_level: aggregator
+    access_method: DISCOVERY_ONLY
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 3
+
+  # ============================================================================
+  # SECTION C: INTERNATIONAL STARTUP PITCHING, ACCELERATORS & INCUBATORS (§5)
+  # ============================================================================
+  - id: f6s_programs
+    name: F6S Startup Accelerator & Pitch Programs
+    canonical_base_url: https://www.f6s.com/
+    url: https://www.f6s.com/programs
+    geographic_coverage: Global
     category: startup_opportunities
-    url: https://www.startupindia.gov.in/content/sih/en/accelerator.html
+    supported_categories:
+      - startup_opportunities
+      - startup_pitching
+      - grants
+    opportunity_subtype: accelerator_application
+    priority: 1
+    authority_level: official_platform
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: startup_world_cup
+    name: Startup World Cup Global Pitch Competition
+    canonical_base_url: https://www.startupworldcup.io/
+    url: https://www.startupworldcup.io/apply
+    geographic_coverage: Global
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - startup_pitching
+    opportunity_subtype: startup_pitch_competition
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
     enabled: true
     parser_type: generic_html
     rate_limit_delay_seconds: 2
 
-  - id: unstop_internships
-    name: Unstop Internships & PPO
-    category: internships_ppo
-    url: https://unstop.com/internships
+  - id: hello_tomorrow
+    name: Hello Tomorrow Deep-Tech Global Challenge
+    canonical_base_url: https://www.hello-tomorrow.org/
+    url: https://www.hello-tomorrow.org/challenge/hello-tomorrow-challenge
+    geographic_coverage: Global
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - startup_pitching
+      - competitions
+    opportunity_subtype: startup_pitch_competition
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: techstars
+    name: Techstars Global Accelerators
+    canonical_base_url: https://www.techstars.com/
+    url: https://www.techstars.com/accelerators
+    geographic_coverage: Global
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+    opportunity_subtype: accelerator_application
+    priority: 1
+    authority_level: official_organiser
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
     enabled: true
     parser_type: javascript_rendered
     rate_limit_delay_seconds: 3
+
+  - id: ycombinator
+    name: Y Combinator Startup Accelerator Application
+    canonical_base_url: https://www.ycombinator.com/
+    url: https://www.ycombinator.com/apply
+    geographic_coverage: Global
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+    opportunity_subtype: accelerator_application
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: masschallenge
+    name: MassChallenge Zero-Equity Startup Accelerators
+    canonical_base_url: https://masschallenge.org/
+    url: https://masschallenge.org/programs/
+    geographic_coverage: Global
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - startup_pitching
+    opportunity_subtype: accelerator_application
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: xprize
+    name: XPRIZE Global Innovation Competitions
+    canonical_base_url: https://www.xprize.org/
+    url: https://www.xprize.org/prizes
+    geographic_coverage: Global
+    category: competitions
+    supported_categories:
+      - competitions
+      - innovation_challenges
+      - startup_opportunities
+    opportunity_subtype: innovation_challenge
+    priority: 1
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  # ============================================================================
+  # SECTION D: INDIAN GOVERNMENT CHALLENGES, STARTUP PITCHING & FUNDING (§6)
+  # ============================================================================
+  - id: startup_india
+    name: Startup India Programs & Challenges
+    canonical_base_url: https://www.startupindia.gov.in/
+    url: https://www.startupindia.gov.in/content/sih/en/ams-application/challenge.html
+    geographic_coverage: India
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - startup_pitching
+      - competitions
+      - grants
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: false
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 2
+
+  - id: ist_startup_funding
+    name: India Science & Technology Startup Funding Portal
+    canonical_base_url: https://www.indiascienceandtechnology.gov.in/
+    url: https://www.indiascienceandtechnology.gov.in/funding-opportunities-startups
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: grant
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: dst_nidhi
+    name: DST NIDHI (National Initiative for Developing and Harnessing Innovations)
+    canonical_base_url: https://nidhi.dst.gov.in/
+    url: https://nidhi.dst.gov.in/
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: seed_funding
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: aim_gov
+    name: Atal Innovation Mission (AIM) NITI Aayog
+    canonical_base_url: https://aim.gov.in/
+    url: https://aim.gov.in/
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - competitions
+      - startup_opportunities
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: idex_challenges
+    name: iDEX (Innovations for Defence Excellence) Defence Challenges
+    canonical_base_url: https://idex.gov.in/
+    url: https://idex.gov.in/challenges
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - competitions
+      - innovation_challenges
+      - startup_opportunities
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: false
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: birac_cfp
+    name: BIRAC Biotechnology Calls for Proposals & BIG Grant
+    canonical_base_url: https://www.birac.nic.in/
+    url: https://www.birac.nic.in/cfp.php
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: research_funding
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: false
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: innovate_india_mygov
+    name: Innovate India MyGov Challenges Portal
+    canonical_base_url: https://innovateindia.mygov.in/
+    url: https://innovateindia.mygov.in/
+    geographic_coverage: India
+    category: ideathons
+    supported_categories:
+      - ideathons
+      - competitions
+      - innovation_challenges
+      - hackathons
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: meity_startup_hub
+    name: MeitY Startup Hub (MSH) Schemes & Challenges
+    canonical_base_url: https://msh.meity.gov.in/
+    url: https://msh.meity.gov.in/
+    geographic_coverage: India
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+      - competitions
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  # ============================================================================
+  # SECTION E: INTERNATIONAL GOVERNMENT & INSTITUTIONAL CHALLENGES (OS-012 §7)
+  # ============================================================================
+  - id: usagov_challenges
+    name: USA.gov Active Federal Challenges & Prize Competitions
+    canonical_base_url: https://www.usa.gov/
+    url: https://www.usa.gov/find-active-challenge
+    geographic_coverage: United States
+    category: competitions
+    supported_categories:
+      - competitions
+      - grants
+      - innovation_challenges
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: nasa_challenges
+    name: NASA Prizes, Challenges, and Crowdsourcing
+    canonical_base_url: https://www.nasa.gov/
+    url: https://www.nasa.gov/prizes-challenges-and-crowdsourcing/
+    geographic_coverage: Global
+    category: competitions
+    supported_categories:
+      - competitions
+      - innovation_challenges
+      - hackathons
+    opportunity_subtype: government_innovation_challenge
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: eic_europe
+    name: European Innovation Council (EIC) Accelerator & Pathfinder
+    canonical_base_url: https://eic.ec.europa.eu/
+    url: https://eic.ec.europa.eu/eic-funding-opportunities_en
+    geographic_coverage: European Union
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+      - startup_pitching
+    opportunity_subtype: grant
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: ukri_innovate_uk
+    name: UK Innovate UK Innovation Funding Service Competitions
+    canonical_base_url: https://apply-for-innovation-funding.service.gov.uk/
+    url: https://apply-for-innovation-funding.service.gov.uk/competition/search
+    geographic_coverage: United Kingdom
+    category: grants
+    supported_categories:
+      - grants
+      - competitions
+      - startup_opportunities
+    opportunity_subtype: grant
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: false
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: startup_sg
+    name: Enterprise Singapore Startup SG Tech & Founder Grants
+    canonical_base_url: https://www.startupsg.gov.sg/
+    url: https://www.startupsg.gov.sg/programmes/4897/startup-sg-tech
+    geographic_coverage: Singapore
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: seed_funding
+    priority: 2
+    authority_level: official_government
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 2
+
+  - id: australia_business_grants
+    name: Australia Business.gov.au Grants & Programs Finder
+    canonical_base_url: https://business.gov.au/
+    url: https://business.gov.au/grants-and-programs
+    geographic_coverage: Australia
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: grant
+    priority: 2
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: false
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: impact_canada
+    name: Impact Canada Federal Innovation Challenges
+    canonical_base_url: https://impact.canada.ca/
+    url: https://impact.canada.ca/en
+    geographic_coverage: Canada
+    category: competitions
+    supported_categories:
+      - competitions
+      - grants
+      - innovation_challenges
+    opportunity_subtype: government_innovation_challenge
+    priority: 2
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: japan_nedo_dtsu
+    name: Japan NEDO Deep-Tech Startups Support Program (DTSU)
+    canonical_base_url: https://www.nedo.go.jp/
+    url: https://www.nedo.go.jp/english/activities/activities_ZZJP_100250.html
+    geographic_coverage: Japan
+    category: grants
+    supported_categories:
+      - grants
+      - startup_opportunities
+    opportunity_subtype: grant
+    priority: 2
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: korea_kstartup
+    name: South Korea K-Startup Grand Challenge (KISED)
+    canonical_base_url: https://www.kised.or.kr/
+    url: https://www.kised.or.kr/menu.es?mid=a20207060000
+    geographic_coverage: South Korea
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - grants
+    opportunity_subtype: accelerator_application
+    priority: 2
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: uae_hub71
+    name: UAE Hub71 Abu Dhabi Global Tech Startup Programs
+    canonical_base_url: https://www.hub71.com/
+    url: https://www.hub71.com/i-am-a-startup
+    geographic_coverage: UAE
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - grants
+    opportunity_subtype: accelerator_application
+    priority: 2
+    authority_level: official_organiser
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: uae_mbrif
+    name: UAE Mohammed Bin Rashid Innovation Fund (MBRIF) Accelerator
+    canonical_base_url: https://mbrif.ae/
+    url: https://mbrif.ae/accelerator-2/
+    geographic_coverage: UAE
+    category: startup_opportunities
+    supported_categories:
+      - startup_opportunities
+      - grants
+    opportunity_subtype: accelerator_application
+    priority: 2
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: challenge_gov
+    name: Challenge.gov (Sunset 30 March 2026)
+    canonical_base_url: https://www.challenge.gov/
+    url: https://www.challenge.gov/
+    geographic_coverage: United States
+    category: competitions
+    supported_categories:
+      - competitions
+    opportunity_subtype: government_innovation_challenge
+    priority: 3
+    authority_level: official_government
+    access_method: DISABLED_NEEDS_REVIEW
+    auth_required: false
+    robots_tos_status: sunset_excluded
+    health_status: sunset
+    enabled: false
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  # ============================================================================
+  # SECTION F: INTERNSHIPS, JOBS AND PPO SOURCES (OS-012 §3B & §8)
+  # Strictly categorized under internships_ppo — NEVER under hackathons
+  # ============================================================================
+  - id: naukri
+    name: Naukri Internships & Graduate Hiring
+    canonical_base_url: https://www.naukri.com/
+    url: https://www.naukri.com/internship-jobs
+    geographic_coverage: India
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: internship
+    priority: 1
+    authority_level: job_board
+    access_method: PLAYWRIGHT_PUBLIC
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 3
+
+  - id: linkedin
+    name: LinkedIn Jobs & Internships
+    canonical_base_url: https://www.linkedin.com/
+    url: https://www.linkedin.com/jobs/
+    geographic_coverage: Global
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: internship
+    priority: 1
+    authority_level: job_board
+    access_method: MANUAL_LINK_ONLY
+    auth_required: true
+    robots_tos_status: restricted_manual_only
+    health_status: manual_only
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 5
+
+  - id: linkedin_jobs
+    name: LinkedIn Internship & Graduate Opportunities
+    canonical_base_url: https://www.linkedin.com/
+    url: https://www.linkedin.com/jobs/internship-jobs/
+    geographic_coverage: Global
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: ppo_opportunity
+    priority: 1
+    authority_level: job_board
+    access_method: MANUAL_LINK_ONLY
+    auth_required: true
+    robots_tos_status: restricted_manual_only
+    health_status: manual_only
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 5
+
+  - id: internshala
+    name: Internshala Internships & PPO Opportunities
+    canonical_base_url: https://internshala.com/
+    url: https://internshala.com/internships/
+    geographic_coverage: India
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: ppo_opportunity
+    priority: 1
+    authority_level: official_platform
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: aicte_internship
+    name: AICTE National Internship Portal
+    canonical_base_url: https://internship.aicte-india.org/
+    url: https://internship.aicte-india.org/
+    geographic_coverage: India
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: internship
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: niti_aayog_internship
+    name: NITI Aayog Official Internship Scheme
+    canonical_base_url: https://www.niti.gov.in/
+    url: https://www.niti.gov.in/internship
+    geographic_coverage: India
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: research_internship
+    priority: 1
+    authority_level: official_government
+    access_method: PUBLIC_HTML
+    auth_required: false
+    robots_tos_status: allowed_public
+    health_status: healthy
+    is_standing_scheme: true
+    enabled: true
+    parser_type: generic_html
+    rate_limit_delay_seconds: 2
+
+  - id: wellfound
+    name: Wellfound (AngelList Talent) Startup Jobs & Internships
+    canonical_base_url: https://wellfound.com/
+    url: https://wellfound.com/jobs
+    geographic_coverage: Global
+    category: internships_ppo
+    supported_categories:
+      - internships_ppo
+    opportunity_subtype: entry_level_startup_job
+    priority: 2
+    authority_level: job_board
+    access_method: MANUAL_LINK_ONLY
+    auth_required: false
+    robots_tos_status: restricted_manual_only
+    health_status: manual_only
+    enabled: true
+    parser_type: javascript_rendered
+    rate_limit_delay_seconds: 4
