@@ -70,10 +70,10 @@ The application operates as a **fully stateless research engine** with no persis
 - **`app/runtime/`**: Ephemeral task management, rate limiting, request context lifecycle, and cleanup.
 - **`deploy/aws/`**: Deployment blueprints and architecture specifications for AWS EC2.
 - **`docs/`**: Comprehensive guides for architecture, data privacy, setup, source management, and Loop Engineering reports.
-- **`prd/`**: Product Requirement Documents (`OS-001` through `OS-015`).
+- **`prd/`**: Product Requirement Documents (`OS-001` through `OS-016`).
 
 ---
 
 ## 4. Current Status
 
-All 6 MVP PRDs (`OS-001` through `OS-006`), System Integration & Live Acceptance (`OS-007` through `OS-010`), Research Pipeline Reliability (`OS-011`), Global Source Expansion (`OS-012`), Live Host Validation & Source Reliability (`OS-013`), Deterministic Source Extraction & Live Opportunity Delivery (`OS-014`), and Hackathon-Only Research Isolation & Bounded Job Completion (`OS-015`) are implemented. **140 mocked unit and integration tests** (`79` unit + `61` integration) pass (`0` failed, `0` skipped); note that `tests/integration/test_callback_reliability_and_shutdown.py` contains 2 unmocked `feed_update` tests that invoke live network/AI and are excluded from offline runs. See [docs/loop-engineering/PHASE-11-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-11-EXECUTION-REPORT.md) for full details.
+All 6 MVP PRDs (`OS-001` through `OS-006`), System Integration & Live Acceptance (`OS-007` through `OS-010`), Research Pipeline Reliability (`OS-011`), Global Source Expansion (`OS-012`), Live Host Validation & Source Reliability (`OS-013`), Deterministic Source Extraction & Live Opportunity Delivery (`OS-014`), Hackathon-Only Research Isolation & Bounded Job Completion (`OS-015`), and Live Hackathon Research Reliability, Callback Responsiveness & Cancellation (`OS-016`) are implemented. **151 mocked unit and integration tests** (`79` unit + `72` integration) pass (`0` failed, `0` skipped); note that `tests/integration/test_callback_reliability_and_shutdown.py` contains unmocked `feed_update` tests that invoke live network/AI and are excluded from offline runs. Live `cat:hackathons` verification achieved `1.12ms` callback response, `18.31s` total duration, `12/13` fetched (`1` `BLOCKED_403`), `95` extracted, and `41` verified opportunities. See [docs/loop-engineering/PHASE-12-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-12-EXECUTION-REPORT.md) for full details.

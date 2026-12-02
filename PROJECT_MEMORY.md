@@ -1,7 +1,7 @@
 # PROJECT MEMORY — OPPORTUNITY SCOUT
 
 **Canonical Project Memory**  
-*Last Updated: Phase 11 — OS-015 Hackathon-Only Research Isolation & Bounded Job Completion*
+*Last Updated: Phase 12 — OS-016 Live Hackathon Research Reliability, Callback Responsiveness & Cancellation*
 
 ---
 
@@ -108,3 +108,12 @@
     - Extended `FetchedPage` with in-memory `raw_html` and added Playwright `networkidle` SPA hydration wait + HTTP `>= 400` status handling.
     - Integrated deterministic extraction into `ResearchOrchestrator` with Gemma 4 `503`/circuit-breaker resilience diagnostics while preserving `EvidenceValidator`, `FreshnessChecker`, `OpportunityDeduplicator`, and `FilterEngine`.
     - Verified live deterministic delivery across all 5 sources (`devfolio`, `hackindia`, `unstop`, `hack2skill`, `ukri_innovate_uk`) and end-to-end `ResearchOrchestrator` -> Telegram formatting for `grants` (`10` open) and `hackathons` (`21` open) even during upstream Gemma 4 `503 UNAVAILABLE`.
+- **Phase 12 (OS-016 Live Hackathon Research Reliability, Callback Responsiveness & Cancellation):** **COMPLETED & LIVE-VERIFIED (151/151 MOCKED TESTS PASSED + LIVE HACKATHONS VERIFIED)**
+  - **PRD & Report:** [prd/OS-016-live-reliability-callback-cancellation.md](prd/OS-016-live-reliability-callback-cancellation.md), [docs/loop-engineering/PHASE-12-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-12-EXECUTION-REPORT.md).
+  - **Key Outcomes:**
+    - Routed `PUBLIC_HTML`/`OFFICIAL_API` sources through lightweight HTTP first with Playwright fallback and shared a single Chromium browser instance across fetches (`PlaywrightClient`), cutting live `hackathons` duration from `47.25s` to `18.31s`.
+    - Added `SourceOutcome` / `SourceDiagnostic` per-source telemetry and prevented HTTP 403/empty pages from being counted as `sources_succeeded`.
+    - Bounded AI enrichment timeout (`5s`) so slow/503 Gemini responses never discard already-extracted deterministic results.
+    - Made `handle_trigger_research()` return in `1.12ms` using `InMemoryTaskManager` + `_ACTIVE_USER_JOBS` duplicate-press prevention.
+    - Configured `genai.Client` with `HttpOptions(timeout=..., retry_options=HttpRetryOptions(attempts=1))`, enabled cancellable `client.aio` on Windows, propagated `CancelledError` through `ResearchOrchestrator.source_tasks`, and closed AI/browser resources in `ApplicationRuntime.stop()` after `task_manager.cancel_all()`.
+    - Live `cat:hackathons` verification: `13` selected, `12` fetched (`1` `BLOCKED_403`), `95` extracted, `41` verified (`devfolio`: 19, `unstop`: 18, `hackindia`: 2, `hack2skill`: 2), `3` Gemini requests, `active_tasks=0` after shutdown.

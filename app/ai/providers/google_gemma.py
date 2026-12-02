@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import logging
 import sys
 from typing import Any, Optional
+from unittest.mock import AsyncMock
 
 from app.ai.circuit_breaker import get_circuit_breaker
 from app.ai.model_config import DEFAULT_GEMMA_CONFIG, GemmaModelConfig
@@ -49,12 +51,41 @@ class GoogleGemmaProvider:
 
         try:
             from google import genai
-            self._client = genai.Client(api_key=api_key)
+            from google.genai import types
+
+            timeout_ms = max(1000, int(float(self.settings.ai_request_timeout_seconds) * 1000))
+            http_options = types.HttpOptions(
+                timeout=timeout_ms,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            )
+            self._client = genai.Client(api_key=api_key, http_options=http_options)
             return self._client
         except ImportError:
             raise GemmaProviderError(
                 "The 'google-genai' package is not installed. Run 'pip install google-genai'."
             )
+
+    async def close(self) -> None:
+        """Close underlying GenAI async/sync HTTP client resources after active tasks terminate."""
+        client = self._client
+        self._client = None
+        if client is None:
+            return
+        aio = getattr(client, "aio", None)
+        if aio is not None and hasattr(aio, "close"):
+            try:
+                res = aio.close()
+                if asyncio.iscoroutine(res) or hasattr(res, "__await__"):
+                    await res
+            except Exception as err:
+                logger.debug("Error closing GenAI async client: %s", err)
+        if hasattr(client, "close"):
+            try:
+                res = client.close()
+                if asyncio.iscoroutine(res) or hasattr(res, "__await__"):
+                    await res
+            except Exception as err:
+                logger.debug("Error closing GenAI sync client: %s", err)
 
     async def extract_opportunities(self, source_text: str, source_url: str = "") -> ExtractionResult:
         """Call Gemma 4 asynchronously to extract structured opportunities from webpage text."""
@@ -96,15 +127,19 @@ class GoogleGemmaProvider:
 
         while True:
             try:
-                # Asynchronous non-blocking invocation: use client.aio on non-Windows (avoids Windows aiodns ProactorEventLoop bug), otherwise thread offload
-                if sys.platform != "win32" and hasattr(client, "aio") and hasattr(client.aio, "models") and hasattr(client.aio.models, "generate_content"):
-                    response = await client.aio.models.generate_content(
+                # Prefer cancellable native async client.aio whenever available (aiohttp works on Windows without aiodns).
+                # Fall back to asyncio.to_thread only for sync-only mock/legacy clients.
+                aio_gen = getattr(getattr(getattr(client, "aio", None), "models", None), "generate_content", None)
+                if aio_gen is not None and (
+                    inspect.iscoroutinefunction(aio_gen) or isinstance(aio_gen, AsyncMock)
+                ):
+                    response = await aio_gen(
                         model=model_name,
                         contents=prompt,
                         config=gen_config,
                     )
                 else:
-                    # Threaded offload for synchronous mock/legacy clients
+                    # Threaded offload for synchronous mock/legacy clients (cannot forcibly kill running thread on cancel)
                     response = await asyncio.to_thread(
                         client.models.generate_content,
                         model=model_name,
@@ -128,6 +163,9 @@ class GoogleGemmaProvider:
                 circuit_breaker.record_success()
                 return result
 
+            except asyncio.CancelledError:
+                logger.info("Gemma 4 request cancelled; aborting without retry.")
+                raise
             except json.JSONDecodeError as err:
                 logger.error("Failed to parse Gemma 4 JSON response: %s", err)
                 return ExtractionResult(opportunities=[], reasoning_summary="Parse failure: invalid JSON from model.")

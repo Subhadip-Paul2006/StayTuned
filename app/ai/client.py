@@ -31,6 +31,11 @@ class AIClient:
         self.circuit_breaker = circuit_breaker or get_circuit_breaker()
         self._semaphore = asyncio.Semaphore(self.settings.ai_max_concurrent_requests)
 
+    async def close(self) -> None:
+        """Close underlying AI provider HTTP resources after owned tasks have terminated."""
+        if hasattr(self.provider, "close"):
+            await self.provider.close()
+
     async def extract_and_validate(
         self, source_text: str, source_url: str = ""
     ) -> ExtractionResult:
@@ -76,6 +81,9 @@ class AIClient:
                         reasoning_summary=raw_result.reasoning_summary,
                     )
 
+                except asyncio.CancelledError:
+                    logger.info("AI extraction cancelled on attempt %d/%d; not retrying.", attempts, max_attempts)
+                    raise
                 except asyncio.TimeoutError as err:
                     logger.warning("AI request timed out on attempt %d/%d.", attempts, max_attempts)
                     last_error = err

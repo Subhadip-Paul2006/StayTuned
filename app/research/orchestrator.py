@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import time
 from typing import Any, Awaitable, Callable, Dict, List, Optional
@@ -16,7 +17,13 @@ from app.freshness.checker import FreshnessChecker
 from app.opportunities.deduplication import OpportunityDeduplicator
 from app.opportunities.enums import get_family_for_subtype
 from app.opportunities.schemas import FilterCriteria, Opportunity
-from app.platforms.common.response_models import JobStatus, OpportunityItem, ResearchResponse
+from app.platforms.common.response_models import (
+    JobStatus,
+    OpportunityItem,
+    ResearchResponse,
+    SourceDiagnostic,
+    SourceOutcome,
+)
 from app.research.extractors import DeterministicExtractorRegistry
 from app.research.fetchers import PageFetcher
 from app.runtime.cleanup import cleanup_request
@@ -48,6 +55,23 @@ class ResearchOrchestrator:
         self.deduplicator = deduplicator or OpportunityDeduplicator()
         self.filters = filter_engine or FilterEngine()
         self.deterministic_extractor = deterministic_extractor or DeterministicExtractorRegistry()
+
+    _DETERMINISTIC_PRIORITY_IDS = frozenset(
+        {"devfolio", "hackindia", "unstop", "hack2skill", "ukri_innovate_uk"}
+    )
+
+    async def close(self) -> None:
+        """Close owned AI and fetcher resources after active tasks have terminated."""
+        if hasattr(self.ai, "close"):
+            try:
+                await self.ai.close()
+            except Exception as err:
+                logger.debug("Error closing AIClient: %s", err)
+        if hasattr(self.fetcher, "close"):
+            try:
+                await self.fetcher.close()
+            except Exception as err:
+                logger.debug("Error closing PageFetcher: %s", err)
 
     async def execute_research(
         self,
@@ -106,6 +130,16 @@ class ResearchOrchestrator:
                     sources_selected=len(sources),
                 )
 
+            # Prioritize sources with proven deterministic adapters within the same priority tier
+            sources = sorted(
+                sources,
+                key=lambda s: (
+                    getattr(s, "priority", 2),
+                    0 if s.id.lower() in self._DETERMINISTIC_PRIORITY_IDS else 1,
+                    s.id,
+                ),
+            )
+
             await _emit_progress("Fetching selected sources")
 
             # 2. Bounded concurrency + per-source timeout + overall job deadline
@@ -120,40 +154,74 @@ class ResearchOrchestrator:
                 "max_requests": int(getattr(self.settings, "ai_max_requests_per_job", 3)),
                 "lock": asyncio.Lock(),
             }
-            sources_succeeded = 0
-            sources_failed = 0
+
+            diagnostics_by_id: Dict[str, SourceDiagnostic] = {
+                s.id: SourceDiagnostic(source_id=s.id, source_name=s.name, url=s.url)
+                for s in sources
+            }
 
             async def process_source(source: SourceConfig) -> List[Opportunity]:
-                nonlocal sources_succeeded, sources_failed
+                diag = diagnostics_by_id[source.id]
+                src_start = time.perf_counter()
                 async with sem:
                     if context.is_cancelled:
+                        diag.duration_seconds = time.perf_counter() - src_start
+                        diag.failure_reason = "Cancelled"
+                        return []
+                    remaining_job = job_deadline - (time.time() - start_time)
+                    if remaining_job <= 0.05:
+                        diag.duration_seconds = time.perf_counter() - src_start
+                        diag.fetch_result = SourceOutcome.TIMEOUT.value
+                        diag.outcome = SourceOutcome.TIMEOUT.value
+                        diag.failure_reason = f"Skipped: insufficient remaining job deadline ({remaining_job:.1f}s)"
                         return []
                     try:
                         opps = await asyncio.wait_for(
                             self._research_single_source(
-                                source, context, warnings=warnings, job_ai_state=job_ai_state
+                                source,
+                                context,
+                                warnings=warnings,
+                                job_ai_state=job_ai_state,
+                                diag=diag,
+                                source_timeout=source_timeout,
                             ),
                             timeout=source_timeout,
                         )
-                        sources_succeeded += 1
+                        diag.duration_seconds = time.perf_counter() - src_start
                         return opps
                     except asyncio.TimeoutError:
-                        sources_failed += 1
+                        diag.duration_seconds = time.perf_counter() - src_start
+                        diag.fetch_result = SourceOutcome.TIMEOUT.value
+                        diag.outcome = SourceOutcome.TIMEOUT.value
+                        diag.failure_reason = f"Source timed out after {source_timeout:.1f}s"
                         warn_msg = f"{source.name}: Source timed out after {source_timeout:.0f}s"
                         logger.warning("SOURCE_TIMEOUT: %s (%s)", source.id, warn_msg)
                         warnings.append(warn_msg)
                         return []
                     except asyncio.CancelledError:
+                        diag.duration_seconds = time.perf_counter() - src_start
+                        if not diag.failure_reason:
+                            diag.failure_reason = "Cancelled"
                         raise
                     except Exception as src_err:
-                        sources_failed += 1
+                        diag.duration_seconds = time.perf_counter() - src_start
+                        diag.outcome = SourceOutcome.FAILED.value
+                        diag.failure_reason = f"{type(src_err).__name__}: {src_err}"
                         warn_msg = f"{source.name}: Source processing error ({type(src_err).__name__})"
                         logger.error("SOURCE_ERROR: %s - %s", source.id, src_err)
                         warnings.append(warn_msg)
                         return []
 
             source_tasks = [asyncio.create_task(process_source(s), name=f"src_{s.id}") for s in sources]
-            done, pending = await asyncio.wait(source_tasks, timeout=job_deadline)
+            try:
+                done, pending = await asyncio.wait(source_tasks, timeout=job_deadline)
+            except asyncio.CancelledError:
+                context.cancel()
+                for t in source_tasks:
+                    if not t.done():
+                        t.cancel()
+                await asyncio.gather(*source_tasks, return_exceptions=True)
+                raise
 
             deadline_reached = len(pending) > 0
             if pending:
@@ -166,12 +234,23 @@ class ResearchOrchestrator:
                 for p in pending:
                     p.cancel()
                 await asyncio.gather(*pending, return_exceptions=True)
-                sources_failed += len(pending)
+                for s in sources:
+                    d = diagnostics_by_id[s.id]
+                    if d.failure_reason is None and d.fetch_result == SourceOutcome.FAILED.value:
+                        d.fetch_result = SourceOutcome.TIMEOUT.value
+                        d.outcome = SourceOutcome.TIMEOUT.value
+                        d.failure_reason = f"Job deadline ({job_deadline:.0f}s) reached"
                 warnings.append(
                     f"Reached {job_deadline:.0f}s time limit; skipped {len(pending)} slow source(s)."
                 )
 
             if context.is_cancelled:
+                diag_list = [diagnostics_by_id[s.id] for s in sources]
+                fetched_cnt = sum(1 for d in diag_list if d.fetch_result == SourceOutcome.FETCHED_WITH_CONTENT.value)
+                blocked_to_cnt = sum(
+                    1 for d in diag_list if d.outcome in (SourceOutcome.BLOCKED_403.value, SourceOutcome.TIMEOUT.value)
+                )
+                extracted_src_cnt = sum(1 for d in diag_list if d.extracted_count > 0)
                 return ResearchResponse(
                     request_id=context.request_id,
                     category=context.category,
@@ -181,9 +260,13 @@ class ResearchOrchestrator:
                     execution_time_seconds=time.time() - start_time,
                     status=JobStatus.CANCELLED.value,
                     sources_selected=len(sources),
-                    sources_succeeded=sources_succeeded,
-                    sources_failed=sources_failed,
+                    sources_succeeded=fetched_cnt,
+                    sources_failed=len(sources) - fetched_cnt,
+                    sources_fetched_with_content=fetched_cnt,
+                    sources_blocked_or_timed_out=blocked_to_cnt,
+                    sources_extracted=extracted_src_cnt,
                     ai_requests_made=job_ai_state["requests_made"],
+                    source_diagnostics=diag_list,
                 )
 
             await _emit_progress("Extracting opportunities")
@@ -237,6 +320,32 @@ class ResearchOrchestrator:
 
             filtered_opps = self.filters.apply(verified_opps, criteria)
 
+            verified_by_source: Dict[str, int] = {}
+            for o in filtered_opps:
+                verified_by_source[o.source_id] = verified_by_source.get(o.source_id, 0) + 1
+
+            diag_list: List[SourceDiagnostic] = []
+            for s in sources:
+                d = diagnostics_by_id[s.id]
+                v_cnt = verified_by_source.get(s.id, 0)
+                d.verified_count = v_cnt
+                if v_cnt > 0:
+                    d.verification_result = SourceOutcome.VERIFIED_WITH_RESULTS.value
+                    d.outcome = SourceOutcome.VERIFIED_WITH_RESULTS.value
+                elif d.extracted_count > 0:
+                    d.verification_result = "VERIFIED_WITHOUT_RESULTS"
+                diag_list.append(d)
+
+            sources_fetched_with_content = sum(
+                1 for d in diag_list if d.fetch_result == SourceOutcome.FETCHED_WITH_CONTENT.value
+            )
+            sources_blocked_or_timed_out = sum(
+                1 for d in diag_list if d.outcome in (SourceOutcome.BLOCKED_403.value, SourceOutcome.TIMEOUT.value)
+            )
+            sources_extracted = sum(1 for d in diag_list if d.extracted_count > 0)
+            sources_succeeded = sources_fetched_with_content
+            sources_failed = len(sources) - sources_succeeded
+
             await _emit_progress("Preparing results")
 
             # 6. Map to DTOs
@@ -274,12 +383,13 @@ class ResearchOrchestrator:
                 err_msg = None
 
             logger.info(
-                "RESEARCH_RUN_%s: %s, selected=%d, succeeded=%d, failed=%d, found=%d, verified=%d, ai_reqs=%d, elapsed=%.2fs",
+                "RESEARCH_RUN_%s: %s, selected=%d, fetched=%d, blocked_or_timeout=%d, extracted_sources=%d, found=%d, verified=%d, ai_reqs=%d, elapsed=%.2fs",
                 final_status,
                 context.request_id,
                 len(sources),
-                sources_succeeded,
-                sources_failed,
+                sources_fetched_with_content,
+                sources_blocked_or_timed_out,
+                sources_extracted,
                 len(all_raw_opps),
                 len(items),
                 job_ai_state["requests_made"],
@@ -297,7 +407,13 @@ class ResearchOrchestrator:
                 sources_selected=len(sources),
                 sources_succeeded=sources_succeeded,
                 sources_failed=sources_failed,
+                sources_fetched_with_content=sources_fetched_with_content,
+                sources_blocked_or_timed_out=sources_blocked_or_timed_out,
+                sources_extracted=sources_extracted,
+                opportunities_extracted=len(all_raw_opps),
+                opportunities_verified=len(items),
                 ai_requests_made=job_ai_state["requests_made"],
+                source_diagnostics=diag_list,
             )
 
         except asyncio.CancelledError:
@@ -323,20 +439,49 @@ class ResearchOrchestrator:
         finally:
             cleanup_request(context)
 
+    async def _fetch_source_page(
+        self,
+        source: SourceConfig,
+        timeout_seconds: Optional[float] = None,
+    ) -> Any:
+        """Invoke PageFetcher.fetch safely, preserving compatibility with simple mocked fetchers."""
+        try:
+            sig = inspect.signature(self.fetcher.fetch)
+            kwargs: Dict[str, Any] = {}
+            if "access_method" in sig.parameters:
+                kwargs["access_method"] = source.access_method
+            if "timeout_seconds" in sig.parameters and timeout_seconds is not None:
+                kwargs["timeout_seconds"] = timeout_seconds
+            if kwargs:
+                return await self.fetcher.fetch(source.url, **kwargs)
+        except (ValueError, TypeError):
+            pass
+        return await self.fetcher.fetch(source.url)
+
     async def _research_single_source(
         self,
         source: SourceConfig,
         context: RequestContext,
         warnings: Optional[List[str]] = None,
         job_ai_state: Optional[Dict[str, Any]] = None,
+        diag: Optional[SourceDiagnostic] = None,
+        source_timeout: Optional[float] = None,
     ) -> List[Opportunity]:
         """Fetch, parse, and extract opportunities from a single website source."""
+        source_diag = diag
         if not source.can_auto_fetch:
             logger.info("SKIP_NON_FETCHABLE_SOURCE: %s (%s)", source.id, source.access_method)
+            if source_diag is not None:
+                source_diag.outcome = SourceOutcome.FAILED.value
+                source_diag.failure_reason = f"Non-fetchable access_method: {source.access_method}"
             return []
 
-        page = await self.fetcher.fetch(source.url)
+        page = await self._fetch_source_page(source, timeout_seconds=source_timeout)
         err_desc = page.error_code or ""
+        status_code = getattr(page, "status_code", 0) or 0
+        if source_diag is not None:
+            source_diag.status_code = status_code
+            source_diag.engine_used = getattr(page, "engine_used", "") or ""
 
         if err_desc == "PLAYWRIGHT_BROWSER_NOT_INSTALLED":
             warn_msg = (
@@ -344,19 +489,53 @@ class ResearchOrchestrator:
                 "Run 'playwright install chromium' to enable dynamic browser rendering."
             )
             logger.info("FETCH_FAILED_FOR_SOURCE: %s (%s)", source.id, warn_msg)
+            if source_diag is not None:
+                source_diag.fetch_result = SourceOutcome.FAILED.value
+                source_diag.outcome = SourceOutcome.FAILED.value
+                source_diag.failure_reason = "PLAYWRIGHT_BROWSER_NOT_INSTALLED"
             if warnings is not None:
                 warnings.append(warn_msg)
             return []
 
         if not page.is_success or not page.has_content:
-            if "403" in err_desc or getattr(page, "status_code", 0) == 403:
+            is_403 = "403" in err_desc or status_code == 403
+            is_timeout = "TIMEOUT" in err_desc.upper()
+            if is_403:
                 warn_msg = f"{source.name}: Temporarily blocked by website anti-bot protection (HTTP 403)"
-            elif "429" in err_desc or getattr(page, "status_code", 0) == 429:
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.BLOCKED_403.value
+                    source_diag.outcome = SourceOutcome.BLOCKED_403.value
+                    source_diag.failure_reason = "HTTP 403 Forbidden"
+            elif is_timeout:
+                warn_msg = f"{source.name}: Fetch timed out ({err_desc})"
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.TIMEOUT.value
+                    source_diag.outcome = SourceOutcome.TIMEOUT.value
+                    source_diag.failure_reason = err_desc
+            elif page.is_success and not page.has_content:
+                warn_msg = f"{source.name}: Page loaded with empty content"
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.FETCHED_EMPTY.value
+                    source_diag.outcome = SourceOutcome.FETCHED_EMPTY.value
+                    source_diag.failure_reason = "Empty page content"
+            elif "429" in err_desc or status_code == 429:
                 warn_msg = f"{source.name}: Temporarily rate limited by website (HTTP 429)"
-            elif getattr(page, "status_code", 0):
-                warn_msg = f"{source.name}: Server responded with HTTP {page.status_code}"
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.FAILED.value
+                    source_diag.outcome = SourceOutcome.FAILED.value
+                    source_diag.failure_reason = "HTTP 429 Rate Limited"
+            elif status_code:
+                warn_msg = f"{source.name}: Server responded with HTTP {status_code}"
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.FAILED.value
+                    source_diag.outcome = SourceOutcome.FAILED.value
+                    source_diag.failure_reason = f"HTTP {status_code}"
             else:
                 warn_msg = f"{source.name}: Could not load page content ({err_desc or 'Empty page'})"
+                if source_diag is not None:
+                    source_diag.fetch_result = SourceOutcome.FAILED.value
+                    source_diag.outcome = SourceOutcome.FAILED.value
+                    source_diag.failure_reason = err_desc or "Empty page"
             logger.info("FETCH_FAILED_FOR_SOURCE: %s (%s)", source.id, warn_msg)
             if warnings is not None:
                 warnings.append(warn_msg)
@@ -384,9 +563,17 @@ class ResearchOrchestrator:
         ):
             warn_msg = f"{source.name}: Page blocked by anti-bot verification challenge"
             logger.info("ANTI_BOT_CHALLENGE_DETECTED: %s", source.id)
+            if source_diag is not None:
+                source_diag.fetch_result = SourceOutcome.BLOCKED_403.value
+                source_diag.outcome = SourceOutcome.BLOCKED_403.value
+                source_diag.failure_reason = "Anti-bot verification challenge"
             if warnings is not None:
                 warnings.append(warn_msg)
             return []
+
+        if source_diag is not None:
+            source_diag.fetch_result = SourceOutcome.FETCHED_WITH_CONTENT.value
+            source_diag.outcome = SourceOutcome.FETCHED_WITH_CONTENT.value
 
         # 2. Opportunity keyword relevance check
         opportunity_keywords = (
@@ -418,6 +605,10 @@ class ResearchOrchestrator:
         if not any(kw in page_text_lower for kw in opportunity_keywords):
             warn_msg = f"{source.name}: No relevant opportunity keywords found on page"
             logger.info("PREFILTER_NO_KEYWORDS: %s", source.id)
+            if source_diag is not None:
+                source_diag.extraction_result = SourceOutcome.EXTRACTED_WITHOUT_RESULTS.value
+                source_diag.outcome = SourceOutcome.EXTRACTED_WITHOUT_RESULTS.value
+                source_diag.failure_reason = "No relevant opportunity keywords found"
             if warnings is not None:
                 warnings.append(warn_msg)
             return []
@@ -477,18 +668,34 @@ class ResearchOrchestrator:
                         source.id,
                     )
                 else:
-                    extraction = await self.ai.extract_and_validate(page.text, source_url=source.url)
-                    if extraction.opportunities:
-                        self._enrich_deterministic_items(extracted_items, extraction.opportunities)
-                    else:
-                        reason = extraction.reasoning_summary or "provider unavailable"
-                        diag = (
-                            f"{source.name}: AI enrichment unavailable ({reason}); "
+                    enrichment_timeout = min(
+                        5.0,
+                        float(getattr(self.settings, "ai_request_timeout_seconds", 60)),
+                    )
+                    try:
+                        extraction = await asyncio.wait_for(
+                            self.ai.extract_and_validate(page.text, source_url=source.url),
+                            timeout=enrichment_timeout,
+                        )
+                        if extraction.opportunities:
+                            self._enrich_deterministic_items(extracted_items, extraction.opportunities)
+                        else:
+                            reason = extraction.reasoning_summary or "provider unavailable"
+                            diag_msg = (
+                                f"{source.name}: AI enrichment unavailable ({reason}); "
+                                "delivered deterministic structured extraction."
+                            )
+                            logger.info("AI_ENRICHMENT_UNAVAILABLE: %s", diag_msg)
+                            if warnings is not None and diag_msg not in warnings:
+                                warnings.append(diag_msg)
+                    except asyncio.TimeoutError:
+                        diag_msg = (
+                            f"{source.name}: AI enrichment timed out after {enrichment_timeout:.0f}s; "
                             "delivered deterministic structured extraction."
                         )
-                        logger.info("AI_ENRICHMENT_UNAVAILABLE: %s", diag)
-                        if warnings is not None and diag not in warnings:
-                            warnings.append(diag)
+                        logger.info("AI_ENRICHMENT_TIMEOUT: %s", diag_msg)
+                        if warnings is not None and diag_msg not in warnings:
+                            warnings.append(diag_msg)
         else:
             # Extract opportunities via AI layer when no deterministic structure matched
             if not breaker_available:
@@ -516,6 +723,15 @@ class ResearchOrchestrator:
                     elif "forbidden" in sum_lower:
                         warnings.append(f"AI Extraction: {extraction.reasoning_summary}")
                 extracted_items = extraction.opportunities
+
+        if source_diag is not None:
+            source_diag.extracted_count = len(extracted_items)
+            if extracted_items:
+                source_diag.extraction_result = SourceOutcome.EXTRACTED_WITH_RESULTS.value
+                source_diag.outcome = SourceOutcome.EXTRACTED_WITH_RESULTS.value
+            else:
+                source_diag.extraction_result = SourceOutcome.EXTRACTED_WITHOUT_RESULTS.value
+                source_diag.outcome = SourceOutcome.EXTRACTED_WITHOUT_RESULTS.value
 
         opps: List[Opportunity] = []
         for item in extracted_items:

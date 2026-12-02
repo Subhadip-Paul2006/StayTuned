@@ -44,8 +44,12 @@ class InMemoryTaskManager:
             )
             self._active_tasks[request_id] = task
 
-        # Attach completion callback to remove task reference immediately
-        task.add_done_callback(lambda t: asyncio.create_task(self._remove_task(request_id)))
+        # Attach completion callback to remove task reference immediately without spawning untracked tasks
+        def _cleanup_done(done_task: asyncio.Task[Any]) -> None:
+            if self._active_tasks.get(request_id) is done_task:
+                self._active_tasks.pop(request_id, None)
+
+        task.add_done_callback(_cleanup_done)
         return task
 
     async def _run_with_semaphore(
@@ -86,7 +90,17 @@ class InMemoryTaskManager:
                 t.cancel()
 
         if tasks:
-            await asyncio.wait(tasks, timeout=timeout_seconds)
+            _, pending = await asyncio.wait(tasks, timeout=timeout_seconds)
+            if pending:
+                logger.warning(
+                    "Timed out waiting for %d task(s) to cancel after %.1fs.",
+                    len(pending),
+                    timeout_seconds,
+                )
+        async with self._lock:
+            for req_id, t in list(self._active_tasks.items()):
+                if t.done():
+                    self._active_tasks.pop(req_id, None)
 
     @property
     def active_task_count(self) -> int:

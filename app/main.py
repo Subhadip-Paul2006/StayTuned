@@ -88,6 +88,11 @@ class ApplicationRuntime:
 
         logger.info("Cancelling active in-memory research tasks...")
         await self.task_manager.cancel_all(timeout_seconds=5.0)
+        logger.info("Closing research service AI and browser resources...")
+        try:
+            await self.research_service.close()
+        except Exception as err:
+            logger.warning("Error closing research service resources: %s", err)
         await self.rate_limiter.reset()
         logger.info("Application shutdown complete. Zero persisted data.")
 

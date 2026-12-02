@@ -14,6 +14,7 @@ from app.platforms.common.response_models import JobStatus, ResearchResponse
 from app.platforms.telegram.formatters.response_formatter import format_research_response
 from app.platforms.telegram.keyboards.pagination import get_pagination_keyboard
 from app.runtime.cleanup import cleanup_request
+from app.runtime.in_memory_task_manager import InMemoryTaskManager
 from app.runtime.rate_limiter import RateLimiter
 from app.services.research_service import ResearchService
 
@@ -34,6 +35,8 @@ _GLOBAL_RESEARCH_SERVICE: Optional[ResearchService] = None
 _GLOBAL_RATE_LIMITER: Optional[RateLimiter] = None
 # Volatile in-memory cache for recent responses by chat_id (max 50, strictly in-memory)
 _EPHEMERAL_PAGE_CACHE: Dict[str, ResearchResponse] = {}
+# Volatile in-memory tracker for active per-user/chat jobs to prevent duplicate button-press runs
+_ACTIVE_USER_JOBS: Dict[str, asyncio.Task[Any]] = {}
 
 
 def get_research_service() -> ResearchService:
@@ -117,6 +120,16 @@ async def handle_trigger_research(
 
     user_id = str(getattr(callback_query.from_user, "id", "anon"))
     chat_id = str(getattr(callback_query.message.chat, "id", "anon"))
+    job_key = f"{chat_id}:{user_id}"
+
+    # Prevent duplicate concurrent jobs from repeated button presses
+    existing_task = _ACTIVE_USER_JOBS.get(job_key)
+    if existing_task is not None and not existing_task.done():
+        await callback_query.answer(
+            "⏳ A search is already in progress. Please wait for it to finish.",
+            show_alert=False,
+        )
+        return
 
     # Rate limiting check
     limiter = getattr(runtime, "rate_limiter", None) or get_rate_limiter()
@@ -127,7 +140,7 @@ async def handle_trigger_research(
         )
         return
 
-    # Acknowledge callback query
+    # Acknowledge callback query promptly
     await callback_query.answer()
 
     cat_title = (
@@ -188,73 +201,94 @@ async def handle_trigger_research(
     )
 
     service = getattr(runtime, "research_service", None) or get_research_service()
-    response: Optional[ResearchResponse] = None
-    try:
-        # Pass progress_callback only if the service's execute_research accepts it
-        exec_fn = service.execute_research
+
+    async def _run_research_job() -> None:
+        nonlocal job_terminated, final_sent
+        response: Optional[ResearchResponse] = None
         try:
-            sig = inspect.signature(exec_fn)
-            accepts_progress = "progress_callback" in sig.parameters or any(
-                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            # Pass progress_callback only if the service's execute_research accepts it
+            exec_fn = service.execute_research
+            try:
+                sig = inspect.signature(exec_fn)
+                accepts_progress = "progress_callback" in sig.parameters or any(
+                    p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+                )
+            except (ValueError, TypeError):
+                accepts_progress = False
+
+            if accepts_progress:
+                response = await exec_fn(ctx, progress_callback=on_progress)
+            else:
+                response = await exec_fn(ctx)
+        except asyncio.CancelledError:
+            ctx.cancel()
+            response = ResearchResponse(
+                request_id=ctx.request_id,
+                category=category,
+                opportunities=[],
+                error_message="Research job was cancelled.",
+                status=JobStatus.CANCELLED.value,
             )
-        except (ValueError, TypeError):
-            accepts_progress = False
+            raise
+        except Exception as err:
+            logger.error("Telegram research handler error: %s", err)
+            response = ResearchResponse(
+                request_id=ctx.request_id,
+                category=category,
+                opportunities=[],
+                error_message="Research could not be completed right now. Please try again.",
+                status=JobStatus.FAILED.value,
+            )
+        finally:
+            job_terminated = True
+            cleanup_request(ctx)
+            _ACTIVE_USER_JOBS.pop(job_key, None)
 
-        if accepts_progress:
-            response = await exec_fn(ctx, progress_callback=on_progress)
-        else:
-            response = await exec_fn(ctx)
+        # Store ephemeral result in volatile RAM cache for in-memory pagination
+        cache_key = f"{chat_id}:{user_id}"
+        if response.is_success and response.total_count > 0:
+            _EPHEMERAL_PAGE_CACHE[cache_key] = response
+            _EPHEMERAL_PAGE_CACHE[chat_id] = response  # Backward compatibility for chat-only lookup
+            if len(_EPHEMERAL_PAGE_CACHE) > 100:
+                oldest_key = next(iter(_EPHEMERAL_PAGE_CACHE))
+                _EPHEMERAL_PAGE_CACHE.pop(oldest_key, None)
+
+        # Format output
+        formatted = format_research_response(response, page=1)
+        total_pages = max(1, (response.total_count + 2) // 3)
+
+        reply_markup = None
+        if total_pages > 1 and response.is_success:
+            reply_markup = get_pagination_keyboard(
+                current_page=1, total_pages=total_pages, category=category or "all"
+            )
+        elif not response.is_success or response.total_count == 0:
+            reply_markup = get_retry_keyboard(category)
+
+        if not final_sent:
+            final_sent = True
+            await _safe_edit_text(
+                callback_query.message,
+                text=formatted,
+                reply_markup=reply_markup,
+                parse_mode="HTML",
+                allow_answer_fallback=True,
+            )
+
+    task_manager = getattr(runtime, "task_manager", None)
+    if isinstance(task_manager, InMemoryTaskManager):
+        task = await task_manager.spawn_task(ctx.request_id, _run_research_job)
+        _ACTIVE_USER_JOBS[job_key] = task
+        return
+
+    # Fallback for unit/mocked contexts without an InMemoryTaskManager
+    current_task = asyncio.current_task()
+    if current_task is not None:
+        _ACTIVE_USER_JOBS[job_key] = current_task
+    try:
+        await _run_research_job()
     except asyncio.CancelledError:
-        ctx.cancel()
-        response = ResearchResponse(
-            request_id=ctx.request_id,
-            category=category,
-            opportunities=[],
-            error_message="Research job was cancelled.",
-            status=JobStatus.CANCELLED.value,
-        )
-    except Exception as err:
-        logger.error("Telegram research handler error: %s", err)
-        response = ResearchResponse(
-            request_id=ctx.request_id,
-            category=category,
-            opportunities=[],
-            error_message="Research could not be completed right now. Please try again.",
-            status=JobStatus.FAILED.value,
-        )
-    finally:
-        job_terminated = True
-        cleanup_request(ctx)
-
-    # Store ephemeral result in volatile RAM cache for in-memory pagination
-    cache_key = f"{chat_id}:{user_id}"
-    if response.is_success and response.total_count > 0:
-        _EPHEMERAL_PAGE_CACHE[cache_key] = response
-        _EPHEMERAL_PAGE_CACHE[chat_id] = response  # Backward compatibility for chat-only lookup
-        if len(_EPHEMERAL_PAGE_CACHE) > 100:
-            # Evict oldest entry
-            oldest_key = next(iter(_EPHEMERAL_PAGE_CACHE))
-            _EPHEMERAL_PAGE_CACHE.pop(oldest_key, None)
-
-    # Format output
-    formatted = format_research_response(response, page=1)
-    total_pages = max(1, (response.total_count + 2) // 3)
-
-    reply_markup = None
-    if total_pages > 1 and response.is_success:
-        reply_markup = get_pagination_keyboard(current_page=1, total_pages=total_pages, category=category or "all")
-    elif not response.is_success or response.total_count == 0:
-        reply_markup = get_retry_keyboard(category)
-
-    if not final_sent:
-        final_sent = True
-        await _safe_edit_text(
-            callback_query.message,
-            text=formatted,
-            reply_markup=reply_markup,
-            parse_mode="HTML",
-            allow_answer_fallback=True,
-        )
+        pass
 
 
 async def handle_pagination_callback(callback_query: Any) -> None:

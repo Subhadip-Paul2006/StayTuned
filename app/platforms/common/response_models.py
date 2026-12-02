@@ -17,6 +17,38 @@ class JobStatus(str, Enum):
     CANCELLED = "CANCELLED"
 
 
+class SourceOutcome(str, Enum):
+    """Distinct per-source diagnostic outcomes (OS-016)."""
+
+    FETCHED_WITH_CONTENT = "FETCHED_WITH_CONTENT"
+    FETCHED_EMPTY = "FETCHED_EMPTY"
+    EXTRACTED_WITH_RESULTS = "EXTRACTED_WITH_RESULTS"
+    EXTRACTED_WITHOUT_RESULTS = "EXTRACTED_WITHOUT_RESULTS"
+    VERIFIED_WITH_RESULTS = "VERIFIED_WITH_RESULTS"
+    BLOCKED_403 = "BLOCKED_403"
+    TIMEOUT = "TIMEOUT"
+    FAILED = "FAILED"
+
+
+@dataclass
+class SourceDiagnostic:
+    """Structured per-source execution diagnostic record (OS-016)."""
+
+    source_id: str
+    source_name: str
+    url: str
+    duration_seconds: float = 0.0
+    fetch_result: str = SourceOutcome.FAILED.value
+    extraction_result: str = "NOT_RUN"
+    verification_result: str = "NOT_RUN"
+    outcome: str = SourceOutcome.FAILED.value
+    extracted_count: int = 0
+    verified_count: int = 0
+    status_code: int = 0
+    engine_used: str = ""
+    failure_reason: Optional[str] = None
+
+
 @dataclass
 class OpportunityItem:
     """Individual discovered opportunity."""
@@ -50,7 +82,13 @@ class ResearchResponse:
     sources_selected: int = 0
     sources_succeeded: int = 0
     sources_failed: int = 0
+    sources_fetched_with_content: int = 0
+    sources_blocked_or_timed_out: int = 0
+    sources_extracted: int = 0
+    opportunities_extracted: int = 0
+    opportunities_verified: int = 0
     ai_requests_made: int = 0
+    source_diagnostics: List[SourceDiagnostic] = field(default_factory=list)
 
     @property
     def total_count(self) -> int:

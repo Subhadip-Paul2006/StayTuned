@@ -37,3 +37,8 @@ class ResearchService(ResearchServiceProtocol):
                 progress_callback=progress_callback,
             )
         return await self.orchestrator.execute_research(context, filter_criteria=filter_criteria)
+
+    async def close(self) -> None:
+        """Release orchestrator AI and browser/HTTP resources."""
+        if hasattr(self.orchestrator, "close"):
+            await self.orchestrator.close()
