@@ -3,24 +3,59 @@
 from __future__ import annotations
 
 import html
-from typing import List
+from typing import Any, Dict, List
 
+from app.opportunities.enums import FieldVerificationStatus
 from app.platforms.common.response_models import JobStatus, OpportunityItem, ResearchResponse
 from app.utils.urls import is_safe_url
 
 MAX_TELEGRAM_MESSAGE_LENGTH = 4096
 
 
+def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, Any]) -> str:
+    """Format a metadata field using evidence status instead of raw 'Unknown'."""
+    val = (raw_value or "").strip()
+    if val and val.lower() != "unknown":
+        return html.escape(val)
+
+    ev = field_evidence.get(field_name) if isinstance(field_evidence, dict) else None
+    status = None
+    ev_val = None
+    if ev is not None:
+        status = getattr(ev, "status", None) if not isinstance(ev, dict) else ev.get("status")
+        ev_val = getattr(ev, "value", None) if not isinstance(ev, dict) else ev.get("value")
+
+    if status == FieldVerificationStatus.NOT_DISCLOSED.value:
+        return "Not disclosed"
+    if status == FieldVerificationStatus.CONFLICTING_EVIDENCE.value:
+        return html.escape(str(ev_val)) if ev_val else "Conflicting sources"
+    if status == FieldVerificationStatus.SOURCE_BLOCKED.value:
+        return "Not verified"
+    return "Not verified"
+
+
 def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
     """Format an individual opportunity into an informative Telegram message card."""
+    ev_map = getattr(item, "field_evidence", None) or {}
     title = html.escape(item.title)
     category = html.escape(item.category.capitalize())
-    mode = html.escape(item.mode)
-    location = html.escape(item.location)
-    prize = html.escape(item.prize_pool)
-    deadline = html.escape(item.registration_deadline)
-    fee = html.escape(item.participation_fee)
-    ppo = html.escape(item.ppo_or_internship)
+    mode = _display_field(item.mode, "participation_mode", ev_map)
+
+    raw_loc = (item.location or "").strip()
+    if (not raw_loc or raw_loc.lower() == "unknown") and (item.mode or "").strip().lower() == "online":
+        location = "Online"
+    else:
+        location = _display_field(item.location, "location", ev_map)
+
+    prize = _display_field(item.prize_pool, "prize_pool", ev_map)
+    deadline = _display_field(item.registration_deadline, "registration_deadline", ev_map)
+    fee = _display_field(item.participation_fee, "participation_fee", ev_map)
+
+    raw_ppo = (item.ppo_or_internship or "").strip()
+    is_career_cat = (item.category or "").strip().lower() in ("internships_ppo", "internship", "career")
+    has_explicit_ppo = bool(raw_ppo) and raw_ppo.lower() not in ("unknown", "no", "not disclosed", "not verified")
+    show_ppo = is_career_cat or has_explicit_ppo
+
     verified_badge = "✅ <b>Verified Open</b>" if item.is_verified_open else "⏳ <b>Status: Unverified / Check Source</b>"
 
     # Safely escape official URL and enforce safe schemes
@@ -30,13 +65,19 @@ def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
     else:
         link_line = "🔗 <i>Official link unavailable or invalid</i>"
 
+    fee_line = (
+        f"💰 <b>Fee:</b> {fee} | 💼 <b>PPO/Internship:</b> {html.escape(raw_ppo) if has_explicit_ppo else _display_field(raw_ppo, 'ppo_internship_info', ev_map)}"
+        if show_ppo
+        else f"💰 <b>Fee:</b> {fee}"
+    )
+
     lines = [
         f"<b>#{index} {title}</b>",
         f"🏷 <b>Category:</b> {category}",
         f"📍 <b>Mode:</b> {mode} | <b>Location:</b> {location}",
         f"🏆 <b>Prize Pool:</b> {prize}",
         f"📅 <b>Registration Deadline:</b> {deadline}",
-        f"💰 <b>Fee:</b> {fee} | 💼 <b>PPO/Internship:</b> {ppo}",
+        fee_line,
         f"🔍 {verified_badge}",
         link_line,
     ]

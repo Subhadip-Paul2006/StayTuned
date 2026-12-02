@@ -248,3 +248,13 @@ class FreshnessStatus(str, Enum):
     EXPIRED = "expired"
     UNKNOWN_STATUS = "unknown_status"
     UNKNOWN = "unknown_status"  # Alias matching OS-005 & OS-012
+
+
+class FieldVerificationStatus(str, Enum):
+    """Field-level evidence and uncertainty status (OS-017)."""
+
+    VERIFIED_VALUE = "VERIFIED_VALUE"
+    NOT_DISCLOSED = "NOT_DISCLOSED"
+    NOT_FOUND = "NOT_FOUND"
+    SOURCE_BLOCKED = "SOURCE_BLOCKED"
+    CONFLICTING_EVIDENCE = "CONFLICTING_EVIDENCE"

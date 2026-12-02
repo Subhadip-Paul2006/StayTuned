@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any, Dict, List
 from pydantic import BaseModel, Field
 
+from app.opportunities.schemas import FieldEvidence
+
 
 class _CompatBaseModel(BaseModel):
     """Provides Pydantic v1/v2 compatibility for `model_validate` and `model_dump`."""
@@ -97,12 +99,22 @@ class ExtractedOpportunity(_CompatBaseModel):
     )
     event_date: str = Field(
         default="Unknown",
-        description="Actual event/hackathon date in YYYY-MM-DD or Unknown",
+        description="Actual event/hackathon start date in YYYY-MM-DD or Unknown",
+    )
+    event_end_date: str = Field(
+        default="Unknown",
+        description="Actual event/hackathon end date in YYYY-MM-DD or Unknown",
     )
     timezone_info: str = Field(
         default="Unknown",
         description="Timezone for deadlines (e.g., IST, UTC, AoE, PST) or Unknown",
     )
+    city: str = Field(default="Unknown", description="Event city or Unknown")
+    state: str = Field(default="Unknown", description="Event state/province or Unknown")
+    country: str = Field(default="Unknown", description="Event country or Unknown")
+    venue: str = Field(default="Unknown", description="Event physical venue or Unknown")
+    organizer: str = Field(default="Unknown", description="Event organizer name or Unknown")
+    prize_currency: str = Field(default="Unknown", description="Prize currency code/symbol or Unknown")
     official_source_url: str = Field(
         default="",
         description="Direct link to official organiser event registration or announcement",
@@ -110,6 +122,10 @@ class ExtractedOpportunity(_CompatBaseModel):
     evidence_snippet: str = Field(
         default="",
         description="Exact quote or text excerpt from the source text grounding these facts",
+    )
+    field_evidence: Dict[str, FieldEvidence] = Field(
+        default_factory=dict,
+        description="Per-field provenance, evidence excerpt, and verification status",
     )
 
 

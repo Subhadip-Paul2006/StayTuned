@@ -51,6 +51,16 @@ class Settings:
     ai_max_requests_per_job: int = 3
     ai_circuit_breaker_503_threshold: int = 2
 
+    # Groq Browser Search & Structured Enrichment (OS-017)
+    groq_api_key: Optional[str] = None
+    groq_api_base_url: str = "https://api.groq.com/openai/v1"
+    groq_browser_search_enabled: bool = False
+    groq_browser_search_model: str = "openai/gpt-oss-20b"
+    groq_structured_extraction_model: str = "openai/gpt-oss-20b"
+    groq_max_browser_search_calls_per_job: int = 2
+    groq_max_enrichment_items_per_job: int = 5
+    groq_request_timeout_seconds: int = 20
+
     # Research Engine
     research_request_timeout_seconds: int = 30
     research_source_timeout_seconds: float = 15.0
@@ -122,6 +132,12 @@ class Settings:
             raise ConfigurationError("AI_MAX_REQUESTS_PER_JOB must be non-negative.")
         if self.ai_circuit_breaker_503_threshold <= 0:
             raise ConfigurationError("AI_CIRCUIT_BREAKER_503_THRESHOLD must be greater than 0.")
+        if self.groq_max_browser_search_calls_per_job < 0:
+            raise ConfigurationError("GROQ_MAX_BROWSER_SEARCH_CALLS_PER_JOB must be non-negative.")
+        if self.groq_max_enrichment_items_per_job < 0:
+            raise ConfigurationError("GROQ_MAX_ENRICHMENT_ITEMS_PER_JOB must be non-negative.")
+        if self.groq_request_timeout_seconds <= 0:
+            raise ConfigurationError("GROQ_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
         if self.research_request_timeout_seconds <= 0:
             raise ConfigurationError("RESEARCH_REQUEST_TIMEOUT_SECONDS must be greater than 0.")
         if self.research_source_timeout_seconds <= 0:
@@ -144,6 +160,7 @@ class Settings:
         redacted = "[REDACTED]"
         telegram_token = redacted if self.telegram_bot_token else None
         gemini_key = redacted if self.gemini_api_key else None
+        groq_key = redacted if self.groq_api_key else None
         discord_token = redacted if self.discord_bot_token else None
 
         return (
@@ -153,6 +170,7 @@ class Settings:
             f"bot_access_mode={self.bot_access_mode!r}, "
             f"telegram_bot_token={telegram_token!r}, "
             f"gemini_api_key={gemini_key!r}, "
+            f"groq_api_key={groq_key!r}, "
             f"discord_bot_token={discord_token!r}, "
             f"in_memory_max_concurrent_jobs={self.in_memory_max_concurrent_jobs}, "
             f"in_memory_rate_limit_per_user_per_minute={self.in_memory_rate_limit_per_user_per_minute}"
@@ -206,6 +224,18 @@ def load_settings_from_env() -> Settings:
         ai_max_concurrent_requests=_parse_int(os.getenv("AI_MAX_CONCURRENT_REQUESTS"), 2),
         ai_max_requests_per_job=_parse_int(os.getenv("AI_MAX_REQUESTS_PER_JOB"), 3),
         ai_circuit_breaker_503_threshold=_parse_int(os.getenv("AI_CIRCUIT_BREAKER_503_THRESHOLD"), 2),
+        groq_api_key=os.getenv("GROQ_API_KEY") or None,
+        groq_api_base_url=os.getenv("GROQ_API_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/"),
+        groq_browser_search_enabled=_parse_bool(os.getenv("GROQ_BROWSER_SEARCH_ENABLED"), False),
+        groq_browser_search_model=os.getenv("GROQ_BROWSER_SEARCH_MODEL", "openai/gpt-oss-20b"),
+        groq_structured_extraction_model=os.getenv("GROQ_STRUCTURED_EXTRACTION_MODEL", "openai/gpt-oss-20b"),
+        groq_max_browser_search_calls_per_job=_parse_int(
+            os.getenv("GROQ_MAX_BROWSER_SEARCH_CALLS_PER_JOB"), 2
+        ),
+        groq_max_enrichment_items_per_job=_parse_int(
+            os.getenv("GROQ_MAX_ENRICHMENT_ITEMS_PER_JOB"), 5
+        ),
+        groq_request_timeout_seconds=_parse_int(os.getenv("GROQ_REQUEST_TIMEOUT_SECONDS"), 20),
         research_request_timeout_seconds=_parse_int(os.getenv("RESEARCH_REQUEST_TIMEOUT_SECONDS"), 30),
         research_source_timeout_seconds=_parse_float(os.getenv("RESEARCH_SOURCE_TIMEOUT_SECONDS"), 15.0),
         research_job_deadline_seconds=_parse_float(os.getenv("RESEARCH_JOB_DEADLINE_SECONDS"), 45.0),

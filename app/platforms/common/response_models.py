@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 
 class JobStatus(str, Enum):
@@ -65,6 +65,10 @@ class OpportunityItem:
     ppo_or_internship: str = "Unknown"  # Yes, No, or Unknown
     source_name: str = "Direct Link"
     description: str = ""
+    event_date: str = "Unknown"
+    event_end_date: str = "Unknown"
+    organizer: str = "Unknown"
+    field_evidence: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -88,6 +92,8 @@ class ResearchResponse:
     opportunities_extracted: int = 0
     opportunities_verified: int = 0
     ai_requests_made: int = 0
+    groq_browser_search_calls_made: int = 0
+    groq_extraction_calls_made: int = 0
     source_diagnostics: List[SourceDiagnostic] = field(default_factory=list)
 
     @property

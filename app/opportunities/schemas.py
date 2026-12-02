@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from pydantic import BaseModel, Field
 
 from app.opportunities.enums import (
+    FieldVerificationStatus,
     FreshnessStatus,
     OpportunityCategory,
     OpportunityFamily,
@@ -30,6 +31,18 @@ class _CompatBaseModel(BaseModel):
         if hasattr(super(), "model_dump"):
             return super().model_dump(*args, **kwargs)  # type: ignore[misc]
         return self.dict(*args, **kwargs)
+
+
+class FieldEvidence(_CompatBaseModel):
+    """Per-field provenance, evidence excerpt, and verification status (OS-017)."""
+
+    value: Optional[str] = None
+    source_url: str = ""
+    evidence_excerpt: str = ""
+    retrieved_at: str = ""
+    extraction_method: str = ""
+    status: str = FieldVerificationStatus.NOT_FOUND.value
+    confidence: float = 0.0
 
 
 class Opportunity(_CompatBaseModel):
@@ -59,8 +72,17 @@ class Opportunity(_CompatBaseModel):
     registration_start_date: str = "Unknown"
     registration_deadline: str = "Unknown"
     event_date: str = "Unknown"
+    event_end_date: str = "Unknown"
     timezone_info: str = "Unknown"
     announcement_date: str = "Unknown"
+
+    # Structured location & organizer details (OS-017)
+    city: str = "Unknown"
+    state: str = "Unknown"
+    country: str = "Unknown"
+    venue: str = "Unknown"
+    organizer: str = "Unknown"
+    prize_currency: str = "Unknown"
 
     # Source & authority attribution (OS-012 §12)
     official_source_url: str = ""
@@ -72,6 +94,7 @@ class Opportunity(_CompatBaseModel):
 
     freshness_status: FreshnessStatus = FreshnessStatus.UNKNOWN_STATUS
     evidence_summary: str = ""
+    field_evidence: Dict[str, FieldEvidence] = Field(default_factory=dict)
     discovered_in_current_run: bool = True
     description: str = ""
 

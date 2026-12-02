@@ -24,6 +24,7 @@ from app.platforms.common.response_models import (
     SourceDiagnostic,
     SourceOutcome,
 )
+from app.research.enrichment import MetadataEnricher
 from app.research.extractors import DeterministicExtractorRegistry
 from app.research.fetchers import PageFetcher
 from app.runtime.cleanup import cleanup_request
@@ -46,6 +47,7 @@ class ResearchOrchestrator:
         deduplicator: Optional[OpportunityDeduplicator] = None,
         filter_engine: Optional[FilterEngine] = None,
         deterministic_extractor: Optional[DeterministicExtractorRegistry] = None,
+        enricher: Optional[MetadataEnricher] = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.registry = source_registry or SourceRegistry()
@@ -55,6 +57,11 @@ class ResearchOrchestrator:
         self.deduplicator = deduplicator or OpportunityDeduplicator()
         self.filters = filter_engine or FilterEngine()
         self.deterministic_extractor = deterministic_extractor or DeterministicExtractorRegistry()
+        self.enricher = enricher or MetadataEnricher(
+            self.settings,
+            fetcher=self.fetcher,
+            validator=getattr(self.ai, "validator", None),
+        )
 
     _DETERMINISTIC_PRIORITY_IDS = frozenset(
         {"devfolio", "hackindia", "unstop", "hack2skill", "ukri_innovate_uk"}
@@ -72,6 +79,11 @@ class ResearchOrchestrator:
                 await self.fetcher.close()
             except Exception as err:
                 logger.debug("Error closing PageFetcher: %s", err)
+        if hasattr(self.enricher, "close"):
+            try:
+                await self.enricher.close()
+            except Exception as err:
+                logger.debug("Error closing MetadataEnricher: %s", err)
 
     async def execute_research(
         self,
@@ -320,6 +332,22 @@ class ResearchOrchestrator:
 
             filtered_opps = self.filters.apply(verified_opps, criteria)
 
+            # 5b. Bounded metadata enrichment (official detail pages + optional Groq)
+            groq_search_calls = 0
+            groq_extract_calls = 0
+            remaining_for_enrich = max(0.0, job_deadline - (time.time() - start_time))
+            if filtered_opps and remaining_for_enrich > 1.5 and not context.is_cancelled:
+                try:
+                    groq_search_calls, groq_extract_calls = await self.enricher.enrich_opportunities(
+                        filtered_opps,
+                        context,
+                        remaining_budget_seconds=remaining_for_enrich,
+                    )
+                except asyncio.CancelledError:
+                    raise
+                except Exception as enrich_err:
+                    logger.warning("Non-fatal metadata enrichment error: %s", enrich_err)
+
             verified_by_source: Dict[str, int] = {}
             for o in filtered_opps:
                 verified_by_source[o.source_id] = verified_by_source.get(o.source_id, 0) + 1
@@ -363,6 +391,10 @@ class ResearchOrchestrator:
                     ppo_or_internship=o.ppo_internship_info,
                     source_name=o.source_name,
                     description=o.description,
+                    event_date=o.event_date,
+                    event_end_date=o.event_end_date,
+                    organizer=o.organizer,
+                    field_evidence=dict(o.field_evidence or {}),
                 )
                 for o in filtered_opps
             ]
@@ -413,6 +445,8 @@ class ResearchOrchestrator:
                 opportunities_extracted=len(all_raw_opps),
                 opportunities_verified=len(items),
                 ai_requests_made=job_ai_state["requests_made"],
+                groq_browser_search_calls_made=groq_search_calls,
+                groq_extraction_calls_made=groq_extract_calls,
                 source_diagnostics=diag_list,
             )
 
@@ -773,7 +807,14 @@ class ResearchOrchestrator:
                     registration_start_date=item.registration_start_date,
                     registration_deadline=item.registration_deadline,
                     event_date=item.event_date,
+                    event_end_date=getattr(item, "event_end_date", "Unknown"),
                     timezone_info=item.timezone_info,
+                    city=getattr(item, "city", "Unknown"),
+                    state=getattr(item, "state", "Unknown"),
+                    country=getattr(item, "country", "Unknown"),
+                    venue=getattr(item, "venue", "Unknown"),
+                    organizer=getattr(item, "organizer", "Unknown"),
+                    prize_currency=getattr(item, "prize_currency", "Unknown"),
                     official_source_url=item.official_source_url or source.url,
                     discovery_source_url=source.url if source.is_discovery_only else "",
                     source_id=source.id,
@@ -781,6 +822,7 @@ class ResearchOrchestrator:
                     source_authority=source.authority_level,
                     is_standing_scheme=source.is_standing_scheme,
                     evidence_summary=item.evidence_snippet or page.text[:400],
+                    field_evidence=dict(getattr(item, "field_evidence", None) or {}),
                     description=item.evidence_snippet or "",
                 )
             )

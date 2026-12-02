@@ -1,7 +1,7 @@
 # PROJECT MEMORY — OPPORTUNITY SCOUT
 
 **Canonical Project Memory**  
-*Last Updated: Phase 12 — OS-016 Live Hackathon Research Reliability, Callback Responsiveness & Cancellation*
+*Last Updated: Phase 13 — OS-017 Evidence-Based Opportunity Metadata Enrichment + Groq Browser Search*
 
 ---
 
@@ -117,3 +117,11 @@
     - Made `handle_trigger_research()` return in `1.12ms` using `InMemoryTaskManager` + `_ACTIVE_USER_JOBS` duplicate-press prevention.
     - Configured `genai.Client` with `HttpOptions(timeout=..., retry_options=HttpRetryOptions(attempts=1))`, enabled cancellable `client.aio` on Windows, propagated `CancelledError` through `ResearchOrchestrator.source_tasks`, and closed AI/browser resources in `ApplicationRuntime.stop()` after `task_manager.cancel_all()`.
     - Live `cat:hackathons` verification: `13` selected, `12` fetched (`1` `BLOCKED_403`), `95` extracted, `41` verified (`devfolio`: 19, `unstop`: 18, `hackindia`: 2, `hack2skill`: 2), `3` Gemini requests, `active_tasks=0` after shutdown.
+- **Phase 13 (OS-017 Evidence-Based Opportunity Metadata Enrichment + Groq Browser Search):** **COMPLETED & LIVE-VERIFIED (175/175 MOCKED TESTS PASSED + LIVE DEVFOLIO ENRICHMENT VERIFIED)**
+  - **PRD & Report:** [prd/OS-017-evidence-based-metadata-enrichment-and-groq-browser-search.md](prd/OS-017-evidence-based-metadata-enrichment-and-groq-browser-search.md), [docs/loop-engineering/PHASE-13-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-13-EXECUTION-REPORT.md).
+  - **Key Outcomes:**
+    - Added `FieldVerificationStatus` (`VERIFIED_VALUE`, `NOT_DISCLOSED`, `NOT_FOUND`, `CONFLICTING_EVIDENCE`, `SOURCE_BLOCKED`), `FieldEvidence`, and `merge_field_evidence()` conflict detection across `app/opportunities/`, `app/ai/schemas/`, `app/platforms/common/`, and `app/research/extractors/base.py`.
+    - Added deterministic official detail-page extractor (`app/research/extractors/detail_page.py`) covering `__NEXT_DATA__`, JSON-LD, FAQs, and explicit text aliases without inferring physical location from organizer names.
+    - Added optional bounded `GroqProvider` (`app/ai/providers/groq.py`) with separate Operation A (`browser_search` without `response_format`) and Operation B (`json_schema` without `tools`), `AICircuitBreaker`, and `EvidenceValidator` hallucination stripping in `MetadataEnricher` (`app/research/enrichment.py`).
+    - Updated Telegram formatter (`app/platforms/telegram/formatters/response_formatter.py`) to distinguish `Not disclosed` vs `Not verified` vs conflicts and hide `PPO/Internship` on non-internship cards when `Unknown`.
+    - Live Devfolio verification: `ABHYUDAYA 2026`, `Hack For Tomorrow 2026`, and `promptwaves` extracted accurately; 28-item Devfolio listing enrichment improved `location` `17.9%` -> `32.1%`, `prize_pool` `0.0%` -> `14.3%`, and `participation_fee` `0.0%` -> `17.9%`.

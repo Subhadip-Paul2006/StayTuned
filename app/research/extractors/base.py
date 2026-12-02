@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 import urllib.parse
 from html.parser import HTMLParser
@@ -9,6 +10,8 @@ from typing import Dict, List, Optional, Protocol, Tuple, runtime_checkable
 
 from app.ai.schemas.opportunity_output import ExtractedOpportunity
 from app.ai.validators.evidence_validator import _is_sunset_domain
+from app.opportunities.enums import FieldVerificationStatus
+from app.opportunities.schemas import FieldEvidence
 from app.research.browser import FetchedPage
 from app.sources.registry import SourceConfig
 from app.utils.dates import parse_date
@@ -55,6 +58,80 @@ def normalize_iso_date(raw_date: Optional[str]) -> str:
     if dt is not None:
         return dt.strftime("%Y-%m-%d")
     return "Unknown"
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def make_field_evidence(
+    value: Optional[str],
+    source_url: str,
+    excerpt: str,
+    method: str,
+    status: str = FieldVerificationStatus.VERIFIED_VALUE.value,
+    retrieved_at: Optional[str] = None,
+    confidence: float = 0.95,
+) -> FieldEvidence:
+    """Create a FieldEvidence record with bounded excerpt."""
+    return FieldEvidence(
+        value=value,
+        source_url=source_url or "",
+        evidence_excerpt=clean_whitespace(excerpt or "")[:280],
+        retrieved_at=retrieved_at or utc_now_iso(),
+        extraction_method=method,
+        status=status,
+        confidence=confidence,
+    )
+
+
+def _normalize_for_conflict(val: str) -> str:
+    return re.sub(r"[\s,]+", " ", (val or "").strip().lower())
+
+
+def merge_field_evidence(
+    evidence_map: Dict[str, FieldEvidence],
+    field_name: str,
+    incoming: FieldEvidence,
+) -> None:
+    """Merge incoming FieldEvidence into evidence_map, detecting conflicts without silent overwrites."""
+    existing = evidence_map.get(field_name)
+    if existing is None:
+        evidence_map[field_name] = incoming
+        return
+
+    v_status = FieldVerificationStatus.VERIFIED_VALUE.value
+    c_status = FieldVerificationStatus.CONFLICTING_EVIDENCE.value
+
+    if existing.status == c_status:
+        return
+
+    if existing.status == v_status:
+        if incoming.status != v_status:
+            return
+        if existing.value and incoming.value and _normalize_for_conflict(existing.value) != _normalize_for_conflict(incoming.value):
+            evidence_map[field_name] = FieldEvidence(
+                value=f"{existing.value} (vs {incoming.value})",
+                source_url=existing.source_url or incoming.source_url,
+                evidence_excerpt=(
+                    f"Conflict: [{existing.source_url}]='{existing.value}' vs "
+                    f"[{incoming.source_url}]='{incoming.value}'"
+                )[:280],
+                retrieved_at=incoming.retrieved_at or existing.retrieved_at,
+                extraction_method=f"{existing.extraction_method}+{incoming.extraction_method}",
+                status=c_status,
+                confidence=0.5,
+            )
+        return
+
+    if incoming.status == v_status:
+        evidence_map[field_name] = incoming
+    elif existing.status == FieldVerificationStatus.NOT_FOUND.value and incoming.status in (
+        FieldVerificationStatus.NOT_DISCLOSED.value,
+        FieldVerificationStatus.SOURCE_BLOCKED.value,
+    ):
+        evidence_map[field_name] = incoming
 
 
 class AnchorHTMLParser(HTMLParser):

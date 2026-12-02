@@ -1,0 +1,350 @@
+"""Optional Groq provider for Operation A (browser_search) and Operation B (structured extraction) (OS-017)."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import threading
+from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+from app.ai.circuit_breaker import AICircuitBreaker
+from app.config.settings import Settings, get_settings
+from app.opportunities.schemas import _CompatBaseModel
+
+logger = logging.getLogger("opportunity_scout.ai.providers.groq")
+
+_global_groq_breaker: Optional[AICircuitBreaker] = None
+_groq_breaker_lock = threading.Lock()
+
+
+def get_groq_circuit_breaker() -> AICircuitBreaker:
+    """Return the volatile in-memory circuit breaker dedicated to Groq."""
+    global _global_groq_breaker
+    if _global_groq_breaker is None:
+        with _groq_breaker_lock:
+            if _global_groq_breaker is None:
+                _global_groq_breaker = AICircuitBreaker(default_cooldown_seconds=60.0)
+    return _global_groq_breaker
+
+
+class GroqProviderError(RuntimeError):
+    """Base error for Groq provider failures."""
+
+
+class GroqEnrichedField(_CompatBaseModel):
+    """Single enriched metadata field with source attribution and evidence excerpt."""
+
+    value: Optional[str] = Field(default=None, description="Extracted value or null if not disclosed/absent")
+    source_url: Optional[str] = Field(default=None, description="Official URL where this value was found")
+    evidence_excerpt: Optional[str] = Field(default=None, description="Short verbatim quote from source")
+    is_secondary_source: bool = Field(default=False, description="True if from a secondary public source")
+
+
+class GroqEnrichedOpportunity(_CompatBaseModel):
+    """Strict structured metadata output for a single opportunity."""
+
+    title: str
+    official_source_url: Optional[str] = None
+    location: Optional[GroqEnrichedField] = None
+    participation_mode: Optional[GroqEnrichedField] = None
+    prize_pool: Optional[GroqEnrichedField] = None
+    participation_fee: Optional[GroqEnrichedField] = None
+    registration_deadline: Optional[GroqEnrichedField] = None
+    event_date: Optional[GroqEnrichedField] = None
+    event_end_date: Optional[GroqEnrichedField] = None
+    eligibility: Optional[GroqEnrichedField] = None
+    team_size_restrictions: Optional[GroqEnrichedField] = None
+    organizer: Optional[GroqEnrichedField] = None
+    ppo_or_internship: Optional[GroqEnrichedField] = None
+
+
+class GroqEnrichmentBatch(_CompatBaseModel):
+    """Container for batched Groq structured metadata extraction."""
+
+    items: List[GroqEnrichedOpportunity] = Field(default_factory=list)
+
+
+class GroqBrowserDiscoveryResult(_CompatBaseModel):
+    """Result from Operation A (Groq browser_search)."""
+
+    content: str = ""
+    accessed_urls: List[str] = Field(default_factory=list)
+    search_snippets_only: bool = False
+
+
+def _build_strict_json_schema() -> Dict[str, Any]:
+    """Build strict OpenAI-compatible JSON schema for Operation B."""
+    field_schema = {
+        "type": ["object", "null"],
+        "additionalProperties": False,
+        "properties": {
+            "value": {"type": ["string", "null"]},
+            "source_url": {"type": ["string", "null"]},
+            "evidence_excerpt": {"type": ["string", "null"]},
+            "is_secondary_source": {"type": "boolean"},
+        },
+        "required": ["value", "source_url", "evidence_excerpt", "is_secondary_source"],
+    }
+    item_schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "title": {"type": "string"},
+            "official_source_url": {"type": ["string", "null"]},
+            "location": field_schema,
+            "participation_mode": field_schema,
+            "prize_pool": field_schema,
+            "participation_fee": field_schema,
+            "registration_deadline": field_schema,
+            "event_date": field_schema,
+            "event_end_date": field_schema,
+            "eligibility": field_schema,
+            "team_size_restrictions": field_schema,
+            "organizer": field_schema,
+            "ppo_or_internship": field_schema,
+        },
+        "required": [
+            "title",
+            "official_source_url",
+            "location",
+            "participation_mode",
+            "prize_pool",
+            "participation_fee",
+            "registration_deadline",
+            "event_date",
+            "event_end_date",
+            "eligibility",
+            "team_size_restrictions",
+            "organizer",
+            "ppo_or_internship",
+        ],
+    }
+    return {
+        "name": "opportunity_metadata_enrichment",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": item_schema,
+                }
+            },
+            "required": ["items"],
+        },
+    }
+
+
+class GroqProvider:
+    """Async client for Groq browser_search (Operation A) and structured JSON extraction (Operation B)."""
+
+    def __init__(
+        self,
+        settings: Optional[Settings] = None,
+        circuit_breaker: Optional[AICircuitBreaker] = None,
+        session: Optional[aiohttp.ClientSession] = None,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self.circuit_breaker = circuit_breaker or get_groq_circuit_breaker()
+        self._session = session
+        self._owns_session = session is None
+        self._semaphore = asyncio.Semaphore(2)
+
+    def is_configured(self) -> bool:
+        """Return True if Groq is enabled and GROQ_API_KEY is present."""
+        return bool(
+            getattr(self.settings, "groq_browser_search_enabled", False)
+            and getattr(self.settings, "groq_api_key", None)
+        )
+
+    async def _get_session(self) -> aiohttp.ClientSession:
+        if self._session is None or self._session.closed:
+            timeout = aiohttp.ClientTimeout(
+                total=float(getattr(self.settings, "groq_request_timeout_seconds", 20))
+            )
+            self._session = aiohttp.ClientSession(timeout=timeout)
+            self._owns_session = True
+        return self._session
+
+    async def close(self) -> None:
+        """Close owned aiohttp ClientSession."""
+        if self._owns_session and self._session is not None and not self._session.closed:
+            await self._session.close()
+            self._session = None
+
+    async def _post_chat_completion(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute bounded POST to Groq /chat/completions with circuit-breaker handling."""
+        if not getattr(self.settings, "groq_api_key", None):
+            raise GroqProviderError("GROQ_API_KEY is not configured.")
+        if not self.circuit_breaker.is_available():
+            raise GroqProviderError("Groq circuit breaker is open.")
+
+        base_url = getattr(self.settings, "groq_api_base_url", "https://api.groq.com/openai/v1").rstrip("/")
+        url = f"{base_url}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.settings.groq_api_key}",
+            "Content-Type": "application/json",
+        }
+        timeout_s = float(getattr(self.settings, "groq_request_timeout_seconds", 20))
+
+        async with self._semaphore:
+            session = await self._get_session()
+            try:
+                async with asyncio.timeout(timeout_s) if hasattr(asyncio, "timeout") else _noop_cm():
+                    async with session.post(url, headers=headers, json=payload) as resp:
+                        raw_text = await resp.text()
+                        if resp.status == 429:
+                            self.circuit_breaker.trip(cooldown_seconds=60.0, reason="Groq HTTP 429 rate limit")
+                            raise GroqProviderError(f"Groq rate limit (429): {raw_text[:200]}")
+                        if resp.status >= 500:
+                            self.circuit_breaker.record_transient_failure(
+                                threshold=2,
+                                cooldown_seconds=60.0,
+                                reason=f"Groq HTTP {resp.status}",
+                            )
+                            raise GroqProviderError(f"Groq server error ({resp.status}): {raw_text[:200]}")
+                        if resp.status >= 400:
+                            raise GroqProviderError(f"Groq HTTP {resp.status}: {raw_text[:200]}")
+
+                        data = json.loads(raw_text)
+                        self.circuit_breaker.record_success()
+                        return data
+            except asyncio.CancelledError:
+                raise
+            except asyncio.TimeoutError as err:
+                self.circuit_breaker.record_transient_failure(
+                    threshold=2, cooldown_seconds=60.0, reason="Groq timeout"
+                )
+                raise GroqProviderError("Groq request timed out.") from err
+            except GroqProviderError:
+                raise
+            except Exception as err:
+                raise GroqProviderError(f"Groq request failed: {err}") from err
+
+    async def browser_search(
+        self,
+        batch_items: List[Dict[str, Any]],
+    ) -> GroqBrowserDiscoveryResult:
+        """Operation A: Use Groq browser_search tool to discover missing official event metadata."""
+        if not batch_items:
+            return GroqBrowserDiscoveryResult()
+
+        lines = []
+        for idx, item in enumerate(batch_items, 1):
+            missing = ", ".join(item.get("missing_fields", []))
+            lines.append(
+                f"{idx}. Title: {item.get('title')} | Official URL: {item.get('official_source_url')} | Missing fields: {missing}"
+            )
+
+        prompt = (
+            "Find missing official metadata for these events using browser_search.\n"
+            "Source priority:\n"
+            "1. Official Devfolio event page (including /overview, /prizes, /schedule, /faq)\n"
+            "2. Official organizer website\n"
+            "3. Official event FAQ or prize page\n"
+            "4. Other trustworthy public source (clearly mark as secondary).\n\n"
+            "Rules:\n"
+            "- Only report facts explicitly stated on accessible pages.\n"
+            "- Include exact source URL and short verbatim quote for each fact.\n"
+            "- Never invent missing prize pools, fees, or physical locations.\n"
+            "- Never infer physical location from organizer institution name.\n"
+            "- If a page is blocked or inaccessible, state that clearly.\n\n"
+            "Events:\n" + "\n".join(lines)
+        )
+
+        payload: Dict[str, Any] = {
+            "model": getattr(self.settings, "groq_browser_search_model", "openai/gpt-oss-20b"),
+            "messages": [{"role": "user", "content": prompt}],
+            "tools": [{"type": "browser_search"}],
+            "tool_choice": "auto",
+            "temperature": 0.1,
+            "max_completion_tokens": 2048,
+        }
+
+        data = await self._post_chat_completion(payload)
+        choices = data.get("choices") or []
+        message = choices[0].get("message", {}) if choices else {}
+        content = message.get("content") or ""
+
+        accessed_urls: List[str] = []
+        executed_tools = message.get("executed_tools") or []
+        for tool_call in executed_tools:
+            if not isinstance(tool_call, dict):
+                continue
+            output_str = str(tool_call.get("output") or "")
+            # Extract URLs from tool output if present
+            for word in output_str.split():
+                if word.startswith(("http://", "https://")):
+                    clean_u = word.rstrip(".,;)\"'")
+                    if clean_u not in accessed_urls:
+                        accessed_urls.append(clean_u)
+
+        return GroqBrowserDiscoveryResult(
+            content=content,
+            accessed_urls=accessed_urls,
+            search_snippets_only=(len(executed_tools) == 0 and bool(content)),
+        )
+
+    async def extract_structured_metadata(
+        self,
+        source_content: str,
+        target_items: List[Dict[str, Any]],
+    ) -> GroqEnrichmentBatch:
+        """Operation B: Separate structured JSON extraction from accessible source content."""
+        if not source_content or not target_items:
+            return GroqEnrichmentBatch()
+
+        targets_desc = "\n".join(
+            f"- {t.get('title')} ({t.get('official_source_url')}) | missing: {', '.join(t.get('missing_fields', []))}"
+            for t in target_items
+        )
+        # Bound input size
+        bounded_source = source_content[:14000]
+
+        prompt = (
+            "Extract ONLY explicitly evidenced metadata from the SOURCE CONTENT below.\n"
+            "Return null for any field whose evidence is absent, unverified, or not disclosed.\n"
+            "Do NOT guess or infer physical location from organizer/college name.\n"
+            "Do NOT populate ppo_or_internship unless hiring/internship/PPO is explicitly stated.\n\n"
+            f"Target events:\n{targets_desc}\n\n"
+            f"--- SOURCE CONTENT ---\n{bounded_source}\n--- END SOURCE CONTENT ---"
+        )
+
+        payload: Dict[str, Any] = {
+            "model": getattr(self.settings, "groq_structured_extraction_model", "openai/gpt-oss-20b"),
+            "messages": [{"role": "user", "content": prompt}],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": _build_strict_json_schema(),
+            },
+            "temperature": 0.0,
+            "max_completion_tokens": 2048,
+        }
+
+        data = await self._post_chat_completion(payload)
+        choices = data.get("choices") or []
+        message = choices[0].get("message", {}) if choices else {}
+        content = (message.get("content") or "").strip()
+        if not content:
+            return GroqEnrichmentBatch()
+
+        try:
+            parsed = json.loads(content)
+            return GroqEnrichmentBatch.model_validate(parsed)
+        except Exception as err:
+            logger.warning("Groq structured extraction JSON parse failed: %s", err)
+            return GroqEnrichmentBatch()
+
+
+class _noop_cm:
+    async def __aenter__(self) -> None:
+        return None
+
+    async def __aexit__(self, *args: Any) -> None:
+        return None

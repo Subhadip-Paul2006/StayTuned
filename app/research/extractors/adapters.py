@@ -10,12 +10,20 @@ from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.ai.schemas.opportunity_output import ExtractedOpportunity
+from app.opportunities.schemas import FieldEvidence
 from app.research.browser import FetchedPage
 from app.research.extractors.base import (
     AnchorHTMLParser,
     ListItemHTMLParser,
+    make_field_evidence,
     normalize_iso_date,
     resolve_safe_url,
+    utc_now_iso,
+)
+from app.research.extractors.detail_page import (
+    _format_location_parts,
+    _normalize_currency_amount,
+    enrich_opportunity_from_page,
 )
 from app.sources.registry import SourceConfig
 from app.utils.dates import get_current_time
@@ -68,6 +76,7 @@ class DevfolioExtractor:
 
         results: List[ExtractedOpportunity] = []
         seen_slugs: set[str] = set()
+        retrieved_at = utc_now_iso()
 
         for query in queries:
             state_data = query.get("state", {}).get("data", {}) if isinstance(query, dict) else {}
@@ -105,11 +114,41 @@ class DevfolioExtractor:
                         mode = "Unknown"
                         subtype = source.opportunity_subtype
 
+                    city = clean_whitespace(str(item.get("city") or "")) or "Unknown"
+                    state = clean_whitespace(str(item.get("state") or "")) or "Unknown"
+                    country = clean_whitespace(str(item.get("country") or "")) or "Unknown"
+                    venue = clean_whitespace(str(item.get("venue") or "")) or "Unknown"
+                    if mode == "Online":
+                        loc_str = "Online"
+                    else:
+                        loc_str = _format_location_parts(
+                            venue="" if venue == "Unknown" else venue,
+                            city="" if city == "Unknown" else city,
+                            state="" if state == "Unknown" else state,
+                            country="" if country == "Unknown" else country,
+                        )
+                        if loc_str == "Unknown":
+                            raw_loc = clean_whitespace(str(item.get("location") or ""))
+                            if raw_loc and raw_loc.lower() not in ("unknown", "none", "tba"):
+                                loc_str = raw_loc
+
                     settings = item.get("settings") if isinstance(item.get("settings"), dict) else {}
                     reg_start = normalize_iso_date(settings.get("reg_starts_at"))
                     reg_end = normalize_iso_date(settings.get("reg_ends_at"))
                     event_start = normalize_iso_date(item.get("starts_at"))
+                    event_end = normalize_iso_date(item.get("ends_at"))
                     tz_info = clean_whitespace(str(item.get("timezone") or "")) or "Unknown"
+
+                    min_team = item.get("min_team_size") or settings.get("min_team_size")
+                    max_team = item.get("max_team_size") or settings.get("max_team_size")
+                    team_size = (
+                        f"{min_team}-{max_team} members"
+                        if min_team is not None and max_team is not None
+                        else "Unknown"
+                    )
+
+                    is_free = item.get("is_free") if "is_free" in item else settings.get("is_free")
+                    fee = "Free" if is_free is True else ("Paid" if is_free is False else "Unknown")
 
                     themes_raw = item.get("themes") if isinstance(item.get("themes"), list) else []
                     theme_names = [
@@ -131,22 +170,76 @@ class DevfolioExtractor:
                     if theme_names:
                         evidence_parts.append(f"Themes: {', '.join(theme_names[:4])}.")
 
+                    field_ev: Dict[str, FieldEvidence] = {}
+                    method = "deterministic_next_data"
+                    for fname, fval in (
+                        ("participation_mode", mode),
+                        ("location", loc_str),
+                        ("participation_fee", fee),
+                        ("team_size_restrictions", team_size),
+                        ("registration_start_date", reg_start),
+                        ("registration_deadline", reg_end),
+                        ("event_date", event_start),
+                        ("event_end_date", event_end),
+                        ("timezone_info", tz_info),
+                    ):
+                        if fval != "Unknown":
+                            field_ev[fname] = make_field_evidence(
+                                fval,
+                                official_url,
+                                f"{fname}={fval} from Devfolio __NEXT_DATA__",
+                                method,
+                                retrieved_at=retrieved_at,
+                            )
+
                     results.append(
                         ExtractedOpportunity(
                             title=title,
                             category=source.category,
                             opportunity_subtype=subtype,
                             participation_mode=mode,
+                            participation_fee=fee,
                             geography=source.geographic_coverage,
-                            location="Online" if mode == "Online" else "Unknown",
+                            team_size_restrictions=team_size,
+                            location=loc_str,
+                            city=city,
+                            state=state,
+                            country=country,
+                            venue=venue,
                             registration_start_date=reg_start,
                             registration_deadline=reg_end,
                             event_date=event_start,
+                            event_end_date=event_end,
                             timezone_info=tz_info,
                             official_source_url=official_url,
                             evidence_snippet=" ".join(evidence_parts),
+                            field_evidence=field_ev,
                         )
                     )
+
+        # Single-event Devfolio page fallback (e.g., https://abhyudaya.devfolio.co/overview)
+        if not results:
+            pp = payload.get("props", {}).get("pageProps", {})
+            single_h = pp.get("hackathon") or pp.get("hackathonData") or pp.get("event")
+            if not isinstance(single_h, dict):
+                for q in queries:
+                    sd = q.get("state", {}).get("data") if isinstance(q, dict) else None
+                    if isinstance(sd, dict) and sd.get("name"):
+                        single_h = sd
+                        break
+            if isinstance(single_h, dict) and single_h.get("name"):
+                title = clean_whitespace(str(single_h.get("name") or ""))
+                official_url = page.url or source.url
+                opp = ExtractedOpportunity(
+                    title=title,
+                    category=source.category,
+                    opportunity_subtype=source.opportunity_subtype,
+                    geography=source.geographic_coverage,
+                    official_source_url=official_url,
+                    evidence_snippet=f"{title} (Devfolio)",
+                )
+                enrich_opportunity_from_page(opp, page, source=source)
+                results.append(opp)
 
         return results
 
@@ -248,14 +341,27 @@ class HackIndiaExtractor:
             if "live now" in text_lower and "registration open" not in text_lower:
                 evidence = f"Registration open. {text}"
 
+            # Fee & prize extraction from card text if explicitly present
+            fee = "Free" if re.search(r"\bfree\b", text_lower) else "Unknown"
+            prize_pool = "Unknown"
+            prize_match = re.search(
+                r"(?:prizes?\s*(?:worth|pool)?\s*[:\-–]?\s*)((?:₹|INR|Rs\.?|\$|USD)\s*[\d,]+(?:\.\d+)?(?:\s*[kKmM]|\s*(?:Lakhs?|Cr))?)",
+                text,
+                re.I,
+            )
+            if prize_match:
+                prize_pool, _ = _normalize_currency_amount(prize_match.group(1))
+
             results.append(
                 ExtractedOpportunity(
                     title=title,
                     category=source.category,
                     opportunity_subtype=source.opportunity_subtype,
                     participation_mode=mode,
+                    participation_fee=fee,
                     geography=source.geographic_coverage,
                     location="Online" if mode == "Online" else "Unknown",
+                    prize_pool=prize_pool,
                     registration_deadline=reg_deadline,
                     event_date=event_date,
                     official_source_url=official_url,
@@ -338,7 +444,7 @@ class UnstopExtractor:
 
             # Prize
             prize_match = re.search(
-                r"Prizes?\s+worth\s+([\d,]+(?:\s*(?:Lakhs?|Cr|USD|\$|₹))?)",
+                r"Prizes?\s+worth\s+([\d,]+(?:\s*(?:Lakhs?|Cr|USD|\$|₹|INR))?|(?:₹|INR|\$|USD)\s*[\d,]+(?:\s*(?:Lakhs?|Cr))?)",
                 text,
                 re.I,
             )
@@ -517,6 +623,15 @@ class Hack2SkillExtractor:
             if date_match:
                 reg_deadline = normalize_iso_date(date_match.group(1))
 
+            prize_pool = "Unknown"
+            prize_match = re.search(
+                r"(?:prizes?\s*(?:worth|pool)?\s*[:\-–]?\s*)((?:₹|INR|Rs\.?|\$|USD)\s*[\d,]+(?:\.\d+)?(?:\s*[kKmM]|\s*(?:Lakhs?|Cr))?)",
+                card,
+                re.I,
+            )
+            if prize_match:
+                prize_pool, _ = _normalize_currency_amount(prize_match.group(1))
+
             results.append(
                 ExtractedOpportunity(
                     title=title,
@@ -526,6 +641,7 @@ class Hack2SkillExtractor:
                     participation_fee=fee,
                     geography=source.geographic_coverage,
                     location="Online" if mode == "Online" else "Unknown",
+                    prize_pool=prize_pool,
                     registration_deadline=reg_deadline,
                     official_source_url=official_url,
                     evidence_snippet=card,
