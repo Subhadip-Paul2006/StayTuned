@@ -188,16 +188,29 @@ CATEGORY_COMPATIBILITY_MAP: Dict[str, Set[str]] = {
 }
 
 
-def map_subtype_to_telegram_category(subtype: str, default: str = "hackathons") -> str:
+def map_subtype_to_telegram_category(subtype: str, default: str | None = None) -> str | None:
     """Map an opportunity subtype to one of the six canonical Telegram categories."""
     clean = (subtype or "").lower().replace("-", "_").strip()
     return SUBTYPE_TO_TELEGRAM_CATEGORY.get(clean, default)
 
 
-def get_family_for_subtype(subtype: str) -> OpportunityFamily:
-    """Return the top-level OpportunityFamily for a given subtype."""
+def get_family_for_subtype(subtype: str) -> OpportunityFamily | None:
+    """Return the family for a known subtype, or None when classification is unknown."""
     clean = (subtype or "").lower().replace("-", "_").strip()
-    return SUBTYPE_TO_FAMILY.get(clean, OpportunityFamily.HACKATHON)
+    return SUBTYPE_TO_FAMILY.get(clean)
+
+
+def get_family_for_category(category: str) -> OpportunityFamily | None:
+    """Return the family established by a known catalog category, or None when unknown."""
+    clean = LEGACY_CATEGORY_ALIASES.get((category or "").lower().strip(), (category or "").lower().strip())
+    return {
+        OpportunityCategory.HACKATHONS.value: OpportunityFamily.HACKATHON,
+        OpportunityCategory.COMPETITIONS.value: OpportunityFamily.COMPETITION,
+        OpportunityCategory.IDEATHONS.value: OpportunityFamily.COMPETITION,
+        OpportunityCategory.STARTUP_OPPORTUNITIES.value: OpportunityFamily.STARTUP_OPPORTUNITY,
+        OpportunityCategory.GRANTS.value: OpportunityFamily.GOVERNMENT_OPPORTUNITY,
+        OpportunityCategory.INTERNSHIPS_PPO.value: OpportunityFamily.CAREER_OPPORTUNITY,
+    }.get(clean)
 
 
 class SourceAccessMethod(str, Enum):

@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-software] PASSED [  3%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-hardware] PASSED [  7%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-any] PASSED [ 11%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-software] PASSED [ 15%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-hardware] PASSED [ 19%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-any] PASSED [ 23%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-software] PASSED [ 26%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-hardware] PASSED [ 30%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-any] PASSED [ 34%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-software] PASSED [ 38%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-hardware] PASSED [ 42%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-any] PASSED [ 46%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-software] PASSED [ 50%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-hardware] PASSED [ 53%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-any] PASSED [ 57%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-software] PASSED [ 61%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-hardware] PASSED [ 65%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-any] PASSED [ 69%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_abandonment_reset_replacement_and_capacity PASSED [ 73%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_start_abandons_only_current_user_and_chat PASSED [ 76%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_active_deadline_and_busy_feedback_have_no_late_results PASSED [ 80%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_results_retry_and_pagination[completed] PASSED [ 84%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_results_retry_and_pagination[partial] PASSED [ 88%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_results_retry_and_pagination[empty] PASSED [ 92%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_results_retry_and_pagination[provider_error] PASSED [ 96%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_cancelling_owned_research_prevents_late_delivery PASSED [100%]
+
+============================= 26 passed in 27.34s =============================
+
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))

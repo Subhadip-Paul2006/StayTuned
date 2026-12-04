@@ -1,0 +1,70 @@
+{
+  "compile": {
+    "command": [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "app",
+      "tests",
+      "scripts"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "infrastructure": {
+    "command": [
+      ".venv/Scripts/python.exe",
+      "scripts/validate_agent_infra.py"
+    ],
+    "exit_code": 0,
+    "stdout": "Agent infrastructure validated: 8 skills, 5 Codex roles, config/hooks, entry points, Phase 20 JSON and local Markdown links.\n",
+    "stderr": ""
+  },
+  "diff": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'GEMINI.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/ai/schemas/opportunity_output.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/freshness/evidence.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/opportunities/enums.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/utils/dates.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/architecture.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'prd/OS-006-telegram-research-experience.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_e2e_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_os008_validation.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_os014_deterministic_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_provider_resilience.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_ai_schemas.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_deduplicator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_deterministic_extractors.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_evidence_validator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_freshness_checker.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_os018_architecture_stabilisation.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_research_orchestrator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_sources_registry.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_utils.py', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "current_application_sha256": "b56de3c9ba78adc90b91341eb062ab6d9d17a2c9bc0afba1bcf6f2d2551958c7",
+  "phase24": {
+    "source_hash_matches": true,
+    "repeat_equivalence": {
+      "counts_and_rich_result_digests_equal": true,
+      "all_pair_results_equal": true,
+      "all_admission_counts_equal": true,
+      "provider_fixture_results_equal": true,
+      "fingerprint_provider_calls_equal": true,
+      "implementation_digest_equal": true
+    },
+    "state": "VERIFIED"
+  },
+  "phase25": {
+    "source_hash_matches": true,
+    "repeat_equivalence": {
+      "counts_and_rich_result_digests_equal": true,
+      "all_pair_results_equal": true,
+      "all_admission_counts_equal": true,
+      "provider_fixture_results_equal": true,
+      "fingerprint_provider_calls_equal": true,
+      "implementation_digest_equal": true
+    },
+    "state": "VERIFIED"
+  },
+  "final_regression": {
+    "unit_passed": 286,
+    "unit_skipped": 1,
+    "integration_passed": 110,
+    "unit_process_seconds": 31.56,
+    "integration_process_seconds": 27.38,
+    "per_suite_bound_seconds": 90,
+    "unclosed_session_warning": false
+  },
+  "checkpoint_consistency": "PASS"
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.runtime.metrics import record, stage
 import asyncio
 from dataclasses import dataclass, field
 import logging
@@ -134,6 +135,7 @@ class ProviderManager:
                 last_error = f"{provider.name}: not configured"
                 continue
             if not health.available:
+                record(f"provider.{provider.name}.circuit_open")
                 last_error = f"{provider.name}: circuit breaker {health.state}"
                 if idx == 0 and failover_mode == "sequential":
                     failover_occurred = True
@@ -177,15 +179,6 @@ class ProviderManager:
                     error_summary=last_error,
                 )
 
-            if not self.budget.try_acquire(max_per_process, provider_name=provider.name):
-                return ProviderManagerResult(
-                    selection_reason="global_budget_reached",
-                    requests_made=requests_this_call,
-                    failover_occurred=failover_occurred,
-                    error_summary=last_error,
-                )
-
-            requests_this_call += 1
             logger.info(
                 "AI_ROUTING_START: task=%s provider=%s slot=%s reason=%s timeout=%.1fs fallback_attempted=%s",
                 task_id,
@@ -196,21 +189,45 @@ class ProviderManager:
                 failover_occurred,
             )
             try:
-                async with sem:
-                    if context.is_cancelled:
-                        self.budget.record_cancelled(provider.name)
-                        return ProviderManagerResult(
-                            selection_reason="cancelled",
-                            requests_made=requests_this_call,
+                # The remaining job budget includes time spent waiting for admission.
+                async with asyncio.timeout(effective_remaining):
+                    queued_at = asyncio.get_running_loop().time()
+                    async with sem:
+                        record("stage.provider_queue.seconds", asyncio.get_running_loop().time()-queued_at)
+                        if context.is_cancelled:
+                            self.budget.record_cancelled(provider.name)
+                            return ProviderManagerResult(
+                                selection_reason="cancelled",
+                                requests_made=requests_this_call,
+                            )
+                        after_queue = max(0.0, remaining_deadline_seconds - (asyncio.get_running_loop().time() - call_start))
+                        req_timeout = min(prov_timeout, after_queue)
+                        if req_timeout <= 0.5 or (provider.name == "gemini" and req_timeout < 10.0):
+                            self.budget.record_skipped(provider.name)
+                            return ProviderManagerResult(
+                                selection_reason="AI_SKIPPED_INSUFFICIENT_DEADLINE",
+                                requests_made=requests_this_call,
+                                failover_occurred=failover_occurred,
+                            )
+                        if not self.budget.try_acquire(max_per_process, provider_name=provider.name):
+                            return ProviderManagerResult(
+                                selection_reason="global_budget_reached",
+                                requests_made=requests_this_call,
+                                failover_occurred=failover_occurred,
+                                error_summary=last_error,
+                            )
+
+                        requests_this_call += 1
+                        if idx > 0:
+                            record(f"provider.{provider.name}.failover")
+                        resp: ProviderEnrichmentResponse = await asyncio.wait_for(
+                            provider.enrich_metadata(
+                                source_text,
+                                candidates_payload,
+                                timeout_seconds=req_timeout,
+                            ),
+                            timeout=req_timeout,
                         )
-                    resp: ProviderEnrichmentResponse = await asyncio.wait_for(
-                        provider.enrich_metadata(
-                            source_text,
-                            candidates_payload,
-                            timeout_seconds=req_timeout,
-                        ),
-                        timeout=req_timeout,
-                    )
                 self.budget.record_success(provider.name, resp.usage)
                 reason = "failover_success" if failover_occurred else "primary_success"
                 logger.info(

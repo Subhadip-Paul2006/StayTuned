@@ -172,25 +172,25 @@ def test_mocked_devpost_and_ethglobal_are_discovery_only_not_auto_fetched():
     assert "ethglobal" not in fetchable_ids
 
 
-# 11, 12, 14, 16. Devpost/ETHGlobal 403 does not trigger Playwright fallback and blocks same host
+# 11, 12, 14, 16. A permitted public 403 does not trigger Playwright fallback and blocks same host
 @pytest.mark.asyncio
 async def test_mocked_403_skips_playwright_and_trips_host_circuit_breaker():
     mock_pw = AsyncMock()
     mock_pw.is_available = MagicMock(return_value=True)
     fetcher = PageFetcher(Settings(), playwright_client=mock_pw)
 
-    http_403 = urllib.error.HTTPError("https://ethglobal.com/events", 403, "Forbidden", {}, None)
-    with patch("urllib.request.urlopen", side_effect=http_403) as mock_open:
-        p1 = await fetcher.fetch("https://ethglobal.com/events", access_method="PUBLIC_HTML")
-        p2 = await fetcher.fetch("https://ethglobal.com/events/2026", access_method="PUBLIC_HTML")
+    fetcher._async_http.fetch = AsyncMock(return_value=FetchedPage(
+        url="https://blocked.example/events", status_code=403, is_success=False, error_code="HTTP_403"))
+    p1 = await fetcher.fetch("https://blocked.example/events", access_method="PUBLIC_HTML")
+    p2 = await fetcher.fetch("https://blocked.example/events/2026", access_method="PUBLIC_HTML")
 
     assert not p1.is_success and p1.status_code == 403
     assert not p2.is_success and p2.status_code == 403
-    assert fetcher.is_host_blocked("https://ethglobal.com/events/other")
+    assert fetcher.is_host_blocked("https://blocked.example/events/other")
     # Must NOT fall back to Playwright on 403
     mock_pw.fetch_page.assert_not_called()
     # Second request to same blocked host must NOT even hit urlopen
-    assert mock_open.call_count == 1
+    assert fetcher._async_http.fetch.await_count == 1
 
 
 # 15. Other accessible sources continue after one host is blocked
@@ -212,7 +212,7 @@ async def test_mocked_accessible_sources_continue_when_another_host_blocked():
     async def mock_fetch(url, **kwargs):
         if "blocked.example.com" in url:
             return FetchedPage(url=url, status_code=403, is_success=False, error_code="HTTP_403_FORBIDDEN")
-        return FetchedPage(url=url, status_code=200, text="Live Hackathon 2099", raw_html=html, is_success=True)
+        return FetchedPage(url=url, status_code=200, text="Live Hack 2099. Registration open until 2099-12-01.", raw_html=html, is_success=True)
 
     fetcher = AsyncMock(spec=PageFetcher)
     fetcher.fetch.side_effect = mock_fetch

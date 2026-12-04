@@ -1,0 +1,679 @@
+{
+  "kind": "Independent hand-authored synthetic labels; not production accuracy",
+  "expanded": {
+    "tp": 6,
+    "tn": 38,
+    "fp": 4,
+    "fn": 0,
+    "precision": 0.6,
+    "recall": 1.0,
+    "f1": 0.7499999999999999,
+    "category_mismatch": 0,
+    "cases": [
+      {
+        "id": "hackathons-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Civic Software Hackathon"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "hackathons-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "hackathons-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "hackathons-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "hackathons-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "hackathons-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "hackathons-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "hackathons-unrelated",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      },
+      {
+        "id": "competitions-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Algebra Coding Competition"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "competitions-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "competitions-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "competitions-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "competitions-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "competitions-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "competitions-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "competitions-unrelated",
+        "expected": false,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Algebra Coding Competition",
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      },
+      {
+        "id": "ideathons-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Water Ideas Ideathon"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "ideathons-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "ideathons-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "ideathons-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "ideathons-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "ideathons-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "ideathons-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "ideathons-unrelated",
+        "expected": false,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Water Ideas Ideathon",
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      },
+      {
+        "id": "grants-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Field Research Grant"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "grants-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "grants-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "grants-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "grants-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "grants-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "grants-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "grants-unrelated",
+        "expected": false,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Field Research Grant",
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      },
+      {
+        "id": "startup_opportunities-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Founder Startup Accelerator"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "startup_opportunities-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "startup_opportunities-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "startup_opportunities-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "startup_opportunities-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "startup_opportunities-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "startup_opportunities-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "startup_opportunities-unrelated",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      },
+      {
+        "id": "internships_ppo-open",
+        "expected": true,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Summer Software Internship"
+        ],
+        "expected_reason": "Explicit current open receipt and future deadline"
+      },
+      {
+        "id": "internships_ppo-closed",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Explicit closed despite future deadline"
+      },
+      {
+        "id": "internships_ppo-expired",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Past deadline overrides open"
+      },
+      {
+        "id": "internships_ppo-future",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Registration not yet started"
+      },
+      {
+        "id": "internships_ppo-unknown",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Future deadline alone does not establish open"
+      },
+      {
+        "id": "internships_ppo-ambiguous",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "No confirmed application status"
+      },
+      {
+        "id": "internships_ppo-cancelled",
+        "expected": false,
+        "actual": false,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [],
+        "expected_reason": "Event cancellation overrides application-open claim"
+      },
+      {
+        "id": "internships_ppo-unrelated",
+        "expected": false,
+        "actual": true,
+        "category_mismatch": false,
+        "status": "COMPLETED",
+        "returned_titles": [
+          "Summer Software Internship",
+          "Unrelated Event"
+        ],
+        "expected_reason": "Different node title cannot ground target evidence"
+      }
+    ]
+  },
+  "original_field_claim_filter_corpus": {
+    "field_assertions": 36,
+    "correct_field_assertions": 36,
+    "field_accuracy": 1.0,
+    "unsupported_claim_acceptance_rate": 0.0,
+    "cases": [
+      {
+        "category": "hackathons",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "hackathons",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      },
+      {
+        "category": "competitions",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "competitions",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      },
+      {
+        "category": "ideathons",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "ideathons",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      },
+      {
+        "category": "grants",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "grants",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      },
+      {
+        "category": "startup_opportunities",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "startup_opportunities",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      },
+      {
+        "category": "internships_ppo",
+        "adversarial": false,
+        "expected": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ],
+        "actual": [
+          "$1000 USD",
+          "2099-12-30",
+          "Open to all"
+        ]
+      },
+      {
+        "category": "internships_ppo",
+        "adversarial": true,
+        "expected": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ],
+        "actual": [
+          "Unknown",
+          "Unknown",
+          "Unknown"
+        ]
+      }
+    ],
+    "filter_cases": [
+      {
+        "expected": true,
+        "actual": true
+      },
+      {
+        "expected": false,
+        "actual": false
+      },
+      {
+        "expected": false,
+        "actual": false
+      },
+      {
+        "expected": false,
+        "actual": false
+      },
+      {
+        "expected": false,
+        "actual": false
+      }
+    ],
+    "filter_mismatch_rate": 0.0,
+    "duplicate_detection": {
+      "input": 2,
+      "output": 1,
+      "expected": 1
+    }
+  }
+}

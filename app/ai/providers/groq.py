@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.runtime.metrics import provider_attempt, provider_usage, provider_model, record
 import asyncio
 import json
 import logging
@@ -10,6 +11,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 import aiohttp
+from app.utils.async_dns import OwnedResolver
 from pydantic import BaseModel, Field
 
 from app.ai.circuit_breaker import AICircuitBreaker, get_provider_circuit_breaker
@@ -163,6 +165,7 @@ class GroqProvider:
             rotate_on_429=getattr(self.settings, "groq_key_rotation_on_429", False),
             numbered_keys=getattr(self.settings, "groq_api_keys", None),
         )
+        self._dns_resolver = None
         self._session = session
         self._owns_session = session is None
         self._semaphore = asyncio.Semaphore(2)
@@ -193,7 +196,9 @@ class GroqProvider:
             timeout = aiohttp.ClientTimeout(
                 total=float(getattr(self.settings, "groq_request_timeout_seconds", 20))
             )
-            self._session = aiohttp.ClientSession(timeout=timeout)
+            self._dns_resolver = OwnedResolver()
+            self._session = aiohttp.ClientSession(timeout=timeout, trust_env=False,
+                connector=aiohttp.TCPConnector(resolver=self._dns_resolver, use_dns_cache=False, limit=4))
             self._owns_session = True
         return self._session
 
@@ -202,6 +207,9 @@ class GroqProvider:
         if self._owns_session and self._session is not None and not self._session.closed:
             await self._session.close()
             self._session = None
+        if self._dns_resolver is not None:
+            await self._dns_resolver.close()
+            self._dns_resolver = None
 
     async def _post_chat_completion(
         self,
@@ -248,92 +256,97 @@ class GroqProvider:
             session = await self._get_session()
             try:
                 async with asyncio.timeout(timeout_s) if hasattr(asyncio, "timeout") else _noop_cm():
-                    async with session.post(url, headers=headers, json=payload) as resp:
-                        raw_text = await resp.text()
-                        if resp.status == 401:
-                            low = raw_text.lower()
-                            confirmed = any(k in low for k in ("invalid", "expired", "revoked", "unauthorized", "api key"))
-                            rotated = (
-                                _remaining_auth_retries > 0
-                                and self.credential_manager.handle_auth_failure(
-                                    ProviderErrorCategory.AUTH_401,
-                                    is_confirmed_invalid_key=confirmed or True,
-                                    failed_key=api_key,
+                    provider_model("groq", payload.get("model", "Unknown"))
+                    with provider_attempt("groq") as attempt:
+                        async with session.post(url, headers=headers, json=payload) as resp:
+                            attempt["failed"] = resp.status >= 400
+                            raw_text = await resp.text()
+                            if resp.status == 401:
+                                low = raw_text.lower()
+                                confirmed = any(k in low for k in ("invalid", "expired", "revoked", "unauthorized", "api key"))
+                                rotated = (
+                                    _remaining_auth_retries > 0
+                                    and self.credential_manager.handle_auth_failure(
+                                        ProviderErrorCategory.AUTH_401,
+                                        is_confirmed_invalid_key=confirmed or True,
+                                        failed_key=api_key,
+                                    )
                                 )
-                            )
-                            if rotated:
-                                should_retry_rotated = True
-                            else:
+                                if rotated:
+                                    should_retry_rotated = True
+                                else:
+                                    raise GroqProviderError(
+                                        "Groq authentication failed (401).",
+                                        provider="groq",
+                                        category=ProviderErrorCategory.AUTH_401,
+                                        status_code=401,
+                                        is_confirmed_invalid_key=True,
+                                    )
+                            elif resp.status == 403:
                                 raise GroqProviderError(
-                                    "Groq authentication failed (401).",
+                                    f"Groq permission denied (403): {raw_text[:200]}",
                                     provider="groq",
-                                    category=ProviderErrorCategory.AUTH_401,
-                                    status_code=401,
-                                    is_confirmed_invalid_key=True,
+                                    category=ProviderErrorCategory.PERMISSION_403,
+                                    status_code=403,
                                 )
-                        elif resp.status == 403:
-                            raise GroqProviderError(
-                                f"Groq permission denied (403): {raw_text[:200]}",
-                                provider="groq",
-                                category=ProviderErrorCategory.PERMISSION_403,
-                                status_code=403,
-                            )
-                        elif resp.status == 429:
-                            retry_after = None
-                            hdrs = getattr(resp, "headers", None)
-                            ra_hdr = hdrs.get("Retry-After") if isinstance(hdrs, dict) or hasattr(hdrs, "get") else None
-                            if isinstance(ra_hdr, (str, int, float)):
-                                try:
-                                    retry_after = float(ra_hdr)
-                                except (ValueError, TypeError):
-                                    retry_after = None
-                            self.circuit_breaker.trip(
-                                cooldown_seconds=retry_after or 60.0,
-                                reason="Groq HTTP 429 rate limit",
-                                category=ProviderErrorCategory.RATE_LIMIT_429.value,
-                            )
-                            raise GroqProviderError(
-                                f"Groq rate limit (429): {raw_text[:200]}",
-                                provider="groq",
-                                category=ProviderErrorCategory.RATE_LIMIT_429,
-                                status_code=429,
-                                retry_after_seconds=retry_after,
-                            )
-                        elif resp.status >= 500:
-                            self.circuit_breaker.record_transient_failure(
-                                threshold=2,
-                                cooldown_seconds=60.0,
-                                reason=f"Groq HTTP {resp.status}",
-                                category=ProviderErrorCategory.SERVER_5XX.value,
-                            )
-                            raise GroqProviderError(
-                                f"Groq server error ({resp.status}): {raw_text[:200]}",
-                                provider="groq",
-                                category=ProviderErrorCategory.SERVER_5XX,
-                                status_code=resp.status,
-                            )
-                        elif resp.status >= 400:
-                            raise GroqProviderError(
-                                f"Groq HTTP {resp.status}: {raw_text[:200]}",
-                                provider="groq",
-                                category=ProviderErrorCategory.INVALID_REQUEST,
-                                status_code=resp.status,
-                            )
+                            elif resp.status == 429:
+                                record("provider.groq.rate_limit")
+                                retry_after = None
+                                hdrs = getattr(resp, "headers", None)
+                                ra_hdr = hdrs.get("Retry-After") if isinstance(hdrs, dict) or hasattr(hdrs, "get") else None
+                                if isinstance(ra_hdr, (str, int, float)):
+                                    try:
+                                        retry_after = float(ra_hdr)
+                                    except (ValueError, TypeError):
+                                        retry_after = None
+                                self.circuit_breaker.trip(
+                                    cooldown_seconds=retry_after or 60.0,
+                                    reason="Groq HTTP 429 rate limit",
+                                    category=ProviderErrorCategory.RATE_LIMIT_429.value,
+                                )
+                                raise GroqProviderError(
+                                    f"Groq rate limit (429): {raw_text[:200]}",
+                                    provider="groq",
+                                    category=ProviderErrorCategory.RATE_LIMIT_429,
+                                    status_code=429,
+                                    retry_after_seconds=retry_after,
+                                )
+                            elif resp.status >= 500:
+                                self.circuit_breaker.record_transient_failure(
+                                    threshold=2,
+                                    cooldown_seconds=60.0,
+                                    reason=f"Groq HTTP {resp.status}",
+                                    category=ProviderErrorCategory.SERVER_5XX.value,
+                                )
+                                raise GroqProviderError(
+                                    f"Groq server error ({resp.status}): {raw_text[:200]}",
+                                    provider="groq",
+                                    category=ProviderErrorCategory.SERVER_5XX,
+                                    status_code=resp.status,
+                                )
+                            elif resp.status >= 400:
+                                raise GroqProviderError(
+                                    f"Groq HTTP {resp.status}: {raw_text[:200]}",
+                                    provider="groq",
+                                    category=ProviderErrorCategory.INVALID_REQUEST,
+                                    status_code=resp.status,
+                                )
 
-                        if not should_retry_rotated:
-                            data = json.loads(raw_text)
-                            usage_raw = data.get("usage") if isinstance(data, dict) else None
-                            if isinstance(usage_raw, dict):
-                                self.last_usage = ProviderUsage(
-                                    input_tokens=usage_raw.get("prompt_tokens"),
-                                    output_tokens=usage_raw.get("completion_tokens"),
-                                    total_tokens=usage_raw.get("total_tokens"),
-                                    usage_available=True,
-                                )
-                            else:
-                                self.last_usage = ProviderUsage(usage_available=False)
-                            self.circuit_breaker.record_success()
-                            return data
+                            if not should_retry_rotated:
+                                data = json.loads(raw_text)
+                                usage_raw = data.get("usage") if isinstance(data, dict) else None
+                                if isinstance(usage_raw, dict):
+                                    self.last_usage = ProviderUsage(
+                                        input_tokens=usage_raw.get("prompt_tokens"),
+                                        output_tokens=usage_raw.get("completion_tokens"),
+                                        total_tokens=usage_raw.get("total_tokens"),
+                                        usage_available=True,
+                                    )
+                                else:
+                                    self.last_usage = ProviderUsage(usage_available=False)
+                                provider_usage("groq", self.last_usage)
+                                self.circuit_breaker.record_success()
+                                return data
             except asyncio.CancelledError:
                 raise
             except asyncio.TimeoutError as err:
@@ -358,6 +371,7 @@ class GroqProvider:
                 ) from err
 
         if should_retry_rotated:
+            record("provider.groq.retry")
             return await self._post_chat_completion(
                 payload,
                 timeout_seconds=timeout_seconds,

@@ -1,0 +1,549 @@
+=== unit: D:\telegram_Automation_Bot\.venv\Scripts\python.exe -m pytest tests/unit -v -p no:cacheprovider (timeout 90s) ===
+--- unit stdout ---
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 274 items
+
+tests/unit/test_ai_client.py::test_ai_client_when_key_is_missing PASSED  [  0%]
+tests/unit/test_ai_client.py::test_ai_client_successful_extraction PASSED [  0%]
+tests/unit/test_ai_client.py::test_ai_client_retries_on_timeout PASSED   [  1%]
+tests/unit/test_ai_schemas.py::test_extracted_opportunity_defaults PASSED [  1%]
+tests/unit/test_ai_schemas.py::test_extraction_result_parsing PASSED     [  1%]
+tests/unit/test_bootstrap.py::test_runtime_lifecycle PASSED              [  2%]
+tests/unit/test_browser_research.py::test_obscura_client_gated_when_unverified PASSED [  2%]
+tests/unit/test_browser_research.py::test_obscura_fetch_returns_unverified_error PASSED [  2%]
+tests/unit/test_browser_research.py::test_html_parser_text_and_links PASSED [  3%]
+tests/unit/test_browser_research.py::test_page_fetcher_ssrf_rejection PASSED [  3%]
+tests/unit/test_browser_research.py::test_page_fetcher_playwright_fallback PASSED [  4%]
+tests/unit/test_deduplicator.py::test_deduplication_by_url PASSED        [  4%]
+tests/unit/test_deduplicator.py::test_deduplication_by_title PASSED      [  4%]
+tests/unit/test_deduplicator.py::test_deduplication_reindexes_url_after_authority_upgrade PASSED [  5%]
+tests/unit/test_deduplicator.py::test_deduplication_preserves_conflicting_field_provenance_and_clears_claim PASSED [  5%]
+tests/unit/test_deterministic_extractors.py::test_devfolio_extractor_success_missing_fields_and_closed_events PASSED [  5%]
+tests/unit/test_deterministic_extractors.py::test_hackindia_extractor_relative_urls_and_dates PASSED [  6%]
+tests/unit/test_deterministic_extractors.py::test_unstop_extractor_cards_ppo_fee_and_closed PASSED [  6%]
+tests/unit/test_deterministic_extractors.py::test_hack2skill_extractor_open_and_closed_cards PASSED [  6%]
+tests/unit/test_deterministic_extractors.py::test_ukri_innovate_uk_extractor_grants_and_freshness PASSED [  7%]
+tests/unit/test_deterministic_extractors.py::test_schema_org_json_ld_ssrf_and_sunset_filtering PASSED [  7%]
+tests/unit/test_deterministic_extractors.py::test_malformed_html_and_no_fabricated_opportunities PASSED [  8%]
+tests/unit/test_evidence_validator.py::test_validator_grounding PASSED   [  8%]
+tests/unit/test_evidence_validator.py::test_validator_strips_hallucinated_facts PASSED [  8%]
+tests/unit/test_evidence_validator.py::test_category_normalization PASSED [  9%]
+tests/unit/test_evidence_validator.py::test_validator_grounds_comma_formatted_currency_and_grants PASSED [  9%]
+tests/unit/test_evidence_validator.py::test_validator_grounds_start_event_and_rolling_dates PASSED [  9%]
+tests/unit/test_evidence_validator.py::test_validator_normalizes_opportunity_subtype PASSED [ 10%]
+tests/unit/test_evidence_validator.py::test_validator_blocks_sunset_challenge_gov_and_subdomains PASSED [ 10%]
+tests/unit/test_evidence_validator.py::test_same_year_does_not_ground_a_registration_deadline_or_title PASSED [ 10%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[hackathons] PASSED [ 11%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[competitions] PASSED [ 11%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[grants] PASSED [ 12%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[ideathons] PASSED [ 12%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[startup_opportunities] PASSED [ 12%]
+tests/unit/test_evidence_validator.py::test_same_year_wrong_registration_date_stays_unknown_across_categories[internships_ppo] PASSED [ 13%]
+tests/unit/test_evidence_validator.py::test_unrelated_financial_number_does_not_ground_full_amount PASSED [ 13%]
+tests/unit/test_evidence_validator.py::test_event_evidence_snippet_prevents_cross_event_fact_leakage PASSED [ 13%]
+tests/unit/test_evidence_validator.py::test_validator_carries_only_title_bound_excerpt_forward PASSED [ 14%]
+tests/unit/test_evidence_validator.py::test_field_citation_value_must_match_claim_value PASSED [ 14%]
+tests/unit/test_evidence_validator.py::test_entry_fee_amount_cannot_be_misreported_as_prize_pool PASSED [ 14%]
+tests/unit/test_evidence_validator.py::test_positive_event_specific_evidence_retains_verified_facts PASSED [ 15%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[hackathons] PASSED [ 15%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[competitions] PASSED [ 16%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[grants] PASSED [ 16%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[ideathons] PASSED [ 16%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[startup_opportunities] PASSED [ 17%]
+tests/unit/test_evidence_validator.py::test_event_scoped_claim_retention_across_all_categories[internships_ppo] PASSED [ 17%]
+tests/unit/test_evidence_validator.py::test_conflicting_or_uncited_field_evidence_cannot_confirm_claim PASSED [ 17%]
+tests/unit/test_filter_engine.py::test_filter_verified_only PASSED       [ 18%]
+tests/unit/test_filter_engine.py::test_filter_by_category_and_mode PASSED [ 18%]
+tests/unit/test_filter_engine.py::test_filter_free_only PASSED           [ 18%]
+tests/unit/test_freshness_checker.py::test_expired_deadline PASSED       [ 19%]
+tests/unit/test_freshness_checker.py::test_explicit_closed_text PASSED   [ 19%]
+tests/unit/test_freshness_checker.py::test_future_deadline_without_open_evidence_is_unknown PASSED [ 20%]
+tests/unit/test_freshness_checker.py::test_future_deadline_with_explicit_open_evidence_is_verified_open PASSED [ 20%]
+tests/unit/test_freshness_checker.py::test_future_apply_by_instruction_is_an_explicit_open_call PASSED [ 20%]
+tests/unit/test_freshness_checker.py::test_explicit_open_cta_is_verified_open PASSED [ 21%]
+tests/unit/test_freshness_checker.py::test_missing_evidence_is_unknown_status PASSED [ 21%]
+tests/unit/test_freshness_checker.py::test_unrelated_listing_open_cta_does_not_verify_this_event PASSED [ 21%]
+tests/unit/test_freshness_checker.py::test_date_only_deadline_uses_event_timezone PASSED [ 22%]
+tests/unit/test_freshness_checker.py::test_ambiguous_source_local_datetime_remains_unknown PASSED [ 22%]
+tests/unit/test_freshness_checker.py::test_unverified_deadline_citation_does_not_drive_freshness PASSED [ 22%]
+tests/unit/test_hackathon_preferences.py::test_defaults_and_validation PASSED [ 23%]
+tests/unit/test_hackathon_preferences.py::test_hybrid_and_mixed[software-online] PASSED [ 23%]
+tests/unit/test_hackathon_preferences.py::test_hybrid_and_mixed[software-offline] PASSED [ 24%]
+tests/unit/test_hackathon_preferences.py::test_hybrid_and_mixed[hardware-online] PASSED [ 24%]
+tests/unit/test_hackathon_preferences.py::test_hybrid_and_mixed[hardware-offline] PASSED [ 24%]
+tests/unit/test_hackathon_preferences.py::test_unknown_and_mixed_categories PASSED [ 25%]
+tests/unit/test_hackathon_preferences.py::test_deadline_boundary[0-True] PASSED [ 25%]
+tests/unit/test_hackathon_preferences.py::test_deadline_boundary[604800-True] PASSED [ 25%]
+tests/unit/test_hackathon_preferences.py::test_deadline_boundary[604801-False] PASSED [ 26%]
+tests/unit/test_hackathon_preferences.py::test_deadline_boundary[-1-False] PASSED [ 26%]
+tests/unit/test_hackathon_preferences.py::test_dates_timezone_start_and_configured_window PASSED [ 27%]
+tests/unit/test_hackathon_preferences.py::test_grounding_never_invents_fields PASSED [ 27%]
+tests/unit/test_logging_config.py::test_redacting_filter_telegram_token PASSED [ 27%]
+tests/unit/test_logging_config.py::test_redacting_filter_explicit_sensitive_string PASSED [ 28%]
+tests/unit/test_logging_config.py::test_setup_logging_no_file_creation PASSED [ 28%]
+tests/unit/test_logging_config.py::test_formatted_exception_redacts_secret PASSED [ 28%]
+tests/unit/test_network_isolation.py::test_offline_guard_blocks_non_loopback_connect_ex PASSED [ 29%]
+tests/unit/test_network_isolation.py::test_offline_guard_blocks_non_loopback_udp_sendto PASSED [ 29%]
+tests/unit/test_network_isolation.py::test_offline_guard_blocks_non_loopback_udp_sendmsg SKIPPED [ 29%]
+tests/unit/test_network_isolation.py::test_offline_guard_blocks_chromium_process_launch PASSED [ 30%]
+tests/unit/test_network_pinning.py::test_dns_answer_must_be_entirely_public PASSED [ 30%]
+tests/unit/test_network_pinning.py::test_playwright_route_policy_accepts_only_public_ip_http_urls PASSED [ 31%]
+tests/unit/test_network_pinning.py::test_pinned_http_connection_connects_to_checked_numeric_address PASSED [ 31%]
+tests/unit/test_network_pinning.py::test_pinned_https_keeps_origin_host_for_certificate_validation PASSED [ 31%]
+tests/unit/test_network_pinning.py::test_pinned_https_handler_uses_stdlib_tls_context_without_private_attribute PASSED [ 32%]
+tests/unit/test_network_pinning.py::test_playwright_hostname_navigation_fails_closed_before_browser_start PASSED [ 32%]
+tests/unit/test_network_pinning.py::test_fetcher_blocks_manual_only_catalog_host_before_transport PASSED [ 32%]
+tests/unit/test_network_pinning.py::test_http_redirect_cannot_enter_manual_only_catalog_host PASSED [ 33%]
+tests/unit/test_os017_metadata_and_groq.py::test_abhyudaya_2026_deterministic_extraction PASSED [ 33%]
+tests/unit/test_os017_metadata_and_groq.py::test_hack_for_tomorrow_2026_and_conflicting_prize_sources PASSED [ 33%]
+tests/unit/test_os017_metadata_and_groq.py::test_promptwaves_deterministic_extraction PASSED [ 34%]
+tests/unit/test_os017_metadata_and_groq.py::test_never_infer_location_from_organizer_institution_name PASSED [ 34%]
+tests/unit/test_os017_metadata_and_groq.py::test_groq_browser_search_and_structured_extraction_are_separate_operations PASSED [ 35%]
+tests/unit/test_os017_metadata_and_groq.py::test_groq_unavailable_preserves_deterministic_results PASSED [ 35%]
+tests/unit/test_os017_metadata_and_groq.py::test_bounded_usage_no_duplicate_enrichment_and_no_hallucinations PASSED [ 35%]
+tests/unit/test_os017_metadata_and_groq.py::test_groq_claim_requires_accessed_url_title_excerpt_and_field_grounding PASSED [ 36%]
+tests/unit/test_os017_metadata_and_groq.py::test_groq_unverified_conflict_cannot_replace_trusted_value PASSED [ 36%]
+tests/unit/test_os017_metadata_and_groq.py::test_http_403_marks_source_blocked_and_groq_does_not_claim_access PASSED [ 36%]
+tests/unit/test_os017_metadata_and_groq.py::test_cancellation_propagates_without_retry PASSED [ 37%]
+tests/unit/test_os017_metadata_and_groq.py::test_telegram_formatter_distinguishes_not_disclosed_not_verified_and_hides_ppo PASSED [ 37%]
+tests/unit/test_os017_metadata_and_groq.py::test_telegram_formatter_does_not_show_values_with_conflicting_provenance PASSED [ 37%]
+tests/unit/test_os017_metadata_and_groq.py::test_groq_settings_loading_and_secret_masking PASSED [ 38%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_hackathons_category_isolation PASSED [ 38%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_ideathons_selection_and_extraction PASSED [ 39%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_startup_pitching_selection_and_extraction PASSED [ 39%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_grants_and_standing_scheme_safeguard PASSED [ 39%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_devpost_403_tavily_fallback_discovery PASSED [ 40%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_gov_timeout_isolation_preserves_other_sources PASSED [ 40%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_gov_404_detection PASSED [ 40%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_tls_error_handling_preserves_verification PASSED [ 41%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_tavily_parsing_and_unavailable_fallback PASSED [ 41%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_no_gemma_calls_in_deterministic_mode PASSED [ 41%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_global_ai_budget_across_concurrent_jobs PASSED [ 42%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_groq_timeout_bounded_by_overall_job_deadline PASSED [ 42%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_beachhack_title_location_separation_and_provenance PASSED [ 43%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_verification_diagnostics_tracks_rejections PASSED [ 43%]
+tests/unit/test_os018_architecture_stabilisation.py::test_mocked_task_cancellation_and_user_isolation PASSED [ 43%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_abhyudaya_devfolio_happening_and_classification PASSED [ 44%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_hack_for_tomorrow_mode_venue_fee_and_inr_prize PASSED [ 44%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_ukri_funding_semantics_and_telegram_formatter PASSED [ 44%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_generic_cta_title_rejected_by_freshness_checker PASSED [ 45%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_devpost_and_ethglobal_are_discovery_only_not_auto_fetched PASSED [ 45%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_403_skips_playwright_and_trips_host_circuit_breaker PASSED [ 45%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_accessible_sources_continue_when_another_host_blocked PASSED [ 46%]
+tests/unit/test_os019_metadata_and_resilience.py::test_mocked_groq_429_stops_calls_and_all_ai_calls_tracked PASSED [ 46%]
+tests/unit/test_os020_provider_manager.py::test_mocked_deterministic_and_all_keys_absent_succeed PASSED [ 47%]
+tests/unit/test_os020_provider_manager.py::test_mocked_groq_primary_succeeds_without_calling_gemini PASSED [ 47%]
+tests/unit/test_os020_provider_manager.py::test_mocked_groq_503_triggers_single_gemini_failover PASSED [ 47%]
+tests/unit/test_os020_provider_manager.py::test_mocked_groq_429_does_not_rotate_groq_key_and_fails_over_to_gemini PASSED [ 48%]
+tests/unit/test_os020_provider_manager.py::test_mocked_credential_rotation_only_on_401_not_403_or_429 PASSED [ 48%]
+tests/unit/test_os020_provider_manager.py::test_mocked_gemini_429_never_rotates_key PASSED [ 48%]
+tests/unit/test_os020_provider_manager.py::test_mocked_both_providers_unavailable_returns_deterministic_fallback PASSED [ 49%]
+tests/unit/test_os020_provider_manager.py::test_mocked_global_budget_shared_across_concurrent_jobs PASSED [ 49%]
+tests/unit/test_os020_provider_manager.py::test_mocked_concurrent_key_rotation_race_free PASSED [ 50%]
+tests/unit/test_os020_provider_manager.py::test_mocked_cancelled_context_and_deadline_prevent_provider_calls PASSED [ 50%]
+tests/unit/test_os020_provider_manager.py::test_mocked_secrets_never_exposed_in_repr_or_logs PASSED [ 50%]
+tests/unit/test_os020_provider_manager.py::test_mocked_circuit_breaker_half_open_recovery PASSED [ 51%]
+tests/unit/test_os020_provider_manager.py::test_mocked_settings_rejects_429_key_rotation PASSED [ 51%]
+tests/unit/test_os020a_credential_pool.py::test_load_five_numbered_groq_keys_in_order PASSED [ 51%]
+tests/unit/test_os020a_credential_pool.py::test_load_five_numbered_gemini_keys_in_order PASSED [ 52%]
+tests/unit/test_os020a_credential_pool.py::test_skip_blank_numbered_slots PASSED [ 52%]
+tests/unit/test_os020a_credential_pool.py::test_deduplicate_identical_keys_without_logging_values PASSED [ 52%]
+tests/unit/test_os020a_credential_pool.py::test_groq_legacy_fallback_when_numbered_absent PASSED [ 53%]
+tests/unit/test_os020a_credential_pool.py::test_gemini_legacy_fallback_when_numbered_absent PASSED [ 53%]
+tests/unit/test_os020a_credential_pool.py::test_empty_numbered_slots_do_not_block_legacy_credentials PASSED [ 54%]
+tests/unit/test_os020a_credential_pool.py::test_sequential_401_rotation_through_numbered_pool_without_retrying_invalid PASSED [ 54%]
+tests/unit/test_os020a_credential_pool.py::test_never_rotate_on_429_opens_breaker_and_fails_over PASSED [ 54%]
+tests/unit/test_os020a_credential_pool.py::test_never_rotate_on_503_or_timeout_and_fail_over PASSED [ 55%]
+tests/unit/test_os020a_credential_pool.py::test_never_rotate_on_generic_403 PASSED [ 55%]
+tests/unit/test_os020a_credential_pool.py::test_concurrent_401_rotation_does_not_skip_slots PASSED [ 55%]
+tests/unit/test_os020a_credential_pool.py::test_masked_diagnostics_and_zero_secret_exposure PASSED [ 56%]
+tests/unit/test_os020b_reliability_remediation.py::test_gemini_5s_timeout_rejected_before_execution PASSED [ 56%]
+tests/unit/test_os020b_reliability_remediation.py::test_gemini_12s_timeout_sends_valid_http_options PASSED [ 56%]
+tests/unit/test_os020b_reliability_remediation.py::test_insufficient_remaining_time_skips_gemini_without_counting_request PASSED [ 57%]
+tests/unit/test_os020b_reliability_remediation.py::test_http_400_never_retries_or_rotates_credentials PASSED [ 57%]
+tests/unit/test_os020b_reliability_remediation.py::test_groq_selected_first_and_legacy_ai_provider_does_not_override PASSED [ 58%]
+tests/unit/test_os020b_reliability_remediation.py::test_orchestrator_uses_provider_manager_not_legacy_ai_client PASSED [ 58%]
+tests/unit/test_os020b_reliability_remediation.py::test_masschallenge_http2_failure_not_reported_as_200_and_bounded_http11_fallback PASSED [ 58%]
+tests/unit/test_os020b_reliability_remediation.py::test_startup_world_cup_404_no_browser_fallback_and_registry_url PASSED [ 59%]
+tests/unit/test_os020b_reliability_remediation.py::test_slow_government_portal_timeout_does_not_launch_playwright PASSED [ 59%]
+tests/unit/test_os020b_reliability_remediation.py::test_tls_validation_remains_enabled PASSED [ 59%]
+tests/unit/test_os020b_reliability_remediation.py::test_ai_request_telemetry_counts_groq_and_gemini_excludes_skipped PASSED [ 60%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_telegram_start_polling_disables_signals_and_auto_close PASSED [ 60%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_stop_awaits_polling_task_before_closing_session PASSED [ 60%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_telegram_client_stop_closes_session_when_called_directly PASSED [ 61%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_playwright_client_close_drains_cleanly PASSED [ 61%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_maintenance_prunes_and_stops PASSED [ 62%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_reports_unexpected_polling_exit PASSED [ 62%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_cleans_up_after_startup_failure PASSED [ 62%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_repeated_start_stop_does_not_leak_maintenance_task PASSED [ 63%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_reports_maintenance_failure PASSED [ 63%]
+tests/unit/test_phase22_admission.py::test_full_queue_rejects_without_starting_extra_job PASSED [ 63%]
+tests/unit/test_phase22_admission.py::test_pending_job_expires_without_running PASSED [ 64%]
+tests/unit/test_phase22_admission.py::test_duplicate_request_admission_is_atomic PASSED [ 64%]
+tests/unit/test_phase22_admission.py::test_concurrent_telegram_callbacks_reserve_before_rate_wait PASSED [ 64%]
+tests/unit/test_phase22_pagination.py::test_replayed_or_wrong_message_callback_is_rejected PASSED [ 65%]
+tests/unit/test_phase22_pagination.py::test_expired_callback_is_rejected PASSED [ 65%]
+tests/unit/test_phase22_pagination.py::test_capacity_and_chat_isolation PASSED [ 66%]
+tests/unit/test_phase22_pagination.py::test_invalid_pagination_settings PASSED [ 66%]
+tests/unit/test_phase22_pagination.py::test_final_delivery_fallback_rebinds_message_without_replaying_old_keyboard PASSED [ 66%]
+tests/unit/test_phase22_provider_evidence.py::test_page_grounded_gemini_field_is_applied_with_provenance PASSED [ 67%]
+tests/unit/test_phase22_provider_evidence.py::test_fabricated_citation_and_wrong_event_cannot_override PASSED [ 67%]
+tests/unit/test_phase22_provider_evidence.py::test_unsupported_excerpt_and_trusted_value_are_preserved PASSED [ 67%]
+tests/unit/test_phase23_metrics.py::test_metrics_are_bounded_and_reject_sensitive_labels PASSED [ 68%]
+tests/unit/test_phase23_metrics.py::test_usage_unknown_is_not_zero_or_estimated PASSED [ 68%]
+tests/unit/test_phase23_metrics.py::test_attempts_failures_retries_count_once PASSED [ 68%]
+tests/unit/test_phase23_metrics.py::test_stage_uses_monotonic_clock_and_disabled_collector_is_empty PASSED [ 69%]
+tests/unit/test_phase23_metrics.py::test_concurrent_metric_contexts_do_not_leak PASSED [ 69%]
+tests/unit/test_phase23_metrics.py::test_benchmark_executes_actual_pipeline_and_is_repeatable PASSED [ 70%]
+tests/unit/test_public_reuse.py::test_store_ttl_bytes_capacity_and_mutation PASSED [ 70%]
+tests/unit/test_public_reuse.py::test_equivalent_waiters_and_first_caller_cancellation PASSED [ 70%]
+tests/unit/test_public_reuse.py::test_all_cancel_orphans_are_awaited_and_failure_can_retry PASSED [ 71%]
+tests/unit/test_public_reuse.py::test_capacity_independent_deadline_and_shutdown PASSED [ 71%]
+tests/unit/test_public_reuse.py::test_empty_success_and_uncacheable_refresh_failure PASSED [ 71%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-hackathons] PASSED [ 72%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-competitions] PASSED [ 72%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-ideathons] PASSED [ 72%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-grants] PASSED [ 73%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-startup_opportunities] PASSED [ 73%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[groq-internships_ppo] PASSED [ 74%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-hackathons] PASSED [ 74%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-competitions] PASSED [ 74%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-ideathons] PASSED [ 75%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-grants] PASSED [ 75%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-startup_opportunities] PASSED [ 75%]
+tests/unit/test_recovery_evidence.py::test_both_providers_share_grounding_across_categories[gemini-internships_ppo] PASSED [ 76%]
+tests/unit/test_recovery_evidence.py::test_claimed_access_list_is_not_an_access_receipt PASSED [ 76%]
+tests/unit/test_recovery_evidence.py::test_verified_conflict_cannot_overwrite_trusted_value PASSED [ 77%]
+tests/unit/test_recovery_transport.py::test_resolver_rejects_mixed_and_changed_dns PASSED [ 77%]
+tests/unit/test_recovery_transport.py::test_slow_dns_bounded_and_cancellable PASSED [ 77%]
+tests/unit/test_recovery_transport.py::test_resolver_child_is_killed_and_waited_on_cancel PASSED [ 78%]
+tests/unit/test_recovery_transport.py::test_redirect_policy_prevents_second_connection PASSED [ 78%]
+tests/unit/test_recovery_transport.py::test_stalled_http_cancellation_closes_owned_response PASSED [ 78%]
+tests/unit/test_recovery_transport.py::test_queue_wait_consumes_overall_deadline PASSED [ 79%]
+tests/unit/test_recovery_transport.py::test_aiohttp_connects_numeric_answer_with_origin_tls_identity PASSED [ 79%]
+tests/unit/test_recovery_transport.py::test_runtime_failed_maintenance_does_not_interrupt_real_cleanup PASSED [ 79%]
+tests/unit/test_recovery_transport.py::test_native_sdk_aclose_and_owned_api_resolvers_are_closed PASSED [ 80%]
+tests/unit/test_recovery_transport.py::test_resolver_shutdown_cancels_pending_and_active_operations PASSED [ 80%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[224.0.0.1] PASSED [ 81%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[ff02::1] PASSED [ 81%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[240.0.0.1] PASSED [ 81%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[127.1] PASSED [ 82%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[2130706433] PASSED [ 82%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[0x7f000001] PASSED [ 82%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[0177.0.0.1] PASSED [ 83%]
+tests/unit/test_recovery_transport.py::test_disabled_browser_is_distinct_from_dns_failure PASSED [ 83%]
+tests/unit/test_research_orchestrator.py::test_orchestrator_pipeline_success PASSED [ 83%]
+tests/unit/test_research_orchestrator.py::test_orchestrator_source_failure_isolation PASSED [ 84%]
+tests/unit/test_runtime.py::test_request_context_creation PASSED         [ 84%]
+tests/unit/test_runtime.py::test_cleanup_request PASSED                  [ 85%]
+tests/unit/test_runtime.py::test_rate_limiter PASSED                     [ 85%]
+tests/unit/test_runtime.py::test_task_manager_concurrency PASSED         [ 85%]
+tests/unit/test_runtime.py::test_task_manager_cancellation PASSED        [ 86%]
+tests/unit/test_settings.py::test_settings_defaults PASSED               [ 86%]
+tests/unit/test_settings.py::test_persistence_rejection PASSED           [ 86%]
+tests/unit/test_settings.py::test_invalid_access_mode PASSED             [ 87%]
+tests/unit/test_settings.py::test_invalid_numeric_bounds PASSED          [ 87%]
+tests/unit/test_settings.py::test_secret_masking PASSED                  [ 87%]
+tests/unit/test_settings.py::test_env_loading PASSED                     [ 88%]
+tests/unit/test_sources_registry.py::test_load_default_sources PASSED    [ 88%]
+tests/unit/test_sources_registry.py::test_ephemeral_custom_urls_merging PASSED [ 89%]
+tests/unit/test_sources_registry.py::test_custom_url_cannot_bypass_manual_host_policy PASSED [ 89%]
+tests/unit/test_sources_registry.py::test_destination_policy_blocks_restricted_subdomains_and_allows_unknown_public_hosts PASSED [ 89%]
+tests/unit/test_sources_registry.py::test_developer_provided_sources_all_present PASSED [ 90%]
+tests/unit/test_sources_registry.py::test_approved_international_and_government_sources_present PASSED [ 90%]
+tests/unit/test_sources_registry.py::test_challenge_gov_is_never_active PASSED [ 90%]
+tests/unit/test_sources_registry.py::test_no_naukri_or_linkedin_classified_as_hackathons PASSED [ 91%]
+tests/unit/test_sources_registry.py::test_existing_six_telegram_categories_compatibility PASSED [ 91%]
+tests/unit/test_sources_registry.py::test_access_policy_and_manual_only_sources_not_auto_fetched PASSED [ 91%]
+tests/unit/test_sources_registry.py::test_government_grants_vs_startup_competitions_and_standing_schemes PASSED [ 92%]
+tests/unit/test_sources_registry.py::test_rolling_and_upcoming_freshness_classification PASSED [ 92%]
+tests/unit/test_sources_registry.py::test_duplicate_opportunities_prefer_official_organiser_over_aggregator PASSED [ 93%]
+tests/unit/test_sources_registry.py::test_opportunity_taxonomy_mapping PASSED [ 93%]
+tests/unit/test_sources_registry.py::test_unknown_taxonomy_values_are_not_fabricated_as_hackathons PASSED [ 93%]
+tests/unit/test_telegram_client.py::test_telegram_client_protocol PASSED [ 94%]
+tests/unit/test_telegram_client.py::test_start_without_token_raises_or_warns PASSED [ 94%]
+tests/unit/test_telegram_client.py::test_stop_when_not_polling PASSED    [ 94%]
+tests/unit/test_telegram_handlers.py::test_welcome_message_public PASSED [ 95%]
+tests/unit/test_telegram_handlers.py::test_handle_start_command PASSED   [ 95%]
+tests/unit/test_telegram_handlers.py::test_navigation_handlers PASSED    [ 95%]
+tests/unit/test_telegram_handlers.py::test_category_selection_handler PASSED [ 96%]
+tests/unit/test_telegram_handlers.py::test_format_opportunity_card PASSED [ 96%]
+tests/unit/test_telegram_handlers.py::test_format_research_response PASSED [ 97%]
+tests/unit/test_telegram_keyboards.py::test_main_menu_keyboard PASSED    [ 97%]
+tests/unit/test_telegram_keyboards.py::test_category_menu_keyboard PASSED [ 97%]
+tests/unit/test_telegram_keyboards.py::test_pagination_keyboard PASSED   [ 98%]
+tests/unit/test_utils.py::test_dates_parsing_and_expiration PASSED       [ 98%]
+tests/unit/test_utils.py::test_date_only_deadline_expires_at_end_of_configured_local_day PASSED [ 98%]
+tests/unit/test_utils.py::test_timezone_resolution_supports_explicit_offsets_and_rejects_ambiguous_abbreviations PASSED [ 99%]
+tests/unit/test_utils.py::test_text_utilities PASSED                     [ 99%]
+tests/unit/test_utils.py::test_url_safety_and_normalization PASSED       [100%]
+
+======================= 273 passed, 1 skipped in 12.17s =======================
+--- unit stderr ---
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+=== unit: exit 0, elapsed 18.46s ===
+=== integration: D:\telegram_Automation_Bot\.venv\Scripts\python.exe -m pytest tests/integration -v -p no:cacheprovider (timeout 90s) ===
+--- integration stdout ---
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 99 items
+
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_does_not_intercept_main_menu_buttons PASSED [  1%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_does_not_intercept_category_callbacks PASSED [  2%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_catches_unknown_callbacks_with_alert PASSED [  3%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_browse_categories_callback_updates_view PASSED [  4%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_filter_toggles_and_reset_acknowledge_promptly PASSED [  5%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_pagination_and_stale_cache_acknowledgement PASSED [  6%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_long_running_research_acknowledges_promptly PASSED [  7%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_callback_diagnostics_middleware_records_execution PASSED [  8%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_clean_shutdown_on_keyboard_interrupt_returns_zero PASSED [  9%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_fatal_error_in_main_returns_code_one PASSED [ 10%]
+tests/integration/test_discovery_recovery.py::test_public_discovery_shared_across_users_but_preferences_are_independent PASSED [ 11%]
+tests/integration/test_discovery_recovery.py::test_policy_category_custom_and_fingerprint_boundaries PASSED [ 12%]
+tests/integration/test_discovery_recovery.py::test_structured_provenance_exact_event_and_adversarial_objects PASSED [ 13%]
+tests/integration/test_e2e_pipeline.py::test_e2e_successful_research_pipeline PASSED [ 14%]
+tests/integration/test_e2e_pipeline.py::test_e2e_closed_opportunity_filtered_out PASSED [ 15%]
+tests/integration/test_e2e_pipeline.py::test_e2e_source_failure_isolation PASSED [ 16%]
+tests/integration/test_e2e_pipeline.py::test_e2e_custom_url_ssrf_rejection PASSED [ 17%]
+tests/integration/test_e2e_pipeline.py::test_e2e_concurrent_multi_user_isolation PASSED [ 18%]
+tests/integration/test_hackathon_presearch.py::test_no_work_before_confirmation_changes_reset_back_replay PASSED [ 19%]
+tests/integration/test_hackathon_presearch.py::test_duplicate_start_and_user_chat_message_isolation PASSED [ 20%]
+tests/integration/test_hackathon_presearch.py::test_expiry_abandonment_and_old_menu PASSED [ 21%]
+tests/integration/test_hackathon_presearch.py::test_real_dispatcher_confirmation_and_other_categories PASSED [ 22%]
+tests/integration/test_hackathon_presearch.py::test_pipeline_early_filter_and_final_validation PASSED [ 23%]
+tests/integration/test_os008_validation.py::test_settings_live_configuration_integrity PASSED [ 24%]
+tests/integration/test_os008_validation.py::test_default_sources_catalog_covers_all_categories PASSED [ 25%]
+tests/integration/test_os008_validation.py::test_ssrf_protection_for_live_custom_sources PASSED [ 26%]
+tests/integration/test_os008_validation.py::test_obscura_gate_strictly_enforced PASSED [ 27%]
+tests/integration/test_os008_validation.py::test_ai_client_handles_policy_forbidden_gracefully PASSED [ 28%]
+tests/integration/test_os008_validation.py::test_unresolved_dns_is_rejected_fail_closed PASSED [ 29%]
+tests/integration/test_os012_source_expansion.py::test_category_scoped_fetching_skips_manual_link_only_and_sunset PASSED [ 30%]
+tests/integration/test_os012_source_expansion.py::test_end_to_end_strict_career_isolation PASSED [ 31%]
+tests/integration/test_os012_source_expansion.py::test_challenge_gov_sunset_blocking_in_catalog_and_custom_urls PASSED [ 32%]
+tests/integration/test_os012_source_expansion.py::test_authority_deduplication_and_standing_scheme_freshness_e2e FAILED [ 33%]
+tests/integration/test_os012_source_expansion.py::test_ast_zero_persistence_audit_across_app PASSED [ 34%]
+tests/integration/test_os014_deterministic_pipeline.py::test_gemma_503_deterministic_extraction_succeeds_and_formats_telegram PASSED [ 35%]
+tests/integration/test_os014_deterministic_pipeline.py::test_circuit_breaker_open_still_delivers_deterministic_ukri_grants PASSED [ 36%]
+tests/integration/test_os014_deterministic_pipeline.py::test_official_url_precedence_and_multi_user_category_isolation PASSED [ 37%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_hackathons_selection_fetches_only_hackathon_sources PASSED [ 38%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_internship_and_grant_only_sources_excluded_from_hackathons PASSED [ 39%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_discovery_manual_disabled_rejected_sunset_excluded PASSED [ 40%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_deterministic_adapters_succeed_when_gemma_returns_503 PASSED [ 41%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_gemma_timeouts_do_not_block_deterministic_results PASSED [ 42%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_repeated_503_does_not_cause_unbounded_retries_and_trips_breaker PASSED [ 43%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_blocked_source_cannot_hold_job_indefinitely PASSED [ 44%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_overall_deadline_produces_partial_results_or_clear_failure PASSED [ 45%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_every_job_reaches_valid_terminal_state PASSED [ 46%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_telegram_progress_replaced_with_final_response PASSED [ 47%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_concurrent_users_category_and_progress_isolated PASSED [ 48%]
+tests/integration/test_os015_hackathon_isolation_and_bounded_jobs.py::test_mocked_e2e_hackathons_research_and_stateless_invariants PASSED [ 49%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_live_adapters_parse_representative_html_fixtures PASSED [ 50%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_adapter_to_validator_and_freshness_integration PASSED [ 51%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_timeout_propagates_through_fetch_and_extraction PASSED [ 52%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_one_source_failing_while_another_succeeds PASSED [ 53%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_category_isolation_excludes_ukri_and_career_sources PASSED [ 54%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_telegram_callback_returns_promptly_and_delivers_progress_and_final PASSED [ 55%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_duplicate_callback_prevention PASSED [ 56%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_concurrent_users_isolated_with_task_manager PASSED [ 57%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_ai_request_cancellation_and_no_retries_after_cancel PASSED [ 58%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_shutdown_awaits_tracked_tasks_then_closes_resources PASSED [ 59%]
+tests/integration/test_os016_reliability_callback_cancellation.py::test_mocked_accurate_source_outcome_metrics PASSED [ 60%]
+tests/integration/test_os017_enrichment_pipeline.py::test_orchestrator_detail_page_enrichment_and_formatter_e2e_mocked PASSED [ 61%]
+tests/integration/test_os017_enrichment_pipeline.py::test_orchestrator_groq_enrichment_and_fallback_mocked PASSED [ 62%]
+tests/integration/test_os017_enrichment_pipeline.py::test_orchestrator_preserves_results_when_groq_errors_mocked PASSED [ 63%]
+tests/integration/test_provider_resilience.py::test_playwright_readiness_diagnostic_verified PASSED [ 64%]
+tests/integration/test_provider_resilience.py::test_playwright_readiness_diagnostic_missing_browser PASSED [ 65%]
+tests/integration/test_provider_resilience.py::test_playwright_fetch_page_missing_executable_error_code PASSED [ 66%]
+tests/integration/test_provider_resilience.py::test_http_lightweight_403_forbidden_classification PASSED [ 67%]
+tests/integration/test_provider_resilience.py::test_http_lightweight_429_too_many_requests_classification PASSED [ 68%]
+tests/integration/test_provider_resilience.py::test_http_lightweight_500_server_error_classification PASSED [ 69%]
+tests/integration/test_provider_resilience.py::test_gemma_provider_input_token_budgeting PASSED [ 70%]
+tests/integration/test_provider_resilience.py::test_gemma_503_exponential_backoff_and_recovery PASSED [ 71%]
+tests/integration/test_provider_resilience.py::test_gemma_429_trips_in_memory_circuit_breaker PASSED [ 72%]
+tests/integration/test_provider_resilience.py::test_ai_client_suppresses_requests_when_circuit_breaker_open PASSED [ 73%]
+tests/integration/test_provider_resilience.py::test_prefiltering_skips_ai_for_anti_bot_challenge_pages PASSED [ 74%]
+tests/integration/test_provider_resilience.py::test_prefiltering_skips_ai_when_no_opportunity_keywords PASSED [ 75%]
+tests/integration/test_provider_resilience.py::test_partial_results_with_one_blocked_source PASSED [ 76%]
+tests/integration/test_public_multi_user.py::test_startup_without_username_verifies_via_get_me PASSED [ 77%]
+tests/integration/test_public_multi_user.py::test_public_access_allows_any_telegram_user PASSED [ 78%]
+tests/integration/test_public_multi_user.py::test_strict_multi_user_filter_isolation PASSED [ 79%]
+tests/integration/test_public_multi_user.py::test_strict_multi_user_pagination_cache_isolation PASSED [ 80%]
+tests/integration/test_public_multi_user.py::test_independent_per_user_rate_limiting PASSED [ 81%]
+tests/integration/test_telegram_integration.py::test_telegram_client_setup_and_router_registration PASSED [ 82%]
+tests/integration/test_telegram_integration.py::test_application_runtime_startup_and_graceful_shutdown PASSED [ 83%]
+tests/integration/test_telegram_integration.py::test_filters_flow_in_memory PASSED [ 84%]
+tests/integration/test_telegram_integration.py::test_custom_url_submission_flow PASSED [ 85%]
+tests/integration/test_telegram_integration.py::test_research_trigger_and_pagination_flow PASSED [ 86%]
+tests/integration/test_telegram_integration.py::test_custom_url_without_runtime_fails_without_constructing_research_service PASSED [ 87%]
+tests/integration/test_telegram_integration.py::test_custom_url_timeout_returns_clear_message_and_cleans_context PASSED [ 88%]
+tests/integration/test_telegram_integration.py::test_custom_url_cancellation_releases_managed_task_and_request_context PASSED [ 89%]
+tests/integration/test_telegram_integration.py::test_runtime_shutdown_cancels_custom_url_job_and_closes_shared_service PASSED [ 90%]
+tests/integration/test_telegram_integration.py::test_runtime_without_admission_controls_rejects_custom_submission PASSED [ 91%]
+tests/integration/test_user_journey_validation.py::test_all_six_category_routes_execute_research PASSED [ 92%]
+tests/integration/test_user_journey_validation.py::test_quick_research_all_queries_all_sources PASSED [ 93%]
+tests/integration/test_user_journey_validation.py::test_custom_url_journey_with_filters_and_pagination PASSED [ 94%]
+tests/integration/test_user_journey_validation.py::test_custom_url_dns_ssrf_validation PASSED [ 95%]
+tests/integration/test_user_journey_validation.py::test_ephemeral_filter_mode_cycle_includes_hybrid PASSED [ 96%]
+tests/integration/test_user_journey_validation.py::test_ephemeral_filters_actually_affect_orchestrator_results PASSED [ 97%]
+tests/integration/test_user_journey_validation.py::test_provider_warnings_surfaced_in_formatter PASSED [ 98%]
+tests/integration/test_user_journey_validation.py::test_about_menu_displays_accurate_stateless_architecture PASSED [100%]
+
+================================== FAILURES ===================================
+_______ test_authority_deduplication_and_standing_scheme_freshness_e2e ________
+
+    @pytest.mark.asyncio
+    async def test_authority_deduplication_and_standing_scheme_freshness_e2e():
+        """End-to-end verification of official-over-aggregator deduplication and standing-scheme/rolling freshness."""
+        sources = [
+            SourceConfig(
+                id="hackathonradar",
+                name="Hackathon Radar Aggregator",
+                category="hackathons",
+                url="https://www.hackathonradar.com/",
+                priority=3,
+                authority_level=SourceAuthorityLevel.AGGREGATOR.value,
+                access_method=SourceAccessMethod.DISCOVERY_ONLY.value,
+            ),
+            SourceConfig(
+                id="ethglobal",
+                name="ETHGlobal",
+                category="hackathons",
+                url="https://ethglobal.com/events",
+                priority=1,
+                authority_level=SourceAuthorityLevel.OFFICIAL_ORGANISER.value,
+                access_method=SourceAccessMethod.PUBLIC_HTML.value,
+            ),
+            SourceConfig(
+                id="dst_nidhi",
+                name="DST NIDHI",
+                category="hackathons",
+                url="https://nidhi.dst.gov.in/",
+                priority=1,
+                authority_level=SourceAuthorityLevel.OFFICIAL_GOVERNMENT.value,
+                access_method=SourceAccessMethod.PUBLIC_HTML.value,
+                is_standing_scheme=True,
+            ),
+        ]
+    
+        class _StubRegistry(SourceRegistry):
+            def get_sources_for_request(self, context=None, category=None, fetchable_only=False, include_manual_links=True):
+                return list(sources)
+    
+        async def _fake_fetch(url: str) -> FetchedPage:
+            if "hackathonradar" in url:
+                return FetchedPage(
+                    url=url,
+                    status_code=200,
+                    title="ETHGlobal Bangkok Listing",
+                    text="ETHGlobal Bangkok. Hackathon event registration open until 2099-09-01.",
+                )
+            if "ethglobal" in url:
+                return FetchedPage(
+                    url=url,
+                    status_code=200,
+                    title="ETHGlobal Bangkok Official",
+                    text="ETHGlobal Bangkok. Official hackathon prize pool $750,000, registration open until 2099-09-01. ETHGlobal Rolling Fellowship applications accepted on a rolling basis.",
+                )
+            return FetchedPage(
+                url=url,
+                status_code=200,
+                title="DST NIDHI Overview",
+                text="About the scheme: NIDHI is an ongoing programme supporting prototype development.",
+            )
+    
+        mock_fetcher = AsyncMock()
+        mock_fetcher.fetch.side_effect = _fake_fetch
+    
+        async def _fake_extract(text: str, source_url: str = "") -> ExtractionResult:
+            if "hackathonradar" in source_url:
+                return ExtractionResult(
+                    opportunities=[
+                        ExtractedOpportunity(
+                            title="ETHGlobal Bangkok",
+                            category="hackathons",
+                            prize_pool="Unknown",
+                            registration_deadline="2099-09-01",
+                            official_source_url="https://www.hackathonradar.com/events/ethglobal-bangkok",
+                            evidence_snippet="ETHGlobal Bangkok. Registration open until 2099-09-01.",
+                        )
+                    ]
+                )
+            if "ethglobal" in source_url:
+                return ExtractionResult(
+                    opportunities=[
+                        ExtractedOpportunity(
+                            title="ETHGlobal Bangkok",
+                            category="hackathons",
+                            prize_pool="$750,000",
+                            registration_deadline="2099-09-01",
+                            official_source_url="https://ethglobal.com/events/bangkok",
+                            evidence_snippet="ETHGlobal Bangkok. Prize pool $750,000. Registration open until 2099-09-01.",
+                        ),
+                        ExtractedOpportunity(
+                            title="ETHGlobal Rolling Fellowship",
+                            category="hackathons",
+                            registration_deadline="Rolling",
+                            official_source_url="https://ethglobal.com/fellowship",
+                            evidence_snippet="ETHGlobal Rolling Fellowship. Applications accepted on a rolling basis.",
+                        ),
+                    ]
+                )
+            return ExtractionResult(
+                opportunities=[
+                    ExtractedOpportunity(
+                        title="DST NIDHI Standing Overview",
+                        category="hackathons",
+                        registration_deadline="Unknown",
+                        official_source_url="https://nidhi.dst.gov.in/",
+                        evidence_snippet="About the scheme: NIDHI is a standing programme.",
+                    )
+                ]
+            )
+    
+        mock_ai = AsyncMock()
+        mock_ai.extract_and_validate.side_effect = _fake_extract
+    
+        orchestrator = ResearchOrchestrator(
+            settings=Settings(app_env="test"),
+            source_registry=_StubRegistry(),
+            fetcher=mock_fetcher,
+            ai_client=mock_ai,
+        )
+        resp = await orchestrator.execute_research(
+            RequestContext(platform="telegram", category="hackathons")
+        )
+    
+        titles = [o.title for o in resp.opportunities]
+        # Standing scheme without active open call must be excluded when verified_only=True
+        assert "DST NIDHI Standing Overview" not in titles
+        # Deduplicated ETHGlobal Bangkok + Rolling Fellowship must remain
+>       assert titles.count("ETHGlobal Bangkok") == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0x000002A21B79D580>('ETHGlobal Bangkok')
+E        +    where <built-in method count of list object at 0x000002A21B79D580> = [].count
+
+tests\integration\test_os012_source_expansion.py:386: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  opportunity_scout.sources.registry:registry.py:174 Excluding sunset source challenge_gov (https://www.challenge.gov/)
+=========================== short test summary info ===========================
+FAILED tests/integration/test_os012_source_expansion.py::test_authority_deduplication_and_standing_scheme_freshness_e2e
+======================== 1 failed, 98 passed in 31.40s ========================
+--- integration stderr ---
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+=== integration: exit 1, elapsed 37.43s ===
+

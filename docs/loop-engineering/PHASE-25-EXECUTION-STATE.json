@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "25",
+  "status": "VERIFIED",
+  "requirements": {
+    "25A": {
+      "status": "VERIFIED",
+      "acceptance": "Explainable routing; coverage/fallback maintained",
+      "evidence": "PHASE-25-EXECUTION-REPORT.md; phase-25-evidence/final-benchmark.json; phase-25-evidence/reproducibility.json; phase-25-evidence/final-regression.txt"
+    },
+    "25B": {
+      "status": "VERIFIED",
+      "acceptance": "Target missing fields and bounded excerpts without unsupported evidence",
+      "evidence": "PHASE-25-EXECUTION-REPORT.md; phase-25-evidence/final-benchmark.json; phase-25-evidence/reproducibility.json; phase-25-evidence/final-regression.txt"
+    },
+    "25C": {
+      "status": "VERIFIED",
+      "acceptance": "Measured bounded concurrency; no second scheduler",
+      "evidence": "PHASE-25-EXECUTION-REPORT.md; phase-25-evidence/final-benchmark.json; phase-25-evidence/reproducibility.json; phase-25-evidence/final-regression.txt"
+    },
+    "25D": {
+      "status": "VERIFIED",
+      "acceptance": "Verified preference-compatible result and minimum coverage gate",
+      "evidence": "PHASE-25-EXECUTION-REPORT.md; phase-25-evidence/final-benchmark.json; phase-25-evidence/reproducibility.json; phase-25-evidence/final-regression.txt"
+    },
+    "25E": {
+      "status": "VERIFIED",
+      "acceptance": "Equivalent accuracy/performance/resource benchmarks and regression",
+      "evidence": "PHASE-25-EXECUTION-REPORT.md; phase-25-evidence/final-benchmark.json; phase-25-evidence/reproducibility.json; phase-25-evidence/final-regression.txt"
+    }
+  },
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "release_recommendation": "NO-GO",
+  "checkpoint": "Offline implementation and repeated equivalent benchmark verification complete. 286 unit+110 integration passed,1 platform skip. No live AI/Telegram/browser acceptance. Phase22 remains open.",
+  "verification_scope": "Deterministic offline fixtures only; Phase22A BLOCKED,22D PARTIAL; release NO-GO",
+  "updated": "2026-12-04",
+  "branch": "main",
+  "verification": {
+    "unit_passed": 286,
+    "unit_skipped": 1,
+    "integration_passed": 110,
+    "failed": 0,
+    "suite_process_timeout_seconds": 90,
+    "benchmark": "phase-25-evidence/final-benchmark.json",
+    "repeat": "phase-25-evidence/repeat-benchmark.json",
+    "equivalence": "phase-25-evidence/reproducibility.json",
+    "validation": "phase-25-evidence/validation.json"
+  },
+  "report": "PHASE-25-EXECUTION-REPORT.md",
+  "next_requirement": "Phase26: enforceable browser isolation; dependent22D lifecycle; profile measured cold/concurrent overhead; explicitly authorized live acceptance"
+}

@@ -102,3 +102,121 @@ async def test_playwright_client_close_drains_cleanly() -> None:
 
     assert pw_client._browser is None
     assert pw_client._pw is None
+
+
+@pytest.mark.asyncio
+async def test_runtime_maintenance_prunes_and_stops() -> None:
+    runtime = ApplicationRuntime(settings=Settings())
+    runtime.telegram_bot = MagicMock()
+    runtime.telegram_bot.stop = AsyncMock()
+    runtime.telegram_bot.close_session = AsyncMock()
+    runtime.research_service = MagicMock()
+    runtime.research_service.close = AsyncMock()
+    runtime.rate_limiter = MagicMock()
+    runtime.rate_limiter.prune_stale = AsyncMock()
+    runtime.rate_limiter.reset = AsyncMock()
+    runtime._is_running = True
+    runtime._maintenance_task = asyncio.create_task(runtime._prune_rate_limits())
+    await asyncio.sleep(0)
+    assert not runtime._maintenance_task.done()
+    await runtime.stop()
+    assert runtime._maintenance_task is None
+    runtime.rate_limiter.reset.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_run_app_reports_unexpected_polling_exit(monkeypatch) -> None:
+    import app.main as main_module
+
+    stopped = False
+
+    class FakeRuntime:
+        def __init__(self, settings):
+            self._telegram_task = None
+
+        async def start(self):
+            async def polling():
+                raise RuntimeError("synthetic polling failure")
+            self._telegram_task = asyncio.create_task(polling())
+
+        async def stop(self):
+            nonlocal stopped
+            stopped = True
+
+    monkeypatch.setattr(main_module, "get_settings", lambda: Settings(telegram_bot_token="synthetic-token"))
+    monkeypatch.setattr(main_module, "_HAS_AIOGRAM", True)
+    monkeypatch.setattr(main_module, "ApplicationRuntime", FakeRuntime)
+    monkeypatch.setattr(main_module, "setup_logging", lambda **kwargs: None)
+    with pytest.raises(RuntimeError, match="synthetic polling failure"):
+        await main_module.run_app()
+    assert stopped
+
+
+@pytest.mark.asyncio
+async def test_run_app_cleans_up_after_startup_failure(monkeypatch) -> None:
+    import app.main as main_module
+    stopped = False
+
+    class FakeRuntime:
+        def __init__(self, settings):
+            pass
+        async def start(self):
+            raise RuntimeError("synthetic startup failure")
+        async def stop(self):
+            nonlocal stopped
+            stopped = True
+
+    monkeypatch.setattr(main_module, "get_settings", lambda: Settings(telegram_bot_token="synthetic-token"))
+    monkeypatch.setattr(main_module, "_HAS_AIOGRAM", True)
+    monkeypatch.setattr(main_module, "ApplicationRuntime", FakeRuntime)
+    monkeypatch.setattr(main_module, "setup_logging", lambda **kwargs: None)
+    with pytest.raises(RuntimeError, match="synthetic startup failure"):
+        await main_module.run_app()
+    assert stopped
+
+
+@pytest.mark.asyncio
+async def test_runtime_repeated_start_stop_does_not_leak_maintenance_task() -> None:
+    runtime = ApplicationRuntime(settings=Settings(telegram_bot_token=None))
+    await runtime.start()
+    first = runtime._maintenance_task
+    await runtime.start()
+    assert runtime._maintenance_task is first
+    await runtime.stop()
+    assert first.done()
+    assert runtime._maintenance_task is None
+    await runtime.start()
+    assert runtime._maintenance_task is not first
+    await runtime.stop()
+    assert runtime._maintenance_task is None
+
+
+@pytest.mark.asyncio
+async def test_run_app_reports_maintenance_failure(monkeypatch) -> None:
+    import app.main as main_module
+    stopped = False
+
+    class FakeRuntime:
+        def __init__(self, settings):
+            self._telegram_task = None
+            self._maintenance_task = None
+        async def start(self):
+            async def polling():
+                await asyncio.Event().wait()
+            async def maintenance():
+                raise RuntimeError("synthetic maintenance failure")
+            self._telegram_task = asyncio.create_task(polling())
+            self._maintenance_task = asyncio.create_task(maintenance())
+        async def stop(self):
+            nonlocal stopped
+            stopped = True
+            self._telegram_task.cancel()
+            await asyncio.gather(self._telegram_task, return_exceptions=True)
+
+    monkeypatch.setattr(main_module, "get_settings", lambda: Settings(telegram_bot_token="synthetic-token"))
+    monkeypatch.setattr(main_module, "_HAS_AIOGRAM", True)
+    monkeypatch.setattr(main_module, "ApplicationRuntime", FakeRuntime)
+    monkeypatch.setattr(main_module, "setup_logging", lambda **kwargs: None)
+    with pytest.raises(RuntimeError, match="synthetic maintenance failure"):
+        await main_module.run_app()
+    assert stopped

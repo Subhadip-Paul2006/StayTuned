@@ -1,0 +1,28 @@
+{
+  "wsl": {
+    "exit_code": 0,
+    "available": true
+  },
+  "docker": {
+    "exit_code": 1,
+    "available": false
+  },
+  "wsl_renderer": {
+    "exit_code": 0,
+    "output_bytes": 17,
+    "capability_confirmed": true
+  },
+  "wsl_net_namespace": {
+    "exit_code": 0,
+    "output_bytes": 0,
+    "capability_confirmed": true
+  },
+  "wsl_tools": {
+    "python3": false,
+    "chromium": false,
+    "chromium-browser": false,
+    "google-chrome": false,
+    "node": false,
+    "unshare": true
+  }
+}

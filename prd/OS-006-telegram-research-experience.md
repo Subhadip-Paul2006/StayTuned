@@ -24,6 +24,12 @@ phase: mvp
 Deliver the complete interactive Telegram research user experience on top of `OS-002` and `OS-005`: category-based research triggers, ephemeral custom URL and filter controls, live non-persistent progress updates, structured Telegram opportunity cards with `Unknown`-field clarity and official source links, in-memory pagination, safe error/empty-result messaging, strict multi-user concurrency isolation, and guaranteed temporary execution cleanup.
 
 ## 4. User Flows
+
+**Hackathon amendment (2026-12-03):** `cat:hackathons` opens a user/chat/message-scoped preference
+menu, default Any/Open/Any, and MUST NOT run research until Start Research. Mode choices are
+Online/Offline/Any; status Open/Closes Soon; type Software/Hardware/Any. Reset restores defaults;
+Back abandons the menu. Menus expire, consumed callbacks cannot be replayed, and mandatory unknown
+fields cannot appear as confirmed matches. The other five category flows retain immediate execution.
 1. **Category Research & Ephemeral Filter/Source Flow:**
    - User selects a category from the Telegram category menu (`categories.py`, `category_menu.py`), optionally toggles ephemeral request filters (`filters.py`, `filter_menu.py`) or supplies an ephemeral custom URL for this run (`sources.py`), and initiates research (`research.py`).
 2. **Progress Update & Async Execution Flow:**

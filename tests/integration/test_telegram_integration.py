@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.config.settings import Settings
 from app.main import ApplicationRuntime
+from app.runtime.in_memory_task_manager import InMemoryTaskManager
 from app.platforms.common.response_models import OpportunityItem, ResearchResponse
 from app.platforms.telegram.client import TelegramBotClient
 from app.platforms.telegram.handlers.filters import (
@@ -140,10 +141,14 @@ async def test_custom_url_submission_flow():
         ],
     )
 
+    captured_custom_urls = []
+    async def capture_context(ctx):
+        captured_custom_urls.extend(ctx.custom_urls)
+        return mock_service.execute_research.return_value
+    mock_service.execute_research.side_effect = capture_context
     await handle_custom_url_submitted(mock_msg, research_service=mock_service)
     assert mock_service.execute_research.call_count == 1
-    call_ctx = mock_service.execute_research.call_args.args[0]
-    assert call_ctx.custom_urls == ["https://example.com/hackathon"]
+    assert captured_custom_urls == ["https://example.com/hackathon"]
 
 
 @pytest.mark.asyncio
@@ -196,6 +201,7 @@ async def test_research_trigger_and_pagination_flow():
     # Test pagination callback for page 2
     mock_page_cb = AsyncMock()
     mock_page_cb.data = "page:hackathons:2"
+    mock_page_cb.from_user = MagicMock(id=101)
     mock_page_cb.message = AsyncMock()
     mock_page_cb.message.chat = MagicMock(id=101)
 
@@ -210,3 +216,147 @@ async def test_research_trigger_and_pagination_flow():
     mock_noop_cb.data = "page:noop"
     await handle_pagination_callback(mock_noop_cb)
     mock_noop_cb.answer.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_custom_url_without_runtime_fails_without_constructing_research_service(monkeypatch):
+    monkeypatch.setattr("app.platforms.telegram.handlers.sources.is_safe_url", lambda _url: True)
+    message = AsyncMock()
+    message.text = "https://events.example/opportunity"
+    message.from_user = MagicMock(id=551)
+    message.chat = MagicMock(id=551)
+    status = AsyncMock()
+    message.answer.return_value = status
+
+    await handle_custom_url_submitted(message)
+
+    assert "Research is unavailable" in status.edit_text.await_args.args[0]
+
+
+@pytest.mark.asyncio
+async def test_custom_url_timeout_returns_clear_message_and_cleans_context(monkeypatch):
+    monkeypatch.setattr("app.platforms.telegram.handlers.sources.is_safe_url", lambda _url: True)
+    message = AsyncMock()
+    message.text = "https://events.example/opportunity"
+    message.from_user = MagicMock(id=552)
+    message.chat = MagicMock(id=552)
+    status = AsyncMock()
+    message.answer.return_value = status
+
+    async def wait_forever(_context):
+        await asyncio.sleep(10)
+
+    service = MagicMock()
+    service.execute_research = AsyncMock(side_effect=wait_forever)
+    runtime = MagicMock()
+    runtime.research_service = service
+    runtime.rate_limiter = AsyncMock()
+    runtime.rate_limiter.is_allowed.return_value = True
+    runtime.task_manager = InMemoryTaskManager(max_concurrent_jobs=1)
+    runtime.settings.research_job_deadline_seconds = 0.01
+
+    await handle_custom_url_submitted(message, runtime=runtime)
+
+    assert "took too long" in status.edit_text.await_args.args[0]
+    assert service.execute_research.await_count == 1
+    await asyncio.sleep(0)
+    assert runtime.task_manager.active_task_count == 0
+
+
+@pytest.mark.asyncio
+async def test_custom_url_cancellation_releases_managed_task_and_request_context(monkeypatch):
+    monkeypatch.setattr("app.platforms.telegram.handlers.sources.is_safe_url", lambda _url: True)
+    message = AsyncMock()
+    message.text = "https://events.example/opportunity"
+    message.from_user = MagicMock(id=553)
+    message.chat = MagicMock(id=553)
+    status = AsyncMock()
+    message.answer.return_value = status
+    started = asyncio.Event()
+    contexts = []
+
+    async def wait_for_cancellation(context):
+        contexts.append(context)
+        started.set()
+        await asyncio.Event().wait()
+
+    service = MagicMock()
+    service.execute_research = AsyncMock(side_effect=wait_for_cancellation)
+    runtime = MagicMock()
+    runtime.research_service = service
+    runtime.rate_limiter = AsyncMock()
+    runtime.rate_limiter.is_allowed.return_value = True
+    runtime.task_manager = InMemoryTaskManager(max_concurrent_jobs=1)
+    runtime.settings.research_job_deadline_seconds = 30
+
+    handler_task = asyncio.create_task(handle_custom_url_submitted(message, runtime=runtime))
+    await asyncio.wait_for(started.wait(), timeout=1)
+    handler_task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(handler_task, timeout=1)
+    await asyncio.sleep(0)
+
+    assert len(contexts) == 1
+    assert contexts[0].is_cancelled
+    assert contexts[0].custom_urls == []
+    assert runtime.task_manager.active_task_count == 0
+
+
+@pytest.mark.asyncio
+async def test_runtime_shutdown_cancels_custom_url_job_and_closes_shared_service(monkeypatch):
+    monkeypatch.setattr("app.platforms.telegram.handlers.sources.is_safe_url", lambda _url: True)
+    message = AsyncMock()
+    message.text = "https://events.example/opportunity"
+    message.from_user = MagicMock(id=554)
+    message.chat = MagicMock(id=554)
+    status = AsyncMock()
+    message.answer.return_value = status
+    started = asyncio.Event()
+    contexts = []
+
+    async def wait_for_cancellation(context):
+        contexts.append(context)
+        started.set()
+        await asyncio.Event().wait()
+
+    service = MagicMock()
+    service.execute_research = AsyncMock(side_effect=wait_for_cancellation)
+    service.close = AsyncMock()
+    runtime = ApplicationRuntime(settings=Settings())
+    runtime.research_service = service
+    runtime.telegram_bot = None
+    runtime._is_running = True
+
+    handler_task = asyncio.create_task(handle_custom_url_submitted(message, runtime=runtime))
+    await asyncio.wait_for(started.wait(), timeout=1)
+    await asyncio.wait_for(runtime.stop(), timeout=2)
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(handler_task, timeout=1)
+
+    assert runtime.task_manager.active_task_count == 0
+    assert service.close.await_count == 1
+    assert len(contexts) == 1 and contexts[0].is_cancelled
+    assert contexts[0].custom_urls == []
+
+
+@pytest.mark.asyncio
+async def test_runtime_without_admission_controls_rejects_custom_submission(monkeypatch):
+    monkeypatch.setattr("app.platforms.telegram.handlers.sources.is_safe_url", lambda _url: True)
+    message = AsyncMock()
+    message.text = "https://events.example/opportunity"
+    message.from_user = MagicMock(id=555)
+    message.chat = MagicMock(id=555)
+    status = AsyncMock()
+    message.answer.return_value = status
+    service = MagicMock()
+    service.execute_research = AsyncMock()
+    runtime = MagicMock()
+    runtime.research_service = service
+    runtime.rate_limiter = AsyncMock()
+    runtime.rate_limiter.is_allowed.return_value = True
+    runtime.task_manager = None
+
+    await handle_custom_url_submitted(message, runtime=runtime)
+
+    assert "Research is unavailable" in status.edit_text.await_args.args[0]
+    service.execute_research.assert_not_awaited()

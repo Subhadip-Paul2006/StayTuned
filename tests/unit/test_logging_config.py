@@ -44,3 +44,15 @@ def test_setup_logging_no_file_creation(tmp_path):
     root = logging.getLogger()
     file_handlers = [h for h in root.handlers if isinstance(h, logging.FileHandler)]
     assert len(file_handlers) == 0
+
+
+def test_formatted_exception_redacts_secret(capsys):
+    secret = "synthetic_groq_secret_12345"
+    logger = setup_logging(sensitive_tokens=[secret])
+    try:
+        raise ValueError(f"provider failure: {secret}")
+    except ValueError:
+        logger.exception("request failed")
+    output = capsys.readouterr().out
+    assert secret not in output
+    assert "[REDACTED]" in output

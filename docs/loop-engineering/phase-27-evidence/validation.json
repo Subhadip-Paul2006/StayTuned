@@ -1,0 +1,62 @@
+{
+  "compile": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "infrastructure": {
+    "exit_code": 0,
+    "stdout": "Agent infrastructure validated: 8 skills, 5 Codex roles, config/hooks, entry points, Phase 20 JSON and local Markdown links.\n",
+    "stderr": ""
+  },
+  "dependencies": {
+    "exit_code": 0,
+    "stdout": "No broken requirements found.\n",
+    "stderr": ""
+  },
+  "diff_check": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'GEMINI.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/ai/schemas/opportunity_output.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/freshness/evidence.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/opportunities/enums.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/runtime/rate_limiter.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'app/utils/dates.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/architecture.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'prd/OS-006-telegram-research-experience.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_e2e_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_os008_validation.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_os014_deterministic_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/integration/test_provider_resilience.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_ai_schemas.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_deduplicator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_deterministic_extractors.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_evidence_validator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_freshness_checker.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_os018_architecture_stabilisation.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_research_orchestrator.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_sources_registry.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/unit/test_utils.py', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "regression": {
+    "unit_passed": 306,
+    "unit_skipped": 1,
+    "integration_passed": 197,
+    "failed": 0
+  },
+  "historical_artifacts_unchanged": 30,
+  "application_sha256": "73b54573d89e7c560f1ad9662431b323efdae75cbaea2ea24dd037e5790cbc4c",
+  "configured_secret_scan": "PASS; values never emitted",
+  "task_source_manifest": {
+    "app\\main.py": "c4669be181ed58c2a77654dd1878bc735013117a0b86f6f31235a4c1cdde7cf7",
+    "app\\config\\settings.py": "2d8bff42bc3ab9147f985bf00046aa71cc71497e3426099f28a7ad8b5e87f230",
+    "app\\research\\optimization.py": "fbbe0a6001e1976b6d2c97b4238abd1c18fa0b4e4e0634577a8b82d29a9a3b67",
+    "app\\research\\orchestrator.py": "d71aa9f27fb49129d4fcd1d2f5122d72dfc033564bb083946578f3baf1ae33fa",
+    "app\\research\\reuse.py": "7f14ba752c101b406eaa306ca4a84b662c65edebc518327aac03dcbe68e9d7da",
+    "app\\runtime\\in_memory_task_manager.py": "765fc4fd59c40e80fc9169cdeddae88c051acfcc44de612c3910e9c7b3dbef3a",
+    "app\\runtime\\rate_limiter.py": "13abf8003426f6d3337d6994a98a45d3a012d77ccaf04dc9f06d54e0a98c320c",
+    "app\\utils\\async_dns.py": "aedc1d9d69baaba333f6bd373657f5a5b03c33579afaf787e565b95eb07b2ec1",
+    "app\\research\\browser\\playwright_client.py": "01647dd22004a8900df4ca43e5d4c492e0f9030a2f79b1c2891d729935620987",
+    "app\\research\\extractors\\structured_data.py": "46742604681ef7013856870bdef0ead7172606f046c24868525b114ad503a03f",
+    "app\\research\\extractors\\__init__.py": "4fe95825ce4323e19c797bedf87950818fbdaae870db0d426ff091bad818bb4f",
+    "app\\research\\fetchers\\async_transport.py": "a24ca343f74544b302fc7c5420852826e1b2cde69a53cfa828fd0d3bde127bc7",
+    "app\\research\\fetchers\\__init__.py": "11b299e956efeb28595d5ad4da524c92560740350c80c12d0287ccc20789c9d7",
+    "app\\platforms\\telegram\\handlers\\hackathon_filters.py": "66b043f7caf5316af1af50a01c2d979cb2922fcfcd6ba9d9971dc85b13d8ac30",
+    "app\\platforms\\telegram\\handlers\\research.py": "098ba2669f60bea039e53db075fa45192aa8f6c50cc9e3aa126b5227668158cb",
+    "app\\ai\\validators\\evidence_validator.py": "7a53532c8dd274a449ac6d111e68178451e2458bb96290c70ffdf64c97561c5c",
+    "tests\\fixtures\\phase26_accuracy.json": "5f6f48852f1b02f7d3c9681de21a3f31ae4cf6fd32e018ea376b047430bd589b",
+    "tests\\integration\\test_phase26_accuracy.py": "783fbbc133fdaf5c3ec397d5a8e331c5b6e4b1485c410049d210e342a3715e04",
+    "tests\\integration\\test_phase27_acceptance.py": "6a864cef5cd98b7117dea86ae9d9ba12c9e642bdd115c056ec9a0db4aa958ff7",
+    "tests\\integration\\test_provider_resilience.py": "8210d3eb651d4a8ba6a6a5a71176dedb15a1fc4f79a07f07533a8c1be894bd35",
+    "tests\\unit\\test_phase26_stabilization.py": "c8ca28c5f532e22c1614475b48bf04e0cc17764fd6c0700636d31ba96d0a6ce5",
+    "scripts\\accuracy_stabilization.py": "94d66866c8f418cc15aa8ac2737663f9f844f81aec58c856e0d839728b83783a",
+    "scripts\\benchmark_provider_latency.py": "f6f8542c964030fcfeafb31b5e2cc2eedc9f4b3a9d9f0fa77685ec32cc24a7fb",
+    "scripts\\benchmark_stabilization.py": "1828a352c94665e97335b15f4450a7a3a54b116dff56a420e3b8c44ed71a4a7e",
+    "scripts\\profile_stabilization.py": "2a0f5dc18c6974f6d7f9bee2ce225ba0bd600750cf5838db801cc5a41108ed6f",
+    "scripts\\release_readiness.py": "5e35e3eebc4fd4a01adafc4833453833a297d3d3d4898746cbad2203386c0a4c",
+    "scripts\\stress_stabilization.py": "5812e1eeb50bda8ef077debc09750c5fdba5f25159379ca2b51ab8b1812a79dc",
+    "scripts\\validate_release_evidence.py": "1bb64cad922c912de031a7de1735c12395ac45f653dbcacdfb6643496ee8a342"
+  },
+  "local_links_states_and_counters": "PASS"
+}

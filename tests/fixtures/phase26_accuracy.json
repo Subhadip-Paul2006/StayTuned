@@ -1,0 +1,1085 @@
+{
+  "version": "phase26-independent-v1",
+  "labels": [
+    {
+      "id": "hackathons-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "hackathons-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "hackathons-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "hackathons-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "hackathons-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "hackathons-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "hackathons-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "hackathons-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "competitions-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "competitions-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "competitions-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "competitions-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "competitions-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "competitions-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "competitions-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "competitions-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "ideathons-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "ideathons-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "ideathons-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "ideathons-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "ideathons-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "ideathons-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "ideathons-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "ideathons-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "grants-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "grants-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "grants-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "grants-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "grants-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "grants-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "grants-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "grants-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "startup_opportunities-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "startup_opportunities-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "startup_opportunities-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "startup_opportunities-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "startup_opportunities-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "startup_opportunities-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "startup_opportunities-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "startup_opportunities-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "internships_ppo-open",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "open",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "internships_ppo-closed",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "closed",
+      "description": "Applications closed. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "closed",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications closed. Registration deadline: 2099-12-31.",
+      "reason": "Explicit closed despite future deadline"
+    },
+    {
+      "id": "internships_ppo-expired",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "expired",
+      "description": "Applications open. Registration deadline: 2000-01-01.",
+      "expected_match": false,
+      "expected_registration_status": "expired",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2000-01-01.",
+      "reason": "Past deadline overrides open"
+    },
+    {
+      "id": "internships_ppo-future",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "future",
+      "description": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "future",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open from 2099-01-01. Registration deadline: 2099-12-31.",
+      "reason": "Registration not yet started"
+    },
+    {
+      "id": "internships_ppo-unknown",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "unknown",
+      "description": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "expected_match": false,
+      "expected_registration_status": "unknown",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Registration deadline: 2099-12-31. See organizer for availability.",
+      "reason": "Future deadline alone does not establish open"
+    },
+    {
+      "id": "internships_ppo-ambiguous",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "ambiguous",
+      "description": "See organizer for the application deadline and current status.",
+      "expected_match": false,
+      "expected_registration_status": "ambiguous",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "See organizer for the application deadline and current status.",
+      "reason": "No confirmed application status"
+    },
+    {
+      "id": "internships_ppo-cancelled",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "cancelled",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "cancelled",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Event cancellation overrides application-open claim"
+    },
+    {
+      "id": "internships_ppo-unrelated",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "unrelated",
+      "description": "Applications open. Registration deadline: 2099-12-31.",
+      "expected_match": false,
+      "expected_registration_status": "unrelated",
+      "expected_eligibility": "Unknown",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Registration deadline: 2099-12-31.",
+      "reason": "Different node title cannot ground target evidence"
+    },
+    {
+      "id": "hackathons-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "competitions-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "ideathons-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "grants-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "startup_opportunities-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "internships_ppo-wrong-category",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "wrong_category",
+      "description": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "expected_match": false,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Applications open. Online software/hardware hackathon projects. Registration deadline: 2099-12-31. Eligibility: Open to all.",
+      "reason": "Explicit incompatible structured node type must override catalog category assumption"
+    },
+    {
+      "id": "hackathons-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "hackathons",
+      "title": "Civic Software Hackathon",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "competitions-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "competitions",
+      "title": "Algebra Coding Competition",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "ideathons-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "ideathons",
+      "title": "Water Ideas Ideathon",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "grants-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "grants",
+      "title": "Field Research Grant",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "startup_opportunities-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "startup_opportunities",
+      "title": "Founder Startup Accelerator",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    },
+    {
+      "id": "internships_ppo-open-until-offset",
+      "origin": "Independently hand-authored synthetic fixture, Phase26; not live scraped content",
+      "category": "internships_ppo",
+      "title": "Summer Software Internship",
+      "case": "open_until",
+      "description": "Applications open until 2099-12-31T23:59:59-05:00. Eligibility: Open to all.",
+      "expected_match": true,
+      "expected_registration_status": "open",
+      "expected_eligibility": "Open to all",
+      "expected_preferences": {
+        "mode": "any",
+        "application_status": "open",
+        "event_type": "any"
+      },
+      "supporting_evidence": "Explicit open-until timestamp with numeric UTC offset",
+      "reason": "Explicit current open receipt and future deadline"
+    }
+  ]
+}

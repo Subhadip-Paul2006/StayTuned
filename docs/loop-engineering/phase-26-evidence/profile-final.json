@@ -1,0 +1,1400 @@
+{
+  "kind": "cProfile instrumented CPU execution, not production wall latency; inclusive stages overlap",
+  "registry_lock": "No registry lock exists; synchronous event-loop admission is atomic between awaits",
+  "waiter_notification": "Scheduling included in reuse await/end-to-end timings; not a separate OS notification primitive",
+  "source_pacing": "Fake transports do not exercise real pacing; reservation/redirect timing covered by controlled tests",
+  "rows": [
+    {
+      "heap": false,
+      "metrics": false,
+      "batch_p50_seconds": [
+        0.052038400000128604,
+        0.0303860000003624,
+        0.031070699999872886,
+        0.03554139999960171
+      ],
+      "fetches": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": [
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 154, 'synchronous')",
+          "calls": 920,
+          "own_seconds": 0.0040739,
+          "inclusive_seconds": 0.0729119
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\orchestrator.py', 663, '_discovery_key')",
+          "calls": 52,
+          "own_seconds": 0.0022500000000000003,
+          "inclusive_seconds": 0.0681426
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\in_memory_task_manager.py', 80, '_run_with_semaphore')",
+          "calls": 60,
+          "own_seconds": 0.0006806000000000001,
+          "inclusive_seconds": 0.051890700000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 149, 'asynchronous')",
+          "calls": 72,
+          "own_seconds": 0.0008502000000000001,
+          "inclusive_seconds": 0.037908000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 93, 'load')",
+          "calls": 8,
+          "own_seconds": 0.00012080000000000001,
+          "inclusive_seconds": 0.0271511
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 117, 'wrapped')",
+          "calls": 8,
+          "own_seconds": 0.0001798,
+          "inclusive_seconds": 0.025243500000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 64, 'evaluate_opportunity')",
+          "calls": 24,
+          "own_seconds": 0.0011634,
+          "inclusive_seconds": 0.0167949
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 69, 'reference_valid')",
+          "calls": 60,
+          "own_seconds": 0.0007539000000000001,
+          "inclusive_seconds": 0.0129844
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 31, 'claims')",
+          "calls": 68,
+          "own_seconds": 0.0019515000000000001,
+          "inclusive_seconds": 0.0104004
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 185, 'dumps')",
+          "calls": 120,
+          "own_seconds": 0.0007296000000000001,
+          "inclusive_seconds": 0.0087328
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 185, 'encode')",
+          "calls": 120,
+          "own_seconds": 0.0005625000000000001,
+          "inclusive_seconds": 0.0079145
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 207, 'iterencode')",
+          "calls": 120,
+          "own_seconds": 0.0071203,
+          "inclusive_seconds": 0.0071203
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 137, 'stage')",
+          "calls": 1944,
+          "own_seconds": 0.0021966,
+          "inclusive_seconds": 0.005710600000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 92, 'ground_structured_fields')",
+          "calls": 8,
+          "own_seconds": 0.000575,
+          "inclusive_seconds": 0.0048113
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 304, 'loads')",
+          "calls": 112,
+          "own_seconds": 0.0008219000000000001,
+          "inclusive_seconds": 0.0045228
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 76, 'get')",
+          "calls": 36,
+          "own_seconds": 0.0004132,
+          "inclusive_seconds": 0.0043965
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 285, '_field_supported')",
+          "calls": 48,
+          "own_seconds": 0.0002642,
+          "inclusive_seconds": 0.0041986
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 99, 'record')",
+          "calls": 1292,
+          "own_seconds": 0.0025284,
+          "inclusive_seconds": 0.0039824000000000005
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 340, 'decode')",
+          "calls": 112,
+          "own_seconds": 0.0005685,
+          "inclusive_seconds": 0.003467
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 351, 'raw_decode')",
+          "calls": 112,
+          "own_seconds": 0.002416,
+          "inclusive_seconds": 0.002416
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\deduplication.py', 26, 'deduplicate')",
+          "calls": 24,
+          "own_seconds": 0.00017470000000000002,
+          "inclusive_seconds": 0.0017882000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 21, 'get')",
+          "calls": 28,
+          "own_seconds": 0.00012560000000000002,
+          "inclusive_seconds": 0.0014916
+        },
+        {
+          "function": "('~', 0, '<built-in method _hashlib.openssl_sha256>')",
+          "calls": 204,
+          "own_seconds": 0.0014221000000000001,
+          "inclusive_seconds": 0.0014221000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\schemas.py', 22, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.0001809,
+          "inclusive_seconds": 0.0013996000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\.venv\\\\Lib\\\\site-packages\\\\pydantic\\\\main.py', 748, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 6.670000000000001e-05,
+          "inclusive_seconds": 0.0011103
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 15, 'digest')",
+          "calls": 120,
+          "own_seconds": 0.00027830000000000004,
+          "inclusive_seconds": 0.0010096
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 248, '_event_evidence')",
+          "calls": 24,
+          "own_seconds": 0.0004533,
+          "inclusive_seconds": 0.0009841000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 37, 'put')",
+          "calls": 8,
+          "own_seconds": 9.27e-05,
+          "inclusive_seconds": 0.0007980000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 128, 'metrics_scope')",
+          "calls": 296,
+          "own_seconds": 0.0003368,
+          "inclusive_seconds": 0.0005799000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 84, '<genexpr>')",
+          "calls": 24,
+          "own_seconds": 6.49e-05,
+          "inclusive_seconds": 0.0005599
+        },
+        {
+          "function": "('~', 0, \"<method 'hexdigest' of '_hashlib.HASH' objects>\")",
+          "calls": 204,
+          "own_seconds": 0.0005321000000000001,
+          "inclusive_seconds": 0.0005321000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 25, 'record')",
+          "calls": 1612,
+          "own_seconds": 0.00047180000000000003,
+          "inclusive_seconds": 0.00047180000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 19, 'nodes')",
+          "calls": 60,
+          "own_seconds": 0.00020170000000000002,
+          "inclusive_seconds": 0.00034940000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\filters\\\\engine.py', 16, 'apply')",
+          "calls": 24,
+          "own_seconds": 0.00025130000000000004,
+          "inclusive_seconds": 0.0003479
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 45, 'is_generic_cta_title')",
+          "calls": 24,
+          "own_seconds": 0.00016260000000000002,
+          "inclusive_seconds": 0.0002839
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 107, 'source_scope')",
+          "calls": 104,
+          "own_seconds": 9.98e-05,
+          "inclusive_seconds": 0.00025370000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 110, '<genexpr>')",
+          "calls": 288,
+          "own_seconds": 0.0002021,
+          "inclusive_seconds": 0.0002021
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 155, '<genexpr>')",
+          "calls": 192,
+          "own_seconds": 0.0001366,
+          "inclusive_seconds": 0.0001366
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 164, '<genexpr>')",
+          "calls": 240,
+          "own_seconds": 0.000134,
+          "inclusive_seconds": 0.000134
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 248, 'detect_encoding')",
+          "calls": 12,
+          "own_seconds": 7.76e-05,
+          "inclusive_seconds": 0.00010810000000000001
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 105, '__init__')",
+          "calls": 104,
+          "own_seconds": 8.87e-05,
+          "inclusive_seconds": 8.87e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 5.45e-05,
+          "inclusive_seconds": 8.230000000000001e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 26, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 6.330000000000001e-05,
+          "inclusive_seconds": 7.48e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 277, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 5.2900000000000005e-05,
+          "inclusive_seconds": 6.94e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 43, 'source_record')",
+          "calls": 208,
+          "own_seconds": 6.93e-05,
+          "inclusive_seconds": 6.93e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 147, 'close')",
+          "calls": 4,
+          "own_seconds": 2.5300000000000002e-05,
+          "inclusive_seconds": 6.14e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 66, '__init__')",
+          "calls": 4,
+          "own_seconds": 2.7000000000000002e-05,
+          "inclusive_seconds": 3.5300000000000004e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 54, 'clear')",
+          "calls": 8,
+          "own_seconds": 1.69e-05,
+          "inclusive_seconds": 3.26e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 114, 'finished')",
+          "calls": 4,
+          "own_seconds": 1.45e-05,
+          "inclusive_seconds": 2.2400000000000002e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 74, 'count_provider_attempts')",
+          "calls": 8,
+          "own_seconds": 9.2e-06,
+          "inclusive_seconds": 2.0600000000000003e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 40, 'snapshot')",
+          "calls": 8,
+          "own_seconds": 1.06e-05,
+          "inclusive_seconds": 1.41e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\preferences.py', 39, 'ground_preferences')",
+          "calls": 4,
+          "own_seconds": 6.900000000000001e-06,
+          "inclusive_seconds": 8.3e-06
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 8.3e-06,
+          "inclusive_seconds": 8.3e-06
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 51, 'source_snapshot')",
+          "calls": 4,
+          "own_seconds": 4.7e-06,
+          "inclusive_seconds": 6.200000000000001e-06
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 61, '__init__')",
+          "calls": 4,
+          "own_seconds": 2.4000000000000003e-06,
+          "inclusive_seconds": 2.4000000000000003e-06
+        }
+      ]
+    },
+    {
+      "heap": false,
+      "metrics": true,
+      "batch_p50_seconds": [
+        0.038965700000517245,
+        0.03701720000026398,
+        0.04435490000014397,
+        0.050602299999809475
+      ],
+      "fetches": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": [
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 154, 'synchronous')",
+          "calls": 920,
+          "own_seconds": 0.0052836,
+          "inclusive_seconds": 0.08837170000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\orchestrator.py', 663, '_discovery_key')",
+          "calls": 52,
+          "own_seconds": 0.0025844,
+          "inclusive_seconds": 0.08384670000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\in_memory_task_manager.py', 80, '_run_with_semaphore')",
+          "calls": 60,
+          "own_seconds": 0.0007865000000000001,
+          "inclusive_seconds": 0.0640197
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 149, 'asynchronous')",
+          "calls": 72,
+          "own_seconds": 0.0009196,
+          "inclusive_seconds": 0.0475512
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 93, 'load')",
+          "calls": 8,
+          "own_seconds": 0.0001283,
+          "inclusive_seconds": 0.029160600000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 117, 'wrapped')",
+          "calls": 8,
+          "own_seconds": 0.0001517,
+          "inclusive_seconds": 0.0268841
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 64, 'evaluate_opportunity')",
+          "calls": 24,
+          "own_seconds": 0.0010317,
+          "inclusive_seconds": 0.020009000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 69, 'reference_valid')",
+          "calls": 60,
+          "own_seconds": 0.0009538000000000001,
+          "inclusive_seconds": 0.015064000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 99, 'record')",
+          "calls": 1292,
+          "own_seconds": 0.0030099000000000002,
+          "inclusive_seconds": 0.012768100000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 137, 'stage')",
+          "calls": 1944,
+          "own_seconds": 0.0028648000000000002,
+          "inclusive_seconds": 0.012044000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 31, 'claims')",
+          "calls": 68,
+          "own_seconds": 0.0018122000000000001,
+          "inclusive_seconds": 0.011478400000000001
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 185, 'dumps')",
+          "calls": 120,
+          "own_seconds": 0.000814,
+          "inclusive_seconds": 0.0107483
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 185, 'encode')",
+          "calls": 120,
+          "own_seconds": 0.0006864000000000001,
+          "inclusive_seconds": 0.0098373
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 25, 'record')",
+          "calls": 1820,
+          "own_seconds": 0.0070908,
+          "inclusive_seconds": 0.009828
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 207, 'iterencode')",
+          "calls": 120,
+          "own_seconds": 0.008891000000000001,
+          "inclusive_seconds": 0.008891000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 76, 'get')",
+          "calls": 36,
+          "own_seconds": 0.00045400000000000003,
+          "inclusive_seconds": 0.006540600000000001
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 304, 'loads')",
+          "calls": 112,
+          "own_seconds": 0.0004554,
+          "inclusive_seconds": 0.0057289
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 285, '_field_supported')",
+          "calls": 48,
+          "own_seconds": 0.000304,
+          "inclusive_seconds": 0.0054124
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 340, 'decode')",
+          "calls": 112,
+          "own_seconds": 0.0006814000000000001,
+          "inclusive_seconds": 0.0050100000000000006
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 92, 'ground_structured_fields')",
+          "calls": 8,
+          "own_seconds": 0.0007807000000000001,
+          "inclusive_seconds": 0.004491
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 351, 'raw_decode')",
+          "calls": 112,
+          "own_seconds": 0.0037785,
+          "inclusive_seconds": 0.0037785
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 21, 'get')",
+          "calls": 28,
+          "own_seconds": 0.0001408,
+          "inclusive_seconds": 0.0024920000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\deduplication.py', 26, 'deduplicate')",
+          "calls": 24,
+          "own_seconds": 0.00020060000000000002,
+          "inclusive_seconds": 0.0022087
+        },
+        {
+          "function": "('~', 0, '<built-in method _hashlib.openssl_sha256>')",
+          "calls": 204,
+          "own_seconds": 0.0017614000000000002,
+          "inclusive_seconds": 0.0017614000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\schemas.py', 22, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.0001487,
+          "inclusive_seconds": 0.0015225000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 43, 'source_record')",
+          "calls": 208,
+          "own_seconds": 0.00034960000000000004,
+          "inclusive_seconds": 0.0013891
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\.venv\\\\Lib\\\\site-packages\\\\pydantic\\\\main.py', 748, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 8.09e-05,
+          "inclusive_seconds": 0.0013346
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 248, '_event_evidence')",
+          "calls": 24,
+          "own_seconds": 0.0006182000000000001,
+          "inclusive_seconds": 0.0012369
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 37, 'put')",
+          "calls": 8,
+          "own_seconds": 0.00011430000000000001,
+          "inclusive_seconds": 0.0012202
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 15, 'digest')",
+          "calls": 120,
+          "own_seconds": 0.0003416,
+          "inclusive_seconds": 0.0011368
+        },
+        {
+          "function": "('~', 0, \"<method 'hexdigest' of '_hashlib.HASH' objects>\")",
+          "calls": 204,
+          "own_seconds": 0.0006100000000000001,
+          "inclusive_seconds": 0.0006100000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 128, 'metrics_scope')",
+          "calls": 296,
+          "own_seconds": 0.00035820000000000003,
+          "inclusive_seconds": 0.0005962000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 84, '<genexpr>')",
+          "calls": 24,
+          "own_seconds": 5.08e-05,
+          "inclusive_seconds": 0.0005290000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 40, 'snapshot')",
+          "calls": 12,
+          "own_seconds": 0.00047250000000000005,
+          "inclusive_seconds": 0.00047900000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\filters\\\\engine.py', 16, 'apply')",
+          "calls": 24,
+          "own_seconds": 0.00028230000000000003,
+          "inclusive_seconds": 0.0003948
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 19, 'nodes')",
+          "calls": 60,
+          "own_seconds": 0.00021040000000000002,
+          "inclusive_seconds": 0.0003637
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 45, 'is_generic_cta_title')",
+          "calls": 24,
+          "own_seconds": 0.00019170000000000002,
+          "inclusive_seconds": 0.000331
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 155, '<genexpr>')",
+          "calls": 192,
+          "own_seconds": 0.00029400000000000004,
+          "inclusive_seconds": 0.00029400000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 107, 'source_scope')",
+          "calls": 104,
+          "own_seconds": 0.00011970000000000001,
+          "inclusive_seconds": 0.00028020000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 110, '<genexpr>')",
+          "calls": 288,
+          "own_seconds": 0.00023410000000000003,
+          "inclusive_seconds": 0.00023410000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 164, '<genexpr>')",
+          "calls": 240,
+          "own_seconds": 0.0001588,
+          "inclusive_seconds": 0.0001588
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 16, '__init__')",
+          "calls": 12,
+          "own_seconds": 8.53e-05,
+          "inclusive_seconds": 0.0001303
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 248, 'detect_encoding')",
+          "calls": 12,
+          "own_seconds": 8.03e-05,
+          "inclusive_seconds": 0.000119
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 51, 'source_snapshot')",
+          "calls": 4,
+          "own_seconds": 1.45e-05,
+          "inclusive_seconds": 0.00010420000000000001
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 105, '__init__')",
+          "calls": 104,
+          "own_seconds": 9.7e-05,
+          "inclusive_seconds": 9.7e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 277, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 6.43e-05,
+          "inclusive_seconds": 8.570000000000001e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 26, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 6.31e-05,
+          "inclusive_seconds": 7.61e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 147, 'close')",
+          "calls": 4,
+          "own_seconds": 2.6300000000000002e-05,
+          "inclusive_seconds": 6.49e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 54, 'clear')",
+          "calls": 8,
+          "own_seconds": 1.72e-05,
+          "inclusive_seconds": 3.48e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 66, '__init__')",
+          "calls": 4,
+          "own_seconds": 2.08e-05,
+          "inclusive_seconds": 2.9e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 114, 'finished')",
+          "calls": 4,
+          "own_seconds": 1.91e-05,
+          "inclusive_seconds": 2.89e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 74, 'count_provider_attempts')",
+          "calls": 8,
+          "own_seconds": 1e-05,
+          "inclusive_seconds": 2.2000000000000003e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\preferences.py', 39, 'ground_preferences')",
+          "calls": 4,
+          "own_seconds": 7.5e-06,
+          "inclusive_seconds": 9.4e-06
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 8.200000000000001e-06,
+          "inclusive_seconds": 8.200000000000001e-06
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 61, '__init__')",
+          "calls": 4,
+          "own_seconds": 1.8000000000000001e-06,
+          "inclusive_seconds": 1.8000000000000001e-06
+        }
+      ]
+    },
+    {
+      "heap": true,
+      "metrics": false,
+      "batch_p50_seconds": [
+        0.1498357999998916,
+        0.19691009999951348,
+        0.2851280000004408,
+        0.21437079999941488
+      ],
+      "fetches": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": [
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 154, 'synchronous')",
+          "calls": 920,
+          "own_seconds": 0.021459000000000002,
+          "inclusive_seconds": 0.45715290000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\orchestrator.py', 663, '_discovery_key')",
+          "calls": 52,
+          "own_seconds": 0.0162826,
+          "inclusive_seconds": 0.43939710000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\in_memory_task_manager.py', 80, '_run_with_semaphore')",
+          "calls": 60,
+          "own_seconds": 0.0050765,
+          "inclusive_seconds": 0.41798070000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 149, 'asynchronous')",
+          "calls": 72,
+          "own_seconds": 0.0053689,
+          "inclusive_seconds": 0.3336115
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 93, 'load')",
+          "calls": 8,
+          "own_seconds": 0.0010091,
+          "inclusive_seconds": 0.1732325
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 117, 'wrapped')",
+          "calls": 8,
+          "own_seconds": 0.0005121,
+          "inclusive_seconds": 0.16097630000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 64, 'evaluate_opportunity')",
+          "calls": 24,
+          "own_seconds": 0.0095115,
+          "inclusive_seconds": 0.1062474
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 185, 'dumps')",
+          "calls": 120,
+          "own_seconds": 0.0038795,
+          "inclusive_seconds": 0.0933115
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 185, 'encode')",
+          "calls": 120,
+          "own_seconds": 0.0027501,
+          "inclusive_seconds": 0.0892517
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 207, 'iterencode')",
+          "calls": 120,
+          "own_seconds": 0.08547740000000001,
+          "inclusive_seconds": 0.08547740000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 69, 'reference_valid')",
+          "calls": 60,
+          "own_seconds": 0.005542900000000001,
+          "inclusive_seconds": 0.07680830000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 31, 'claims')",
+          "calls": 68,
+          "own_seconds": 0.0169645,
+          "inclusive_seconds": 0.0576826
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 76, 'get')",
+          "calls": 36,
+          "own_seconds": 0.0028046,
+          "inclusive_seconds": 0.0362545
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 285, '_field_supported')",
+          "calls": 48,
+          "own_seconds": 0.001472,
+          "inclusive_seconds": 0.0284497
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 304, 'loads')",
+          "calls": 112,
+          "own_seconds": 0.0027997,
+          "inclusive_seconds": 0.0267212
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 137, 'stage')",
+          "calls": 1944,
+          "own_seconds": 0.0079348,
+          "inclusive_seconds": 0.0257478
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 340, 'decode')",
+          "calls": 112,
+          "own_seconds": 0.0021650000000000003,
+          "inclusive_seconds": 0.022849
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 92, 'ground_structured_fields')",
+          "calls": 8,
+          "own_seconds": 0.0031296,
+          "inclusive_seconds": 0.0212361
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 99, 'record')",
+          "calls": 1292,
+          "own_seconds": 0.011601,
+          "inclusive_seconds": 0.0198716
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 351, 'raw_decode')",
+          "calls": 112,
+          "own_seconds": 0.016769600000000003,
+          "inclusive_seconds": 0.016769600000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\deduplication.py', 26, 'deduplicate')",
+          "calls": 24,
+          "own_seconds": 0.0014512000000000001,
+          "inclusive_seconds": 0.0108809
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 21, 'get')",
+          "calls": 28,
+          "own_seconds": 0.0005675000000000001,
+          "inclusive_seconds": 0.010765400000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 248, '_event_evidence')",
+          "calls": 24,
+          "own_seconds": 0.0055769,
+          "inclusive_seconds": 0.0096377
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 37, 'put')",
+          "calls": 8,
+          "own_seconds": 0.00048610000000000005,
+          "inclusive_seconds": 0.0084176
+        },
+        {
+          "function": "('~', 0, '<built-in method _hashlib.openssl_sha256>')",
+          "calls": 204,
+          "own_seconds": 0.0070036000000000005,
+          "inclusive_seconds": 0.0070036000000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 15, 'digest')",
+          "calls": 120,
+          "own_seconds": 0.0014257,
+          "inclusive_seconds": 0.006406200000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\schemas.py', 22, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.00044510000000000003,
+          "inclusive_seconds": 0.004573000000000001
+        },
+        {
+          "function": "('~', 0, \"<method 'hexdigest' of '_hashlib.HASH' objects>\")",
+          "calls": 204,
+          "own_seconds": 0.0042221,
+          "inclusive_seconds": 0.0042221
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\filters\\\\engine.py', 16, 'apply')",
+          "calls": 24,
+          "own_seconds": 0.0025724000000000003,
+          "inclusive_seconds": 0.0040734000000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\.venv\\\\Lib\\\\site-packages\\\\pydantic\\\\main.py', 748, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.0002636,
+          "inclusive_seconds": 0.0039909
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 128, 'metrics_scope')",
+          "calls": 296,
+          "own_seconds": 0.0019879,
+          "inclusive_seconds": 0.0037339
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 84, '<genexpr>')",
+          "calls": 24,
+          "own_seconds": 0.0001834,
+          "inclusive_seconds": 0.0033882
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 45, 'is_generic_cta_title')",
+          "calls": 24,
+          "own_seconds": 0.0010103,
+          "inclusive_seconds": 0.002082
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 19, 'nodes')",
+          "calls": 60,
+          "own_seconds": 0.0012014,
+          "inclusive_seconds": 0.0019407
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 107, 'source_scope')",
+          "calls": 104,
+          "own_seconds": 0.00046980000000000004,
+          "inclusive_seconds": 0.0016326000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 25, 'record')",
+          "calls": 1612,
+          "own_seconds": 0.0010937,
+          "inclusive_seconds": 0.0010937
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 248, 'detect_encoding')",
+          "calls": 12,
+          "own_seconds": 0.0003176,
+          "inclusive_seconds": 0.0005229000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 26, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 0.00033870000000000005,
+          "inclusive_seconds": 0.0004315
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 147, 'close')",
+          "calls": 4,
+          "own_seconds": 0.0002389,
+          "inclusive_seconds": 0.00042580000000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 277, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 0.0002686,
+          "inclusive_seconds": 0.00037890000000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 0.0002377,
+          "inclusive_seconds": 0.0003346
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 110, '<genexpr>')",
+          "calls": 288,
+          "own_seconds": 0.00031340000000000003,
+          "inclusive_seconds": 0.00031340000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 114, 'finished')",
+          "calls": 4,
+          "own_seconds": 0.00023520000000000002,
+          "inclusive_seconds": 0.0002886
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 155, '<genexpr>')",
+          "calls": 192,
+          "own_seconds": 0.0002436,
+          "inclusive_seconds": 0.0002436
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 164, '<genexpr>')",
+          "calls": 240,
+          "own_seconds": 0.0002064,
+          "inclusive_seconds": 0.0002064
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 105, '__init__')",
+          "calls": 104,
+          "own_seconds": 0.00018030000000000002,
+          "inclusive_seconds": 0.00018030000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 54, 'clear')",
+          "calls": 8,
+          "own_seconds": 5.3500000000000006e-05,
+          "inclusive_seconds": 0.00013470000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 74, 'count_provider_attempts')",
+          "calls": 8,
+          "own_seconds": 4.6700000000000003e-05,
+          "inclusive_seconds": 0.00010800000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 66, '__init__')",
+          "calls": 4,
+          "own_seconds": 7.3e-05,
+          "inclusive_seconds": 0.00010400000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 43, 'source_record')",
+          "calls": 208,
+          "own_seconds": 0.00010350000000000001,
+          "inclusive_seconds": 0.00010350000000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 40, 'snapshot')",
+          "calls": 8,
+          "own_seconds": 6.230000000000001e-05,
+          "inclusive_seconds": 9.04e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\preferences.py', 39, 'ground_preferences')",
+          "calls": 4,
+          "own_seconds": 3.37e-05,
+          "inclusive_seconds": 4.57e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 51, 'source_snapshot')",
+          "calls": 4,
+          "own_seconds": 2.8100000000000002e-05,
+          "inclusive_seconds": 4.22e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 3.1e-05,
+          "inclusive_seconds": 3.1e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 61, '__init__')",
+          "calls": 4,
+          "own_seconds": 5e-06,
+          "inclusive_seconds": 5e-06
+        }
+      ]
+    },
+    {
+      "heap": true,
+      "metrics": true,
+      "batch_p50_seconds": [
+        0.1388429000007818,
+        0.18645650000053138,
+        0.17249869999977818,
+        0.19629579999946145
+      ],
+      "fetches": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": [
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 154, 'synchronous')",
+          "calls": 920,
+          "own_seconds": 0.014397900000000002,
+          "inclusive_seconds": 0.37563030000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\orchestrator.py', 663, '_discovery_key')",
+          "calls": 52,
+          "own_seconds": 0.012523800000000002,
+          "inclusive_seconds": 0.36362170000000005
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\in_memory_task_manager.py', 80, '_run_with_semaphore')",
+          "calls": 60,
+          "own_seconds": 0.0038624,
+          "inclusive_seconds": 0.3402798
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 149, 'asynchronous')",
+          "calls": 72,
+          "own_seconds": 0.003533,
+          "inclusive_seconds": 0.2751034
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 93, 'load')",
+          "calls": 8,
+          "own_seconds": 0.00040330000000000005,
+          "inclusive_seconds": 0.1499492
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 117, 'wrapped')",
+          "calls": 8,
+          "own_seconds": 0.0003503,
+          "inclusive_seconds": 0.1408798
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 64, 'evaluate_opportunity')",
+          "calls": 24,
+          "own_seconds": 0.007439100000000001,
+          "inclusive_seconds": 0.08143170000000001
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 185, 'dumps')",
+          "calls": 120,
+          "own_seconds": 0.0026684,
+          "inclusive_seconds": 0.0736567
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 185, 'encode')",
+          "calls": 120,
+          "own_seconds": 0.0019141000000000002,
+          "inclusive_seconds": 0.0708156
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 207, 'iterencode')",
+          "calls": 120,
+          "own_seconds": 0.068203,
+          "inclusive_seconds": 0.068203
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 99, 'record')",
+          "calls": 1292,
+          "own_seconds": 0.009474400000000001,
+          "inclusive_seconds": 0.0646234
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 25, 'record')",
+          "calls": 1820,
+          "own_seconds": 0.037496100000000004,
+          "inclusive_seconds": 0.0577837
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 69, 'reference_valid')",
+          "calls": 60,
+          "own_seconds": 0.0042778,
+          "inclusive_seconds": 0.0564833
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 137, 'stage')",
+          "calls": 1944,
+          "own_seconds": 0.005908,
+          "inclusive_seconds": 0.0522996
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 31, 'claims')",
+          "calls": 68,
+          "own_seconds": 0.013384400000000001,
+          "inclusive_seconds": 0.0441886
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 76, 'get')",
+          "calls": 36,
+          "own_seconds": 0.0018841,
+          "inclusive_seconds": 0.0298461
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 285, '_field_supported')",
+          "calls": 48,
+          "own_seconds": 0.0010856000000000001,
+          "inclusive_seconds": 0.022468500000000002
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 304, 'loads')",
+          "calls": 112,
+          "own_seconds": 0.0017850000000000001,
+          "inclusive_seconds": 0.019743700000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 92, 'ground_structured_fields')",
+          "calls": 8,
+          "own_seconds": 0.0024544000000000002,
+          "inclusive_seconds": 0.017468300000000003
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 340, 'decode')",
+          "calls": 112,
+          "own_seconds": 0.0014626,
+          "inclusive_seconds": 0.017175000000000003
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\decoder.py', 351, 'raw_decode')",
+          "calls": 112,
+          "own_seconds": 0.013132300000000001,
+          "inclusive_seconds": 0.013132300000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 21, 'get')",
+          "calls": 28,
+          "own_seconds": 0.00042100000000000004,
+          "inclusive_seconds": 0.008621400000000001
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 37, 'put')",
+          "calls": 8,
+          "own_seconds": 0.00035810000000000003,
+          "inclusive_seconds": 0.0077368
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 43, 'source_record')",
+          "calls": 208,
+          "own_seconds": 0.0006324000000000001,
+          "inclusive_seconds": 0.0073958
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\deduplication.py', 26, 'deduplicate')",
+          "calls": 24,
+          "own_seconds": 0.0006973000000000001,
+          "inclusive_seconds": 0.0073787
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 248, '_event_evidence')",
+          "calls": 24,
+          "own_seconds": 0.0036669000000000003,
+          "inclusive_seconds": 0.0068130000000000005
+        },
+        {
+          "function": "('~', 0, '<built-in method _hashlib.openssl_sha256>')",
+          "calls": 204,
+          "own_seconds": 0.0040721,
+          "inclusive_seconds": 0.0040721
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 40, 'snapshot')",
+          "calls": 12,
+          "own_seconds": 0.0037816000000000004,
+          "inclusive_seconds": 0.0038235
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\schemas.py', 22, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.00045250000000000005,
+          "inclusive_seconds": 0.003749
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 15, 'digest')",
+          "calls": 120,
+          "own_seconds": 0.0009866,
+          "inclusive_seconds": 0.0035022
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\.venv\\\\Lib\\\\site-packages\\\\pydantic\\\\main.py', 748, 'model_validate')",
+          "calls": 24,
+          "own_seconds": 0.00022160000000000002,
+          "inclusive_seconds": 0.0031849
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\filters\\\\engine.py', 16, 'apply')",
+          "calls": 24,
+          "own_seconds": 0.0017451,
+          "inclusive_seconds": 0.0029148000000000004
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 84, '<genexpr>')",
+          "calls": 24,
+          "own_seconds": 0.0001621,
+          "inclusive_seconds": 0.0027462000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 128, 'metrics_scope')",
+          "calls": 296,
+          "own_seconds": 0.0012188000000000001,
+          "inclusive_seconds": 0.0026154000000000004
+        },
+        {
+          "function": "('~', 0, \"<method 'hexdigest' of '_hashlib.HASH' objects>\")",
+          "calls": 204,
+          "own_seconds": 0.0024618,
+          "inclusive_seconds": 0.0024618
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 19, 'nodes')",
+          "calls": 60,
+          "own_seconds": 0.0010463,
+          "inclusive_seconds": 0.0017145
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 45, 'is_generic_cta_title')",
+          "calls": 24,
+          "own_seconds": 0.0008935000000000001,
+          "inclusive_seconds": 0.0016478
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 107, 'source_scope')",
+          "calls": 104,
+          "own_seconds": 0.0004109,
+          "inclusive_seconds": 0.0013062
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 51, 'source_snapshot')",
+          "calls": 4,
+          "own_seconds": 3.74e-05,
+          "inclusive_seconds": 0.0006028
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 147, 'close')",
+          "calls": 4,
+          "own_seconds": 0.00020240000000000001,
+          "inclusive_seconds": 0.0004597
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\extractors\\\\structured_evidence.py', 26, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 0.00030260000000000004,
+          "inclusive_seconds": 0.00038700000000000003
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 16, '__init__')",
+          "calls": 12,
+          "own_seconds": 0.00027360000000000004,
+          "inclusive_seconds": 0.00036700000000000003
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\__init__.py', 248, 'detect_encoding')",
+          "calls": 12,
+          "own_seconds": 0.00022720000000000002,
+          "inclusive_seconds": 0.0003352
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 110, '<genexpr>')",
+          "calls": 288,
+          "own_seconds": 0.0002853,
+          "inclusive_seconds": 0.0002853
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 277, '<genexpr>')",
+          "calls": 48,
+          "own_seconds": 0.000173,
+          "inclusive_seconds": 0.0002639
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 155, '<genexpr>')",
+          "calls": 192,
+          "own_seconds": 0.0002522,
+          "inclusive_seconds": 0.0002522
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 164, '<genexpr>')",
+          "calls": 240,
+          "own_seconds": 0.00019370000000000002,
+          "inclusive_seconds": 0.00019370000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 54, 'clear')",
+          "calls": 8,
+          "own_seconds": 6.64e-05,
+          "inclusive_seconds": 0.0001934
+        },
+        {
+          "function": "('C:\\\\Users\\\\SUBHADIP PAUL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\Lib\\\\json\\\\encoder.py', 105, '__init__')",
+          "calls": 104,
+          "own_seconds": 0.00017270000000000002,
+          "inclusive_seconds": 0.00017270000000000002
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\runtime\\\\metrics.py', 74, 'count_provider_attempts')",
+          "calls": 8,
+          "own_seconds": 0.00010970000000000001,
+          "inclusive_seconds": 0.0001607
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 66, '__init__')",
+          "calls": 4,
+          "own_seconds": 6.390000000000001e-05,
+          "inclusive_seconds": 8.960000000000001e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 114, 'finished')",
+          "calls": 4,
+          "own_seconds": 5.05e-05,
+          "inclusive_seconds": 7.960000000000001e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\opportunities\\\\preferences.py', 39, 'ground_preferences')",
+          "calls": 4,
+          "own_seconds": 2.4900000000000002e-05,
+          "inclusive_seconds": 3.48e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\research\\\\reuse.py', 16, '__init__')",
+          "calls": 8,
+          "own_seconds": 2.57e-05,
+          "inclusive_seconds": 2.57e-05
+        },
+        {
+          "function": "('D:\\\\telegram_Automation_Bot\\\\app\\\\freshness\\\\checker.py', 61, '__init__')",
+          "calls": 4,
+          "own_seconds": 2.0000000000000003e-06,
+          "inclusive_seconds": 2.0000000000000003e-06
+        }
+      ]
+    }
+  ]
+}

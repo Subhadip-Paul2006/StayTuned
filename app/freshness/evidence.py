@@ -21,8 +21,10 @@ CLOSED_EVIDENCE_PHRASES: List[str] = [
 ]
 
 OPEN_EVIDENCE_PHRASES: List[str] = [
+    "open now",
     "register now",
     "apply now",
+    "apply by",
     "registration open",
     "registrations open",
     "applications open",

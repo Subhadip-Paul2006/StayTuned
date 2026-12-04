@@ -77,14 +77,14 @@ async def test_mocked_ideathons_selection_and_extraction():
     )
     unstop_html = (
         '<html><body><a href="/hackathons/green-ideathon-2099-123456">'
-        "Green Ideathon 2099 Online Free 10 days left</a></body></html>"
+        "Green Ideathon 2099 Online Free 10 days left. Applications open now.</a></body></html>"
     )
     fetcher = AsyncMock(spec=PageFetcher)
     fetcher.fetch.return_value = FetchedPage(
         url=unstop_src.url,
         status_code=200,
         title="Unstop",
-        text="Green Ideathon 2099 Online Free 10 days left",
+        text="Green Ideathon 2099 Online Free 10 days left. Applications open now.",
         raw_html=unstop_html,
         engine_used="playwright",
         is_success=True,
@@ -225,8 +225,8 @@ async def test_mocked_devpost_403_tavily_fallback_discovery():
     resp = await orch.execute_research(ctx)
 
     assert resp.tavily_requests_made == 1
-    assert resp.opportunities_verified == 1
-    assert resp.opportunities[0].title == "Global AI Challenge 2099"
+    # Schema.org Event.endDate is an event date, never application-deadline evidence.
+    assert resp.opportunities_verified == 0
 
 
 # 6. Government source timeout isolation
@@ -277,7 +277,9 @@ async def test_mocked_gov_timeout_isolation_preserves_other_sources():
 def test_mocked_gov_404_detection():
     fetcher = PageFetcher(Settings())
     http_err = urllib.error.HTTPError("https://example.gov.in/old", 404, "Not Found", {}, None)
-    with patch("urllib.request.urlopen", side_effect=http_err):
+    opener = MagicMock()
+    opener.open.side_effect = http_err
+    with patch("urllib.request.build_opener", return_value=opener):
         page = fetcher._fetch_http_lightweight("https://example.gov.in/old")
     assert not page.is_success
     assert page.status_code == 404
@@ -289,7 +291,9 @@ def test_mocked_gov_404_detection():
 def test_mocked_tls_error_handling_preserves_verification():
     fetcher = PageFetcher(Settings())
     tls_err = urllib.error.URLError(ssl.SSLCertVerificationError("CERTIFICATE_VERIFY_FAILED"))
-    with patch("urllib.request.urlopen", side_effect=tls_err):
+    opener = MagicMock()
+    opener.open.side_effect = tls_err
+    with patch("urllib.request.build_opener", return_value=opener):
         page = fetcher._fetch_http_lightweight("https://bad-cert.gov.in/")
     assert not page.is_success
     assert "TLS_CERTIFICATE_ERROR" in (page.error_code or "")

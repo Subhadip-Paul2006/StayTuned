@@ -1,9 +1,11 @@
 """Playwright fallback headless browser client for dynamic page rendering."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 import asyncio
 import inspect
+import ipaddress
 import logging
 from typing import Any, Optional
 from unittest.mock import AsyncMock
@@ -11,9 +13,27 @@ from unittest.mock import AsyncMock
 from app.config.settings import Settings, get_settings
 from app.research.browser import BrowserClientProtocol, FetchedPage
 from app.research.parsers import parse_html_page
-from app.utils.urls import is_safe_url
+from app.sources.registry import SourceRegistry
+from app.utils.urls import is_safe_url_reference as is_safe_url, is_public_address
 
 logger = logging.getLogger("opportunity_scout.research.browser.playwright")
+
+
+def has_enforced_browser_isolation() -> bool:
+    """No installed backend currently establishes an all-protocol boundary."""
+    return False
+
+
+def _is_public_ip_url(url: str) -> bool:
+    """Only browser URLs whose actual destination is an explicit public IP."""
+    from urllib.parse import urlsplit
+
+    try:
+        parsed = urlsplit(url)
+        address = ipaddress.ip_address(parsed.hostname or "")
+        return parsed.scheme.lower() in {"http", "https"} and is_public_address(str(address))
+    except ValueError:
+        return False
 
 try:
     from playwright.async_api import async_playwright
@@ -59,11 +79,16 @@ class PlaywrightClient(BrowserClientProtocol):
         mock_fetcher: Optional[Any] = None,
     ) -> None:
         self.settings = settings or get_settings()
+        self.source_registry = SourceRegistry()
         self._mock_fetcher = mock_fetcher
         self._pw: Any = None
         self._pw_cm: Any = None
         self._browser: Any = None
         self._browser_lock: Optional[asyncio.Lock] = None
+        self._retained_contexts: set = set()
+        self._pending_contexts = 0
+        self._cleanup_failed = False
+        self.cleanup_timeout_seconds = 2.0
 
     def _get_lock(self) -> asyncio.Lock:
         if self._browser_lock is None:
@@ -73,6 +98,8 @@ class PlaywrightClient(BrowserClientProtocol):
     async def _get_browser(self) -> Any:
         """Lazily launch and share a single Chromium browser instance across fetches."""
         async with self._get_lock():
+            if self._cleanup_failed:
+                raise RuntimeError("Browser cleanup incomplete; refusing new work")
             if self._browser is not None:
                 try:
                     if self._browser.is_connected():
@@ -94,33 +121,55 @@ class PlaywrightClient(BrowserClientProtocol):
             return self._browser
 
     async def _close_locked(self) -> None:
-        had_resources = any(x is not None for x in (self._browser, self._pw_cm, self._pw))
+        failures = False
+        for context in list(self._retained_contexts):
+            try:
+                await asyncio.wait_for(context.close(), self.cleanup_timeout_seconds)
+                self._retained_contexts.discard(context)
+            except Exception:
+                failures = True
         if self._browser is not None:
             try:
-                await self._browser.close()
+                await asyncio.wait_for(self._browser.close(), self.cleanup_timeout_seconds)
+                self._browser = None
             except Exception:
-                pass
-            self._browser = None
+                failures = True
         if self._pw_cm is not None:
             try:
-                await self._pw_cm.__aexit__(None, None, None)
+                await asyncio.wait_for(self._pw_cm.__aexit__(None,None,None), self.cleanup_timeout_seconds)
+                self._pw_cm = self._pw = None
             except Exception:
-                pass
-            self._pw_cm = None
-            self._pw = None
+                failures = True
         elif self._pw is not None:
             try:
-                await self._pw.stop()
+                await asyncio.wait_for(self._pw.stop(), self.cleanup_timeout_seconds)
+                self._pw = None
             except Exception:
-                pass
-            self._pw = None
-        if had_resources:
-            await asyncio.sleep(0.05)
+                failures = True
+        self._cleanup_failed = failures
+        if failures:
+            raise RuntimeError("Browser cleanup incomplete; resources retained for retry")
 
     async def close(self) -> None:
-        """Close the shared Playwright browser and driver process."""
-        async with self._get_lock():
-            await self._close_locked()
+        """Bound API cleanup; retain failed resource references, never claim OS kill."""
+        try:
+            async with asyncio.timeout(6):
+                async with self._get_lock():
+                    await self._close_locked()
+        except BaseException:
+            self._cleanup_failed = True
+            raise
+
+    async def _new_context(self, browser, **kwargs):
+        if self._cleanup_failed or len(self._retained_contexts)+self._pending_contexts >= 8:
+            raise RuntimeError("Browser context capacity or cleanup guard")
+        self._pending_contexts += 1
+        try:
+            context = await browser.new_context(**kwargs)
+            self._retained_contexts.add(context)
+            return context
+        finally:
+            self._pending_contexts -= 1
 
     def is_available(self) -> bool:
         """Return True if Playwright library is installed and fallback is enabled."""
@@ -128,6 +177,7 @@ class PlaywrightClient(BrowserClientProtocol):
             return True
         return _HAS_PLAYWRIGHT and self.settings.playwright_fallback_enabled
 
+    @timed("browser")
     async def fetch_page(
         self,
         url: str,
@@ -136,6 +186,25 @@ class PlaywrightClient(BrowserClientProtocol):
         """Fetch and render dynamic public webpage with shared browser and guaranteed context teardown."""
         if self._mock_fetcher is not None:
             return await self._mock_fetcher(url)
+
+        # Chromium resolves hostnames inside its own network stack. Until that
+        # resolver can be pinned to the validated address, only public IP
+        # literals are safe to navigate; hostname requests fail closed instead
+        # of relying on a preflight DNS check with a time-of-check/time-of-use gap.
+        if not _is_public_ip_url(url):
+            return FetchedPage(
+                url=url,
+                is_success=False,
+                engine_used="playwright",
+                error_code="PLAYWRIGHT_DNS_PINNING_UNAVAILABLE",
+            )
+
+        # A numeric main-document URL does not constrain browser-originated
+        # WebRTC/UDP/QUIC or other native connections. No enforceable all-protocol
+        # boundary is currently provisioned, so literal addresses also fail shut.
+        if not has_enforced_browser_isolation():
+            return FetchedPage(url=url, is_success=False, engine_used="playwright",
+                               error_code="PLAYWRIGHT_ISOLATION_UNAVAILABLE")
 
         if not self.is_available():
             logger.warning("Playwright is not available or disabled in settings.")
@@ -154,10 +223,21 @@ class PlaywrightClient(BrowserClientProtocol):
         page = None
         try:
             browser = await self._get_browser()
-            context = await browser.new_context(
+            context = await self._new_context(browser,
                 user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                 viewport={"width": 1280, "height": 800},
             )
+            async def validate_outbound(route: Any) -> None:
+                if (
+                    _is_public_ip_url(route.request.url)
+                    and self.source_registry.is_url_allowed_for_auto_fetch(route.request.url)
+                ):
+                    await route.continue_()
+                else:
+                    await route.abort("blockedbyclient")
+
+            # Route every request, including redirects and scripts/frames/subresources.
+            await context.route("**/*", validate_outbound)
             page = await context.new_page()
 
             response = await page.goto(url, timeout=timeout_ms, wait_until="domcontentloaded")
@@ -258,11 +338,12 @@ class PlaywrightClient(BrowserClientProtocol):
         finally:
             if page is not None:
                 try:
-                    await page.close()
+                    await asyncio.wait_for(page.close(), self.cleanup_timeout_seconds)
                 except Exception:
                     pass
             if context is not None:
                 try:
-                    await context.close()
+                    await asyncio.wait_for(context.close(), self.cleanup_timeout_seconds)
+                    self._retained_contexts.discard(context)
                 except Exception:
-                    pass
+                    self._cleanup_failed = True

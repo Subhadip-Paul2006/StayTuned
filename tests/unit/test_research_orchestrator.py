@@ -34,7 +34,7 @@ async def test_orchestrator_pipeline_success():
                 participation_mode="Online",
                 registration_deadline="2099-12-31",
                 official_source_url="https://devpost.com/hackathons/ai-2026",
-                evidence_snippet="Register now to build models.",
+                    evidence_snippet="AI Challenge 2026. Register now to build models.",
             )
         ]
     )

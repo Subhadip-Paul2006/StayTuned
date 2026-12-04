@@ -113,9 +113,8 @@ class SchemaOrgEventExtractor:
                 if isinstance(offers, list) and offers:
                     offers = offers[0]
                 if isinstance(offers, dict):
-                    valid_through = normalize_iso_date(offers.get("validThrough"))
-                    if valid_through != "Unknown":
-                        reg_deadline = valid_through
+                    # Offer.validThrough bounds the offer, not necessarily the
+                    # event's registration/application window.
                     price = offers.get("price")
                     if price is not None:
                         try:
@@ -123,9 +122,6 @@ class SchemaOrgEventExtractor:
                         except ValueError:
                             if str(price).strip().lower() in ("0", "free"):
                                 fee = "Free"
-
-                if reg_deadline == "Unknown" and end_date != "Unknown":
-                    reg_deadline = end_date
 
                 event_status = str(node.get("eventStatus") or "").lower()
                 desc = clean_whitespace(str(node.get("description") or ""))
@@ -142,7 +138,9 @@ class SchemaOrgEventExtractor:
                 results.append(
                     ExtractedOpportunity(
                         title=title,
-                        category=source.category,
+                        category=("hackathons" if str(node.get("@type", "")).lower() == "hackathon"
+                                  else "grants" if str(node.get("@type", "")).lower() == "grant"
+                                  else source.category),
                         opportunity_subtype=source.opportunity_subtype,
                         participation_mode=mode,
                         participation_fee=fee,
@@ -154,6 +152,9 @@ class SchemaOrgEventExtractor:
                         evidence_snippet=clean_whitespace(" | ".join(evidence_parts)),
                     )
                 )
+
+                from app.research.extractors.structured_evidence import ground_structured_fields
+                ground_structured_fields(results[-1], page)
 
         return results
 

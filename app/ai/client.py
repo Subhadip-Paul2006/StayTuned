@@ -77,7 +77,7 @@ class AIClient:
 
                     # Validate and ground extracted opportunities
                     grounded_opps = self.validator.validate_all(
-                        raw_result.opportunities, source_text=source_text
+                        raw_result.opportunities, source_text=source_text, accessed_source_url=source_url
                     )
                     self.circuit_breaker.record_success()
                     return ExtractionResult(

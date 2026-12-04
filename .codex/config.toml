@@ -1,0 +1,17 @@
+# Project-scoped Codex configuration. Loaded only for a trusted project.
+# Specialist definitions are discovered from .codex/agents/*.toml.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2
+
+# This hook only adds the concise current checkpoint to session context.
+# Review/trust it with `/hooks` before its first execution; direct scripts remain usable.
+[[hooks.SessionStart]]
+matcher = "startup|resume|compact"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "python .codex/hooks/session_start.py"
+command_windows = "python .codex/hooks/session_start.py"
+timeout = 5
+statusMessage = "Loading StayTuned checkpoint"

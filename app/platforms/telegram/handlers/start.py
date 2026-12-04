@@ -36,8 +36,10 @@ def get_welcome_message() -> str:
     )
 
 
-async def handle_start_command(message: Any) -> None:
+async def handle_start_command(message: Any, state: Any = None) -> None:
     """Process public /start command with no user allowlist."""
+    from app.platforms.telegram.handlers.hackathon_filters import clear
+    await clear(state)
     logger.info("COMMAND_START_HANDLED")
     await message.answer(
         text=get_welcome_message(),

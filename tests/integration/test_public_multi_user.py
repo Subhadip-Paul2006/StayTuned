@@ -219,6 +219,16 @@ async def test_strict_multi_user_pagination_cache_isolation():
     assert "Alice Hackathon #4" in alice_text
     assert "Bob Pitch" not in alice_text
 
+    # Another user in Alice's chat must not inherit the chat-only result.
+    page_cb_intruder = AsyncMock()
+    page_cb_intruder.data = "page:hackathons:2"
+    page_cb_intruder.from_user = MagicMock(id=9999)
+    page_cb_intruder.message = AsyncMock()
+    page_cb_intruder.message.chat = MagicMock(id=1001)
+    await handle_pagination_callback(page_cb_intruder)
+    page_cb_intruder.message.edit_text.assert_not_awaited()
+    page_cb_intruder.answer.assert_awaited_once()
+
     # Page callback for Bob (page 2)
     page_cb_bob = AsyncMock()
     page_cb_bob.data = "page:competitions:2"

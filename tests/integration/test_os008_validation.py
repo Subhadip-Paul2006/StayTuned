@@ -85,3 +85,8 @@ async def test_ai_client_handles_policy_forbidden_gracefully():
     assert "forbidden" in result.reasoning_summary.lower()
     # Ensure it failed fast without doing max_retries
     assert mock_provider.extract_opportunities.call_count == 1
+
+
+def test_unresolved_dns_is_rejected_fail_closed():
+    with patch("socket.getaddrinfo", side_effect=OSError("synthetic DNS failure")):
+        assert is_safe_url("https://unresolved.invalid/resource") is False

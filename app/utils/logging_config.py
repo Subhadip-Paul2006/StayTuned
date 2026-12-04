@@ -40,6 +40,17 @@ class PrivacyRedactingFilter(logging.Filter):
         return text
 
 
+class PrivacyRedactingFormatter(logging.Formatter):
+    """Redact the complete rendered record, including exception tracebacks."""
+
+    def __init__(self, *args: object, redactor: PrivacyRedactingFilter, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        self._redactor = redactor
+
+    def format(self, record: logging.LogRecord) -> str:
+        return self._redactor._redact(super().format(record))
+
+
 def setup_logging(
     log_level: str = "INFO",
     log_persist_to_file: bool = False,
@@ -56,16 +67,17 @@ def setup_logging(
         root_logger.removeHandler(handler)
 
     # Console handler (stdout)
-    formatter = logging.Formatter(
+    redactor = PrivacyRedactingFilter(sensitive_tokens)
+    formatter = PrivacyRedactingFormatter(
         fmt="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%SZ",
+        redactor=redactor,
     )
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(numeric_level)
     console_handler.setFormatter(formatter)
 
     # Add redacting filter
-    redactor = PrivacyRedactingFilter(sensitive_tokens)
     console_handler.addFilter(redactor)
     root_logger.addHandler(console_handler)
 

@@ -7,6 +7,7 @@ all operational parameters.
 from __future__ import annotations
 
 import os
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -31,6 +32,7 @@ class Settings:
     app_env: str = "development"
     app_timezone: str = "Asia/Kolkata"
     log_level: str = "INFO"
+    metrics_enabled: bool = False
 
     # Telegram Public Bot
     telegram_bot_token: Optional[str] = None
@@ -87,6 +89,9 @@ class Settings:
     tavily_max_results: int = 5
     tavily_timeout_seconds: float = 15.0
 
+    hackathon_closes_soon_days: int = 7
+    hackathon_filter_ttl_seconds: int = 600
+
     # Research Engine
     research_request_timeout_seconds: int = 30
     research_source_timeout_seconds: float = 15.0
@@ -108,6 +113,23 @@ class Settings:
     # Ephemeral Execution & In-Memory Limits
     in_memory_max_concurrent_jobs: int = 3
     in_memory_rate_limit_per_user_per_minute: int = 5
+    pagination_cache_ttl_seconds: int = 900
+    pagination_cache_max_entries: int = 50
+
+    # Public discovery reuse; volatile, independent of Telegram presentation.
+    public_cache_enabled: bool = True
+    public_cache_entries: int = 64
+    public_cache_bytes: int = 8 * 1024 * 1024
+    public_cache_html_ttl_seconds: float = 120.0
+    public_cache_api_ttl_seconds: float = 60.0
+    public_cache_dynamic_ttl_seconds: float = 30.0
+    public_cache_inflight: int = 16
+    public_cache_waiters: int = 32
+    source_routing_enabled: bool = False
+    adaptive_ai_enabled: bool = False
+    research_strategy: str = "deep"
+    research_min_source_coverage: int = 3
+    research_verified_result_target: int = 5
 
     # Persistence Prohibitions (MUST remain False)
     persist_conversations: bool = False
@@ -124,6 +146,31 @@ class Settings:
 
     def validate(self) -> None:
         """Validate settings against architecture constraints and boundary rules."""
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            ZoneInfo(self.app_timezone)
+        except (ZoneInfoNotFoundError, ValueError, TypeError) as err:
+            raise ConfigurationError("APP_TIMEZONE must identify an installed timezone.") from err
+        for name, value in vars(self).items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and not math.isfinite(value):
+                raise ConfigurationError(f"{name.upper()} must be finite.")
+        bounds = {
+            'in_memory_max_concurrent_jobs': (1, 16),
+            'in_memory_rate_limit_per_user_per_minute': (1, 120),
+            'research_max_concurrent_sources': (1, 16),
+            'research_host_concurrency': (1, 8),
+            'ai_max_concurrent_requests': (1, 8),
+            'ai_max_retries': (0, 3),
+            'research_max_pages_per_source': (1, 100),
+            'ai_max_input_chars': (1, 100000),
+            'ai_max_requests_per_job': (0, 64),
+            'ai_max_requests_per_process': (0, 10000),
+        }
+        for name, (lower, upper) in bounds.items():
+            if not lower <= getattr(self, name) <= upper:
+                raise ConfigurationError(f"{name.upper()} must be {lower}..{upper}.")
+        if not 1 <= self.hackathon_closes_soon_days <= 365 or not 1 <= self.hackathon_filter_ttl_seconds <= 3600:
+            raise ConfigurationError("Hackathon closing window must be 1..365 days and menu TTL 1..3600 seconds.")
         # 1. Non-negotiable persistence checks
         if self.persist_conversations:
             raise ConfigurationError(
@@ -147,6 +194,16 @@ class Settings:
         # 3. Numeric bounds checks
         if self.in_memory_max_concurrent_jobs <= 0:
             raise ConfigurationError("IN_MEMORY_MAX_CONCURRENT_JOBS must be greater than 0.")
+        if not 1 <= self.pagination_cache_ttl_seconds <= 3600 or not 1 <= self.pagination_cache_max_entries <= 500:
+            raise ConfigurationError("Pagination TTL must be 1..3600 seconds and capacity 1..500 entries.")
+        if not 2 <= self.public_cache_entries <= 512 or not 1024 <= self.public_cache_bytes <= 64*1024*1024:
+            raise ConfigurationError("Invalid public cache capacity")
+        if not 1 <= self.public_cache_inflight <= 32 or not 1 <= self.public_cache_waiters <= 128:
+            raise ConfigurationError("Invalid singleflight capacity")
+        if any(not 0 < ttl <= 600 for ttl in (self.public_cache_html_ttl_seconds, self.public_cache_api_ttl_seconds, self.public_cache_dynamic_ttl_seconds)):
+            raise ConfigurationError("Invalid public cache TTL")
+        if self.research_strategy not in ("standard", "deep") or self.research_min_source_coverage < 1 or self.research_verified_result_target < 1:
+            raise ConfigurationError("Invalid research strategy")
         if self.in_memory_rate_limit_per_user_per_minute <= 0:
             raise ConfigurationError("IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE must be greater than 0.")
         if self.ai_request_timeout_seconds <= 0:
@@ -322,7 +379,10 @@ def load_settings_from_env() -> Settings:
     settings = Settings(
         app_env=os.getenv("APP_ENV", "development"),
         app_timezone=os.getenv("APP_TIMEZONE", "Asia/Kolkata"),
+        hackathon_closes_soon_days=int(os.getenv("HACKATHON_CLOSES_SOON_DAYS", "7")),
+        hackathon_filter_ttl_seconds=int(os.getenv("HACKATHON_FILTER_TTL_SECONDS", "600")),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        metrics_enabled=os.getenv("METRICS_ENABLED", "false").lower() == "true",
         telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
         telegram_bot_username=os.getenv("TELEGRAM_BOT_USERNAME") or None,
         bot_access_mode=os.getenv("BOT_ACCESS_MODE", "public").lower(),
@@ -387,6 +447,21 @@ def load_settings_from_env() -> Settings:
         playwright_headless=_parse_bool(os.getenv("PLAYWRIGHT_HEADLESS"), True),
         playwright_timeout_ms=_parse_int(os.getenv("PLAYWRIGHT_TIMEOUT_MS"), 30000),
         in_memory_max_concurrent_jobs=_parse_int(os.getenv("IN_MEMORY_MAX_CONCURRENT_JOBS"), 3),
+        public_cache_enabled=os.getenv("PUBLIC_CACHE_ENABLED", "true").lower() == "true",
+        public_cache_entries=_parse_int(os.getenv("PUBLIC_CACHE_ENTRIES"), 64),
+        public_cache_bytes=_parse_int(os.getenv("PUBLIC_CACHE_BYTES"), 8*1024*1024),
+        public_cache_html_ttl_seconds=float(os.getenv("PUBLIC_CACHE_HTML_TTL_SECONDS", "120")),
+        public_cache_api_ttl_seconds=float(os.getenv("PUBLIC_CACHE_API_TTL_SECONDS", "60")),
+        public_cache_dynamic_ttl_seconds=float(os.getenv("PUBLIC_CACHE_DYNAMIC_TTL_SECONDS", "30")),
+        public_cache_inflight=_parse_int(os.getenv("PUBLIC_CACHE_INFLIGHT"), 16),
+        public_cache_waiters=_parse_int(os.getenv("PUBLIC_CACHE_WAITERS"), 32),
+        source_routing_enabled=os.getenv("SOURCE_ROUTING_ENABLED", "false").lower() == "true",
+        adaptive_ai_enabled=os.getenv("ADAPTIVE_AI_ENABLED", "false").lower() == "true",
+        research_strategy=os.getenv("RESEARCH_STRATEGY", "deep"),
+        research_min_source_coverage=_parse_int(os.getenv("RESEARCH_MIN_SOURCE_COVERAGE"), 3),
+        research_verified_result_target=_parse_int(os.getenv("RESEARCH_VERIFIED_RESULT_TARGET"), 5),
+        pagination_cache_ttl_seconds=_parse_int(os.getenv("PAGINATION_CACHE_TTL_SECONDS"), 900),
+        pagination_cache_max_entries=_parse_int(os.getenv("PAGINATION_CACHE_MAX_ENTRIES"), 50),
         in_memory_rate_limit_per_user_per_minute=_parse_int(
             os.getenv("IN_MEMORY_RATE_LIMIT_PER_USER_PER_MINUTE"), 5
         ),

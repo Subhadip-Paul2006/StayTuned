@@ -6,7 +6,7 @@ from app.ai.schemas.opportunity_output import ExtractedOpportunity, ExtractionRe
 def test_extracted_opportunity_defaults():
     opp = ExtractedOpportunity(title="Demo Hackathon 2026")
     assert opp.title == "Demo Hackathon 2026"
-    assert opp.category == "hackathons"
+    assert opp.category == "Unknown"
     assert opp.participation_mode == "Unknown"
     assert opp.participation_fee == "Unknown"
     assert opp.ppo_or_internship == "Unknown"

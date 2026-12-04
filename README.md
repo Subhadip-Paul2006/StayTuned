@@ -76,4 +76,19 @@ The application operates as a **fully stateless research engine** with no persis
 
 ## 4. Current Status
 
-All 6 MVP PRDs (`OS-001` through `OS-006`), System Integration & Live Acceptance (`OS-007` through `OS-010`), Research Pipeline Reliability (`OS-011`), Global Source Expansion (`OS-012`), Live Host Validation & Source Reliability (`OS-013`), Deterministic Source Extraction & Live Opportunity Delivery (`OS-014`), Hackathon-Only Research Isolation & Bounded Job Completion (`OS-015`), Live Hackathon Research Reliability, Callback Responsiveness & Cancellation (`OS-016`), Evidence-Based Opportunity Metadata Enrichment + Groq Browser Search (`OS-017`), Architecture Stabilisation, Category Reliability & Source Recovery (`OS-018`), Devfolio Metadata Recovery, Compliant Source Resilience & Opportunity-Type-Aware Formatting (`OS-019`), and Intelligent AI Provider Manager, Automatic Credential Recovery & Deterministic-First Failover (`OS-020`) are implemented. **235 mocked unit and integration tests** (`150` unit + `85` integration) pass (`0` failed, `0` skipped), including OS-020A ordered numbered credential pools (`GROQ_API_KEY_1..5` and `GEMINI_API_KEY_1..5`) and OS-020B runtime routing, Gemini `12s` minimum timeout enforcement, HTTP/2 & `RemoteDisconnected` classification, and source URL remediation. Live verification confirmed Groq `openai/gpt-oss-20b` (`2660` tokens), Gemini `12s` deadline compliance, and deterministic-only `hackathons` (`40` verified in `30.54s`, `ai_reqs=0`). See [docs/loop-engineering/PHASE-16-EXECUTION-REPORT.md](docs/loop-engineering/PHASE-16-EXECUTION-REPORT.md) for full details.
+### Hackathon pre-search preferences
+
+Selecting **Hackathons** opens an inline preference menu; research starts only after **Start Research**.
+Defaults are Any mode, Open applications and Any type. Online/Offline include verified Hybrid events;
+Software/Hardware include verified mixed tracks. Closes Soon requires open applications and a verified
+deadline within `HACKATHON_CLOSES_SOON_DAYS` (default 7). The interval includes its endpoints. Date-only
+deadlines end at the end of the source's local day, using `APP_TIMEZONE` when the source omits a zone.
+Unverified mandatory fields are excluded. A future deadline alone does not prove applications are open.
+
+Menus expire after `HACKATHON_FILTER_TTL_SECONDS` (default 600), and Back, /start or navigation abandons
+the current menu. Preferences are user/chat/message scoped and stored only in RAM. The other five
+categories retain immediate research. See `docs/loop-engineering/PHASE-18-HACKATHON-PRESEARCH-FILTERS.md`.
+
+The six category flows have historical and current offline verification. Current release status remains **NO-GO**: native browser rendering is fail-closed for both hostnames and numeric IPs until an enforceable all-protocol isolation boundary exists. Live Telegram/provider and interactive trust acceptance remain separate gates. See [Phase26](docs/loop-engineering/PHASE-26-EXECUTION-REPORT.md), [Phase27](docs/loop-engineering/PHASE-27-EXECUTION-REPORT.md), [operations and rollback](docs/engineering/operations.md), and [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for current test evidence and limitations.
+
+During research, send `/cancel` in the same chat to cancel your own active job. Other users and chats are unaffected. Active deadlines and full queues receive explicit retry feedback. Cancellation still awaiting cleanup is reported as requested rather than terminated; live Telegram acceptance remains pending.

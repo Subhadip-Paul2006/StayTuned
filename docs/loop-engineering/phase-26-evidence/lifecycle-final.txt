@@ -1,0 +1,54 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 43 items
+
+tests/unit/test_phase26_stabilization.py::test_successful_reuse_shutdown_is_terminal PASSED [  2%]
+tests/unit/test_phase26_stabilization.py::test_admission_stops_before_cleanup_and_retains_uncooperative_owner PASSED [  4%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://93.184.216.34/event] PASSED [  6%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://events.example/event] PASSED [  9%]
+tests/unit/test_phase26_stabilization.py::test_rate_registry_bound_preserves_existing_users_and_expires PASSED [ 11%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_source_timeout_seconds-nan] PASSED [ 13%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_job_deadline_seconds-inf] PASSED [ 16%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[public_cache_html_ttl_seconds-nan] PASSED [ 18%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[in_memory_max_concurrent_jobs-100000] PASSED [ 20%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_concurrent_requests-100000] PASSED [ 23%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_retries-100000] PASSED [ 25%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[app_timezone-No/Such_Zone] PASSED [ 27%]
+tests/unit/test_phase26_stabilization.py::test_population_failure_is_retryable_and_does_not_leave_a_flight PASSED [ 30%]
+tests/unit/test_phase26_stabilization.py::test_runtime_retains_failed_owner_until_explicit_cleanup_retry PASSED [ 32%]
+tests/unit/test_phase26_stabilization.py::test_http_shutdown_bound_retains_uncooperative_work_and_closes_other_owners PASSED [ 34%]
+tests/unit/test_phase26_stabilization.py::test_http_cleanup_failure_does_not_prevent_browser_owner_cleanup PASSED [ 37%]
+tests/unit/test_recovery_transport.py::test_resolver_rejects_mixed_and_changed_dns PASSED [ 39%]
+tests/unit/test_recovery_transport.py::test_slow_dns_bounded_and_cancellable PASSED [ 41%]
+tests/unit/test_recovery_transport.py::test_resolver_child_is_killed_and_waited_on_cancel PASSED [ 44%]
+tests/unit/test_recovery_transport.py::test_redirect_policy_prevents_second_connection PASSED [ 46%]
+tests/unit/test_recovery_transport.py::test_stalled_http_cancellation_closes_owned_response PASSED [ 48%]
+tests/unit/test_recovery_transport.py::test_queue_wait_consumes_overall_deadline PASSED [ 51%]
+tests/unit/test_recovery_transport.py::test_aiohttp_connects_numeric_answer_with_origin_tls_identity PASSED [ 53%]
+tests/unit/test_recovery_transport.py::test_runtime_failed_maintenance_does_not_interrupt_real_cleanup PASSED [ 55%]
+tests/unit/test_recovery_transport.py::test_native_sdk_aclose_and_owned_api_resolvers_are_closed PASSED [ 58%]
+tests/unit/test_recovery_transport.py::test_resolver_shutdown_cancels_pending_and_active_operations PASSED [ 60%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[224.0.0.1] PASSED [ 62%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[ff02::1] PASSED [ 65%]
+tests/unit/test_recovery_transport.py::test_public_address_validation_rejects_multicast_and_reserved[240.0.0.1] PASSED [ 67%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[127.1] PASSED [ 69%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[2130706433] PASSED [ 72%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[0x7f000001] PASSED [ 74%]
+tests/unit/test_recovery_transport.py::test_legacy_numeric_hosts_cannot_bypass_the_resolver[0177.0.0.1] PASSED [ 76%]
+tests/unit/test_recovery_transport.py::test_disabled_browser_is_distinct_from_dns_failure PASSED [ 79%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_telegram_start_polling_disables_signals_and_auto_close PASSED [ 81%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_stop_awaits_polling_task_before_closing_session PASSED [ 83%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_telegram_client_stop_closes_session_when_called_directly PASSED [ 86%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_playwright_client_close_drains_cleanly PASSED [ 88%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_maintenance_prunes_and_stops PASSED [ 90%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_reports_unexpected_polling_exit PASSED [ 93%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_cleans_up_after_startup_failure PASSED [ 95%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_runtime_repeated_start_stop_does_not_leak_maintenance_task PASSED [ 97%]
+tests/unit/test_os020c_shutdown_cleanup.py::test_run_app_reports_maintenance_failure PASSED [100%]
+
+============================= 43 passed in 4.99s ==============================
+

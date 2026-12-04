@@ -298,6 +298,7 @@ def test_schema_org_json_ld_ssrf_and_sunset_filtering():
     # EvidenceValidator also strips sunset/unsafe URLs
     validated = EvidenceValidator().validate_all(items, source_text=page.raw_html)
     assert validated[0].official_source_url == "https://example.org/events/valid-hack"
+    assert validated[0].registration_deadline == "Unknown"
 
 
 def test_malformed_html_and_no_fabricated_opportunities():

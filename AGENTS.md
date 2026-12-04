@@ -1,26 +1,39 @@
-# Global Agent Rules — Token Quota Policy
+# StayTuned — Project Instructions
 
-## Token Quota: 5-Hour Window ONLY
+## Identity
 
-**CRITICAL RULE — applies to ALL sessions, ALL terminals, ALL models (Gemini and Claude):**
+StayTuned (older code/docs: Opportunity Scout) is a Python 3.13 asyncio Telegram research bot covering six opportunity categories. Telegram is implemented; Discord is scaffold/planned. The app is stateless and stores request data only in memory.
 
-1. **NEVER consume weekly tokens or hourly limits.** The agent must never draw from, trigger, or fall back to the weekly/long-term quota pool or any hourly limit/hourly rate pool, for either Gemini models or Claude models.
+## Non-negotiable boundaries
 
-2. **ALWAYS use the 5-hour rolling token window** as the sole quota source.
+- Preserve no-database/no-Redis architecture, category and user isolation, evidence/freshness checks, source access restrictions, provider failover, bounded work, cancellation and cleanup.
+- No Discord runtime, AWS deployment, database, new external service or speculative application feature without a separate task.
+- Do not bypass URL protections, source terms/robots/auth/CAPTCHA, sandboxing or provider limits. Never expose credentials or sensitive request data.
+- Keep changes minimal; preserve all pre-existing/uncommitted work. Do not commit/push unless requested.
 
-3. **When the 5-hour token quota is exhausted (or if an hourly limit is approached):**
-   - Stop all work immediately.
-   - Do NOT fall back to weekly tokens or hourly limits.
-   - Do NOT switch models to bypass the limit.
-   - Wait in place until the 5-hour rolling window resets.
-   - Resume work automatically once the quota resets.
+## Quota and billing
 
-4. **No hourly burst limit or fallback usage.** Pace all requests and batch operations to operate strictly within the sustainable 5-hour rolling window. Never trigger or fall back to hourly limits or hourly burst throttles.
+Follow [quota-policy.md](docs/engineering/quota-policy.md): use the authenticated Codex subscription, minimize allowance, no API billing/credits/resets, respect enforced limits. Usage may count against both five-hour and weekly allowances. No pool-isolation setting is supported; do not invent one or repeatedly check balances.
 
-5. **No fallback models for quota bypass.** If the current model's 5-hour quota is exhausted, do NOT silently switch to a lighter/free model to continue. Wait for the reset.
+## Work loop
 
-6. **This rule applies globally** across Antigravity IDE, every terminal, every project, every conversation, and every concurrent `agy` session running on this machine.
+Follow [PLANS.md](PLANS.md) and the `loop-engineering` skill: read the active checkpoint and Git state; select the next unresolved requirement; load only relevant context; define acceptance evidence; implement the smallest change; run targeted bounded checks; diagnose/fix/retest; review the diff; checkpoint verified results and continue. Never mark unverified work complete.
 
-7. **No AI credit overages.** Do not consume Google One / AI Credits as an overflow mechanism when quota is depleted.
+## Context routing
 
-> These rules are non-negotiable and take precedence over any default CLI fallback or model-routing behaviour.
+Use [the engineering index](docs/engineering/INDEX.md) to select detailed rules. Start with `PROJECT_MEMORY.md` and the active `docs/loop-engineering/PHASE-*-EXECUTION-STATE.json`. Do not bulk-load historical reports/PRDs. Source and reproducible current tests outrank stale completion claims; label planned, historical, live and manual evidence correctly.
+
+## Quality and security
+
+- Python/async conventions: [code-style.md](docs/engineering/code-style.md). Test isolation, bounds and cleanup: [testing.md](docs/engineering/testing.md).
+- Source/URL, credential, isolation and evidence requirements: [security.md](docs/engineering/security.md). AI API routing: [api-conventions.md](docs/engineering/api-conventions.md).
+- Use deterministic offline fixtures. Run focused tests first, then relevant unit and integration suites separately under finite process bounds. Do not skip/delete/weaken tests to force a pass.
+- Validate changed docs/config/scripts, review the complete task diff, and run `git diff --check`. Offline tests do not prove live or production behavior.
+
+## Skills and specialists
+
+Use matching project skills under `.agents/skills/`. Codex specialists under `.codex/agents/` are optional and inherit parent permissions; default to one agent and delegate only independent work with clear benefit. Session-start hook is under `.codex/` and requires hook trust review.
+
+## Handoff
+
+Report changes, exact checks/results, limitations and checkpoint paths. State unknowns plainly. Never claim manual/live/production verification unless performed.

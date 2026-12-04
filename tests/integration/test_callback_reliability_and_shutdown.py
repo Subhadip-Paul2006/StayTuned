@@ -15,6 +15,7 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
+import pytest_asyncio
 
 from app.config.settings import Settings
 from app.main import ApplicationRuntime, main, run_app
@@ -61,19 +62,38 @@ class MockBot:
         return True
 
 
-@pytest.fixture
-def configured_client():
+@pytest_asyncio.fixture
+async def configured_client():
     """Create and configure TelegramBotClient with all routers."""
     settings = Settings(app_env="test", telegram_bot_token="123456:VALID_BOT_TOKEN")
-    client = TelegramBotClient(settings=settings)
+    runtime = MagicMock()
+    runtime.settings = settings
+    runtime.research_service = AsyncMock()
+    runtime.research_service.execute_research.return_value = ResearchResponse(
+        request_id="offline-dispatcher", opportunities=[]
+    )
+    runtime.rate_limiter = AsyncMock()
+    runtime.rate_limiter.is_allowed.return_value = True
+    runtime.task_manager = None
+    client = TelegramBotClient(settings=settings, runtime=runtime)
     client.setup()
+    # The test transport records Telegram methods and must never permit HTTP/network fallback.
     yield client
+    from app.platforms.telegram.handlers import research as research_handlers
+    research_handlers._EPHEMERAL_PAGE_CACHE.clear()
+    research_handlers._ACTIVE_USER_JOBS.clear()
+    from app.platforms.telegram.handlers.hackathon_filters import close_sessions
+    await close_sessions()
+    if client.bot and client.bot.session:
+        await client.bot.session.close()
     if client.dp:
         for sub in getattr(client.dp, "sub_routers", []):
             try:
                 sub._parent_router = None
             except Exception:
                 pass
+        await client.dp.storage.close()
+        await client.dp.fsm.events_isolation.close()
 
 
 def make_callback_update(callback_data: str, user_id: int = 101, chat_id: int = 101):

@@ -245,7 +245,8 @@ async def test_official_url_precedence_and_multi_user_category_isolation():
     </script>
     """
     hackindia_html = """
-    <a href="/2099/agentverse-26">Live now · ends Dec 5 AgentVerse 26 Virtual · Oct 30 – Dec 5, 2099</a>
+    <a href="/2099/agentverse-26">Live now · ends Dec 5 AgentVerse 26 Virtual · Oct 30 – Dec 5, 2099 · Applications open · Registration deadline: Dec 5, 2099</a>
+    <p>Applications open. Registration deadline: Dec 5, 2099.</p>
     """
     ukri_html = """
     <ul><li>

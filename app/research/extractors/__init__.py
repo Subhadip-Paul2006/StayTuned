@@ -1,6 +1,7 @@
 """Content and metadata deterministic extractors package (OS-014)."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 from typing import List, Sequence
 
@@ -43,6 +44,7 @@ class DeterministicExtractorRegistry:
             fallback_extractor if fallback_extractor is not None else SchemaOrgEventExtractor()
         )
 
+    @timed("extraction")
     def extract(
         self,
         source: SourceConfig,
@@ -67,7 +69,10 @@ class DeterministicExtractorRegistry:
             }
             if not getattr(source, "is_career_source", False) and tcat in src_cats:
                 for item in items:
-                    item.category = tcat
+                    # Explicit structured type outside this source's category
+                    # scope must reach the normal mismatch rejection unchanged.
+                    if item.category.lower() in src_cats:
+                        item.category = tcat
         return items
 
 

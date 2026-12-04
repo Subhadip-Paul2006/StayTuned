@@ -40,8 +40,8 @@ async def test_category_scoped_fetching_skips_manual_link_only_and_sunset():
                 status_code=200,
                 title="Open Opportunity Call",
                 text=(
-                    f"Active {cat} hackathon competition grant ideathon startup internship "
-                    "application open until 2099-12-31."
+                    f"Sample {cat} Event. Active {cat} hackathon competition grant ideathon startup internship "
+                    "applications open until 2099-12-31."
                 ),
             )
 
@@ -56,7 +56,7 @@ async def test_category_scoped_fetching_skips_manual_link_only_and_sunset():
                     category=cat,
                     registration_deadline="2099-12-31",
                     official_source_url=source_url,
-                    evidence_snippet="Applications open until 2099-12-31.",
+                    evidence_snippet=f"Sample {cat} Event. Applications open until 2099-12-31.",
                 )
             ]
         )
@@ -139,7 +139,7 @@ async def test_end_to_end_strict_career_isolation():
         url="https://devfolio.co/hackathons",
         status_code=200,
         title="Build Hackathon 2099",
-        text="Join our hackathon! Registration open until 2099-10-01.",
+        text="Actual Hackathon. Join our hackathon! Registration open until 2099-10-01.",
     )
     mock_ai = AsyncMock()
     mock_ai.extract_and_validate.return_value = ExtractionResult(
@@ -149,14 +149,14 @@ async def test_end_to_end_strict_career_isolation():
                 category="hackathons",
                 registration_deadline="2099-10-01",
                 official_source_url="https://devfolio.co/hackathons/actual",
-                evidence_snippet="Registration open until 2099-10-01.",
+                evidence_snippet="Actual Hackathon. Registration open until 2099-10-01.",
             ),
             ExtractedOpportunity(
                 title="Software Engineer Intern (PPO)",
                 category="internships_ppo",
                 registration_deadline="2099-10-01",
                 official_source_url="https://internshala.com/internships/swe",
-                evidence_snippet="Registration open until 2099-10-01.",
+                evidence_snippet="Software Engineer Intern (PPO). Registration open until 2099-10-01.",
             ),
         ]
     )
@@ -292,6 +292,9 @@ async def test_authority_deduplication_and_standing_scheme_freshness_e2e():
     ]
 
     class _StubRegistry(SourceRegistry):
+        def load_all_sources(self, force_reload=False):
+            # Policy and selection use the same explicitly controlled catalog.
+            return list(sources)
         def get_sources_for_request(self, context=None, category=None, fetchable_only=False, include_manual_links=True):
             return list(sources)
 
@@ -301,14 +304,14 @@ async def test_authority_deduplication_and_standing_scheme_freshness_e2e():
                 url=url,
                 status_code=200,
                 title="ETHGlobal Bangkok Listing",
-                text="Hackathon event registration open until 2099-09-01.",
+                text="ETHGlobal Bangkok. Hackathon event registration open until 2099-09-01.",
             )
         if "ethglobal" in url:
             return FetchedPage(
                 url=url,
                 status_code=200,
                 title="ETHGlobal Bangkok Official",
-                text="Official hackathon prize pool $750,000, registration open until 2099-09-01. Rolling side track.",
+                text="ETHGlobal Bangkok. Official hackathon prize pool $750,000, registration open until 2099-09-01. ETHGlobal Rolling Fellowship applications accepted on a rolling basis.",
             )
         return FetchedPage(
             url=url,
@@ -330,7 +333,7 @@ async def test_authority_deduplication_and_standing_scheme_freshness_e2e():
                         prize_pool="Unknown",
                         registration_deadline="2099-09-01",
                         official_source_url="https://www.hackathonradar.com/events/ethglobal-bangkok",
-                        evidence_snippet="Registration open until 2099-09-01.",
+                        evidence_snippet="ETHGlobal Bangkok. Registration open until 2099-09-01.",
                     )
                 ]
             )
@@ -343,14 +346,14 @@ async def test_authority_deduplication_and_standing_scheme_freshness_e2e():
                         prize_pool="$750,000",
                         registration_deadline="2099-09-01",
                         official_source_url="https://ethglobal.com/events/bangkok",
-                        evidence_snippet="Registration open until 2099-09-01.",
+                        evidence_snippet="ETHGlobal Bangkok. Prize pool $750,000. Registration open until 2099-09-01.",
                     ),
                     ExtractedOpportunity(
                         title="ETHGlobal Rolling Fellowship",
                         category="hackathons",
                         registration_deadline="Rolling",
                         official_source_url="https://ethglobal.com/fellowship",
-                        evidence_snippet="Applications accepted on a rolling basis.",
+                        evidence_snippet="ETHGlobal Rolling Fellowship. Applications accepted on a rolling basis.",
                     ),
                 ]
             )

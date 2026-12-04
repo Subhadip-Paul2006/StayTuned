@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "22",
+  "title": "Research Reliability and Runtime Hardening",
+  "updated": "2026-12-04",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "requirements": {
+    "22A": {
+      "status": "BLOCKED",
+      "evidence": "Current Chromium hostname transport cannot bind validated DNS answer to actual connection for all browser traffic; fail-closed test passed; no unsafe enablement; Phase24 read-only probes: Docker daemon unavailable; WSL network namespace available but no Python/Node/browser runtime; no usable enforced renderer. Phase26 closes numeric-IP native navigation too; no enforced all-protocol renderer backend available."
+    },
+    "22B": {
+      "status": "VERIFIED",
+      "evidence": "Common provider-independent field mutation boundary reuses EvidenceValidator; Groq tool URLs require independent authorized fetch receipts. New 14-case cross-provider/category suite plus full regression. Missing-provenance ProviderManager output remains unapplied."
+    },
+    "22C": {
+      "status": "VERIFIED",
+      "evidence": "Existing ownership/TTL/cap tests plus fallback delivery message rebinding; full regression passed."
+    },
+    "22D": {
+      "status": "PARTIAL",
+      "evidence": "Production source HTTP and Groq/Tavily/native Gemini use cancellation-owned public-only DNS subprocesses and async connections; admission/queue/provider waits share monotonic budget. Browser process/context teardown and complete browser lifetime guarantees depend on blocked 22A; hard real-time preemption of synchronous CPU/native calls is not established. Phase24/25 bounded browser close/context admission and retained failed-resource ownership tested; cleanup continues across owner failures. Still PARTIAL. Phase26/27 bounded runtime platform/research, HTTP/DNS cleanup waits retain failures and refuse restart until retry; actual browser/native guarantee remains PARTIAL."
+    },
+    "22E": {
+      "status": "VERIFIED",
+      "evidence": "4 logging unit tests passed; final formatted exception is redacted"
+    },
+    "22F": {
+      "status": "VERIFIED",
+      "evidence": "Real runtime cleanup continues after maintenance failure; installed Gemini SDK aclose supported. Existing runtime, cancellation and shutdown suite passed."
+    },
+    "22G": {
+      "status": "VERIFIED",
+      "evidence": "Phase26/27 final306 unit+197 integration passed,1 Windows skip; separate90s bounds; phase-27-evidence/final-regression.txt."
+    }
+  },
+  "baseline": "Phase 21 recorded 212 unit passed, one platform skip, 96 integration passed; current worktree is dirty and preserved.",
+  "next_requirement": "22A secure browser egress boundary; remaining 22D acceptance after browser recovery",
+  "verification": [
+    "22E: .venv/Scripts/python.exe -m pytest -q tests/unit/test_logging_config.py: 4 passed",
+    "22C: 38 targeted integration/shutdown tests passed after callback fixture correction",
+    "22C: 22 pagination/unit/integration tests passed",
+    "22F: 9 runtime/shutdown tests passed",
+    "22A/22F: 15 browser pinning and shutdown tests passed",
+    "22B: 30 provider/Groq tests and 25 provenance tests passed",
+    "22D: 27 admission/provider deadline tests passed",
+    "Final: 229 unit passed, 1 platform skip; 96 integration passed under 90-second suite limits",
+    "14 runtime/shutdown tests passed after repeated lifecycle fix",
+    "Agent infrastructure validator: 8 skills, 5 roles, config/hooks parsed",
+    "compileall app/tests and git diff --check passed",
+    "Final rerun after maintenance supervision: 229 unit passed/1 platform skip, 96 integration passed",
+    "Recovery final: 268 unit passed / 1 platform skip, 96 integration passed; public HTTP Devfolio200/28 grounded candidates, Unstop200/0 candidates; no live AI or Telegram messages",
+    "Phase24/25 recovery:286 unit/110 integration passed,1 platform skip; original Hackathon corpus12TP/6TN/0FP/0FN; no live provider/Telegram checks.",
+    "Phase26/27:306 unit/197 integration passed,1 platform skip; original12TP/6TN; expanded12TP/48TN,0FP/0FN. Two permitted HTTP200 transport checks; no live Telegram/AI/browser acceptance."
+  ],
+  "changed_files": [
+    "docs\\loop-engineering\\PHASE-22-EXECUTION-STATE.json",
+    "app/utils/logging_config.py",
+    "app/main.py",
+    "tests/unit/test_logging_config.py",
+    "app/config/settings.py",
+    "app/platforms/telegram/handlers/research.py",
+    "app/platforms/telegram/handlers/sources.py",
+    "app/platforms/telegram/keyboards/pagination.py",
+    "app/platforms/telegram/client.py",
+    "tests/unit/test_phase22_pagination.py",
+    "tests/integration/test_public_multi_user.py",
+    "tests/integration/test_telegram_integration.py",
+    "tests/unit/test_os020c_shutdown_cleanup.py",
+    "app/ai/manager.py",
+    "app/runtime/in_memory_task_manager.py",
+    "app/research/enrichment.py",
+    "app/research/orchestrator.py",
+    "tests/unit/test_phase22_admission.py",
+    "tests/unit/test_phase22_provider_evidence.py",
+    "docs/loop-engineering/PHASE-22-EXECUTION-REPORT.md",
+    "PROJECT_MEMORY.md",
+    ".loop-engineering-state.json"
+  ],
+  "blockers": [
+    "22A: current supported browser configuration has no verified all-protocol OS connection boundary; keep hostname navigation disabled",
+    "22D: browser lifecycle bounds cannot be verified while 22A is blocked; synchronous/native code is not hard-preempted"
+  ],
+  "release_recommendation": "NO-GO",
+  "recovery": {
+    "status": "PARTIAL",
+    "date": "2026-12-04",
+    "verified": [
+      "Shared provider evidence boundary",
+      "Owned async source and API DNS/HTTP",
+      "Pagination fallback message ownership",
+      "SDK async close and failed-maintenance cleanup",
+      "Bounded offline regression"
+    ],
+    "remaining": [
+      "22A enforceable browser connection boundary",
+      "22D browser-dependent teardown/deadline guarantee and unproven hard preemption of synchronous/native operations"
+    ],
+    "transition": "Independent Phase26/27 offline work verified; full phases remain PARTIAL and Phase22 OPEN.",
+    "report": "PHASE-22-EXECUTION-REPORT.md"
+  },
+  "history": [
+    {
+      "label": "Original Phase 22, before recovery",
+      "requirements": {
+        "22A": {
+          "status": "BLOCKED",
+          "evidence": "Current Chromium hostname transport cannot bind validated DNS answer to actual connection for all browser traffic; fail-closed test passed; no unsafe enablement"
+        },
+        "22B": {
+          "status": "VERIFIED",
+          "evidence": "Common provider-independent field mutation boundary reuses EvidenceValidator; Groq tool URLs require independent authorized fetch receipts. New 14-case cross-provider/category suite plus full regression. Missing-provenance ProviderManager output remains unapplied."
+        },
+        "22C": {
+          "status": "VERIFIED",
+          "evidence": "Existing ownership/TTL/cap tests plus fallback delivery message rebinding; full regression passed."
+        },
+        "22D": {
+          "status": "PARTIAL",
+          "evidence": "Production source HTTP and Groq/Tavily/native Gemini use cancellation-owned public-only DNS subprocesses and async connections; admission/queue/provider waits share monotonic budget. Browser process/context teardown and complete browser lifetime guarantees depend on blocked 22A; hard real-time preemption of synchronous CPU/native calls is not established."
+        },
+        "22E": {
+          "status": "VERIFIED",
+          "evidence": "4 logging unit tests passed; final formatted exception is redacted"
+        },
+        "22F": {
+          "status": "VERIFIED",
+          "evidence": "Real runtime cleanup continues after maintenance failure; installed Gemini SDK aclose supported. Existing runtime, cancellation and shutdown suite passed."
+        },
+        "22G": {
+          "status": "VERIFIED",
+          "evidence": "Final 268 unit passed / 1 Windows socket.sendmsg skip; 96 integration passed, finite 90-second suite bounds. See phase-23-evidence/final-regression-verified.txt; compile/infrastructure/diff checks passed."
+        }
+      },
+      "regression": "229 unit passed / 1 skip; 96 integration passed"
+    }
+  ]
+}

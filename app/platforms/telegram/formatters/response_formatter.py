@@ -1,13 +1,14 @@
 """Telegram message formatters for opportunities and research results."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 import html
 from typing import Any, Dict, List
 
 from app.opportunities.enums import FieldVerificationStatus
 from app.platforms.common.response_models import JobStatus, OpportunityItem, ResearchResponse
-from app.utils.urls import is_safe_url
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 MAX_TELEGRAM_MESSAGE_LENGTH = 4096
 
@@ -15,11 +16,6 @@ MAX_TELEGRAM_MESSAGE_LENGTH = 4096
 def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, Any]) -> str:
     """Format a metadata field using evidence status instead of raw 'Unknown'."""
     val = (raw_value or "").strip()
-    if val.lower() == "not applicable":
-        return "Not applicable"
-    if val and val.lower() != "unknown":
-        return html.escape(val)
-
     ev = field_evidence.get(field_name) if isinstance(field_evidence, dict) else None
     status = None
     ev_val = None
@@ -27,14 +23,22 @@ def _display_field(raw_value: str, field_name: str, field_evidence: Dict[str, An
         status = getattr(ev, "status", None) if not isinstance(ev, dict) else ev.get("status")
         ev_val = getattr(ev, "value", None) if not isinstance(ev, dict) else ev.get("value")
 
-    if status == FieldVerificationStatus.NOT_APPLICABLE.value:
-        return "Not applicable"
-    if status == FieldVerificationStatus.NOT_DISCLOSED.value:
-        return "Not disclosed"
     if status == FieldVerificationStatus.CONFLICTING_EVIDENCE.value:
-        return html.escape(str(ev_val)) if ev_val else "Conflicting sources"
+        return "Conflicting sources"
     if status == FieldVerificationStatus.SOURCE_BLOCKED.value:
         return "Not verified"
+    if status == FieldVerificationStatus.NOT_DISCLOSED.value:
+        return "Not disclosed"
+    if status == FieldVerificationStatus.NOT_APPLICABLE.value:
+        return "Not applicable"
+    if status == FieldVerificationStatus.VERIFIED_VALUE.value:
+        if val and val.lower() != "unknown" and str(ev_val or "").strip().lower() == val.lower():
+            return html.escape(val)
+        return "Not verified"
+    if val.lower() == "not applicable":
+        return "Not applicable"
+    if val and val.lower() != "unknown":
+        return html.escape(val)
     return "Not verified"
 
 
@@ -141,6 +145,7 @@ def format_opportunity_card(item: OpportunityItem, index: int = 1) -> str:
     return "\n".join(lines)
 
 
+@timed("formatting")
 def format_research_response(response: ResearchResponse, page: int = 1, page_size: int = 3) -> str:
     """Format a paginated research response message within Telegram length limits."""
     if response.status == JobStatus.CANCELLED.value:

@@ -128,9 +128,9 @@ async def test_http_400_never_retries_or_rotates_credentials() -> None:
         ai_max_retries=2,
     )
     mock_client = MagicMock()
-    mock_client.models.generate_content.side_effect = RuntimeError(
+    mock_client.aio.models.generate_content = AsyncMock(side_effect=RuntimeError(
         "400 INVALID_ARGUMENT: Manually set deadline 5s is too short."
-    )
+    ))
     provider = GoogleGemmaProvider(settings=settings, client=mock_client)
     provider._injected_client = False  # Exercise real 400/401 handling path
 
@@ -139,8 +139,9 @@ async def test_http_400_never_retries_or_rotates_credentials() -> None:
 
     assert exc_info.value.category == ProviderErrorCategory.INVALID_REQUEST
     assert exc_info.value.status_code == 400
-    assert mock_client.models.generate_content.call_count == 1
+    assert mock_client.aio.models.generate_content.await_count == 1
     assert provider.credential_manager.active_slot == "slot_1"
+    await provider.close()
 
 
 # 5 & 6. Groq is selected first when configured; legacy AI_PROVIDER=google does not override AI_PRIMARY_PROVIDER
@@ -262,7 +263,7 @@ async def test_masschallenge_http2_failure_not_reported_as_200_and_bounded_http1
             error_code="REMOTE_DISCONNECTED",
         )
 
-    fetcher._fetch_http_lightweight = fake_http11  # type: ignore[method-assign]
+    fetcher._async_http.fetch = AsyncMock(side_effect=fake_http11)  # type: ignore[method-assign]
 
     page = await fetcher.fetch("https://masschallenge.org/programs/", access_method="JAVASCRIPT_RENDERED")
     assert page.is_success is False
@@ -284,7 +285,7 @@ async def test_startup_world_cup_404_no_browser_fallback_and_registry_url() -> N
     pw.is_available.return_value = True
     pw.fetch_page = AsyncMock()
     fetcher = PageFetcher(settings=Settings(), playwright_client=pw)
-    fetcher._fetch_http_lightweight = MagicMock(  # type: ignore[method-assign]
+    fetcher._async_http.fetch = AsyncMock(  # type: ignore[method-assign]
         return_value=FetchedPage(
             url="https://www.startupworldcup.io/apply",
             status_code=404,
@@ -313,7 +314,7 @@ async def test_slow_government_portal_timeout_does_not_launch_playwright() -> No
     pw.is_available.return_value = True
     pw.fetch_page = AsyncMock()
     fetcher = PageFetcher(settings=Settings(), playwright_client=pw)
-    fetcher._fetch_http_lightweight = MagicMock(  # type: ignore[method-assign]
+    fetcher._async_http.fetch = AsyncMock(  # type: ignore[method-assign]
         return_value=FetchedPage(
             url="https://www.indiascienceandtechnology.gov.in/funding-opportunities-startups",
             status_code=0,

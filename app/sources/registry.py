@@ -1,6 +1,7 @@
 """Source catalog loader, policy-aware source selection, and ephemeral source registry (OS-005, OS-012)."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 import logging
 from dataclasses import dataclass, field
@@ -18,7 +19,7 @@ from app.opportunities.enums import (
     SourceAuthorityLevel,
 )
 from app.runtime.request_context import RequestContext
-from app.utils.urls import is_safe_url
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 logger = logging.getLogger("opportunity_scout.sources.registry")
 
@@ -248,6 +249,25 @@ class SourceRegistry:
         source_cats = set(source.supported_categories) | {source.category}
         return bool(compatible_cats & source_cats)
 
+    def is_url_allowed_for_auto_fetch(self, url: str) -> bool:
+        """Apply catalog manual, disabled and sunset rules to any destination URL."""
+        if not url or not is_safe_url(url) or _is_sunset_url(url):
+            return False
+        host = (urlparse(url).hostname or "").lower().rstrip(".")
+        if host.startswith("www."):
+            host = host[4:]
+        if not host:
+            return False
+        for source in self.load_all_sources():
+            source_host = (urlparse(source.canonical_base_url or source.url).hostname or "").lower().rstrip(".")
+            if source_host.startswith("www."):
+                source_host = source_host[4:]
+            if source_host and (host == source_host or host.endswith("." + source_host)):
+                if not source.can_auto_fetch:
+                    return False
+        return True
+
+    @timed("source_selection")
     def get_sources_for_request(
         self,
         context: Optional[RequestContext] = None,
@@ -277,7 +297,7 @@ class SourceRegistry:
         # Merge ephemeral custom URLs from context without persisting
         if context and context.custom_urls:
             for idx, raw_url in enumerate(context.custom_urls):
-                if is_safe_url(raw_url) and not _is_sunset_url(raw_url):
+                if self.is_url_allowed_for_auto_fetch(raw_url):
                     matched_sources.append(
                         SourceConfig(
                             id=f"custom_{context.request_id[:8]}_{idx}",
@@ -288,7 +308,7 @@ class SourceRegistry:
                             parser_type="generic_html",
                             rate_limit_delay_seconds=1.0,
                             priority=1,
-                            authority_level=SourceAuthorityLevel.OFFICIAL_ORGANISER.value,
+                            authority_level=SourceAuthorityLevel.AGGREGATOR.value,
                             access_method=SourceAccessMethod.PUBLIC_HTML.value,
                         )
                     )

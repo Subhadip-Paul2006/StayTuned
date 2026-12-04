@@ -174,11 +174,15 @@ async def test_orchestrator_groq_enrichment_and_fallback_mocked():
     registry = MagicMock(spec=SourceRegistry)
     registry.get_sources_for_request.return_value = [src]
 
+    detail_fetches = 0
     async def fake_fetch(url, **kwargs):
+        nonlocal detail_fetches
         if "abhyudaya.devfolio.co" in url:
+            detail_fetches += 1
             return FetchedPage(
                 url="https://abhyudaya.devfolio.co/overview",
-                text="ABHYUDAYA 2026. Happening: Challakere Rural, India. Free entry.",
+                text=("ABHYUDAYA 2026. Happening: Challakere Rural, India. Free entry." +
+                      (" ABHYUDAYA 2026. Total Prize Pool: INR 75,000." if detail_fetches > 1 else "")),
                 raw_html=_abhyudaya_detail_html(),
                 is_success=True,
                 status_code=200,
@@ -199,7 +203,7 @@ async def test_orchestrator_groq_enrichment_and_fallback_mocked():
     mock_groq.circuit_breaker = AICircuitBreaker()
     mock_groq.browser_search = AsyncMock(
         return_value=GroqBrowserDiscoveryResult(
-            content="Official announcement for ABHYUDAYA 2026 states Total Prize Pool: INR 75,000.",
+            content="ABHYUDAYA 2026. Total Prize Pool: INR 75,000.",
             accessed_urls=["https://abhyudaya.devfolio.co/overview"],
             search_snippets_only=False,
         )
@@ -213,7 +217,7 @@ async def test_orchestrator_groq_enrichment_and_fallback_mocked():
                     prize_pool=GroqEnrichedField(
                         value="INR 75,000",
                         source_url="https://abhyudaya.devfolio.co/overview",
-                        evidence_excerpt="Total Prize Pool: INR 75,000",
+                        evidence_excerpt="ABHYUDAYA 2026. Total Prize Pool: INR 75,000",
                     ),
                     eligibility=GroqEnrichedField(
                         value="PhD students only",
@@ -235,7 +239,11 @@ async def test_orchestrator_groq_enrichment_and_fallback_mocked():
     )
 
     ctx = RequestContext(user_id=43, chat_id=43, category="hackathons")
-    resp = await orchestrator.execute_research(ctx)
+    from app.runtime.metrics import Metrics, metrics_scope
+    metrics = Metrics(True)
+    with metrics_scope(metrics):
+        resp = await orchestrator.execute_research(ctx)
+    assert "research.deterministic" not in metrics.snapshot()
 
     assert resp.status == JobStatus.COMPLETED.value
     assert resp.groq_browser_search_calls_made == 1

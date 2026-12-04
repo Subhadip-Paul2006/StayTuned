@@ -1,0 +1,2166 @@
+{
+  "kind": "offline simulated partial pipeline; never production latency",
+  "network_pairs": [
+    {
+      "before": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.03094370000053459,
+          0.034257700000125624,
+          0.028350200000204495,
+          0.023630400000001828
+        ],
+        "p50_of_batch_p50_seconds": 0.029646950000369543,
+        "request_latency": {
+          "p50_seconds": 0.034257700000125624,
+          "p95_seconds": 0.061631100000340666,
+          "p99_seconds": null,
+          "min_seconds": 0.02306589999989228,
+          "max_seconds": 0.06209170000056474
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 8.139999954437371e-05,
+          "p95_seconds": 0.030445899999904213,
+          "p99_seconds": null,
+          "min_seconds": 7.300000106624793e-06,
+          "max_seconds": 0.031239199999617995
+        },
+        "throughput_completed_per_second": 103.90226606552116,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.09375,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65646592,
+          "peak_rss_bytes": 65646592
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.006728499999662745,
+          "p95_seconds": 0.01315919999990001,
+          "p99_seconds": null,
+          "min_seconds": 0.001065399999897636,
+          "max_seconds": 0.016339699999771255
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.03094039999996312,
+          0.03592930000013439,
+          0.030740700000023935,
+          0.029990600000019185
+        ],
+        "p50_of_batch_p50_seconds": 0.030840549999993527,
+        "request_latency": {
+          "p50_seconds": 0.034857499999816355,
+          "p95_seconds": 0.04166979999990872,
+          "p99_seconds": null,
+          "min_seconds": 0.029391900000518945,
+          "max_seconds": 0.041902600000867096
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 2.6000000616477337e-05,
+          "p95_seconds": 0.0338659999997617,
+          "p99_seconds": null,
+          "min_seconds": 7.3999999585794285e-06,
+          "max_seconds": 0.035084899999674235
+        },
+        "throughput_completed_per_second": 156.91628124175824,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.078125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65818624,
+          "peak_rss_bytes": 65818624
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.006095999999270134,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0008477000002312706,
+          "max_seconds": 0.014887400000698107
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    },
+    {
+      "before": {
+        "simulated_delay_seconds": 0.05,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.06935350000003382,
+          0.08299989999977697,
+          0.07470150000062858,
+          0.07662369999980001
+        ],
+        "p50_of_batch_p50_seconds": 0.0756626000002143,
+        "request_latency": {
+          "p50_seconds": 0.08299989999977697,
+          "p95_seconds": 0.15805710000040563,
+          "p99_seconds": null,
+          "min_seconds": 0.06891229999928328,
+          "max_seconds": 0.15876060000027792
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 8.580000030633528e-05,
+          "p95_seconds": 0.07721289999972214,
+          "p99_seconds": null,
+          "min_seconds": 1.6899999536690302e-05,
+          "max_seconds": 0.07892399999946065
+        },
+        "throughput_completed_per_second": 39.51375037354523,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.234375,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65830912,
+          "peak_rss_bytes": 65830912
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.009427499999328574,
+          "p95_seconds": 0.015308399999521497,
+          "p99_seconds": null,
+          "min_seconds": 0.0007866999995894729,
+          "max_seconds": 0.017831599999335594
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 0.05,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.08089300000028743,
+          0.09360130000004574,
+          0.08273009999993519,
+          0.0849463000004107
+        ],
+        "p50_of_batch_p50_seconds": 0.08383820000017295,
+        "request_latency": {
+          "p50_seconds": 0.09294489999956568,
+          "p95_seconds": 0.11204540000017005,
+          "p99_seconds": null,
+          "min_seconds": 0.0794742000007318,
+          "max_seconds": 0.11330679999991844
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 4.929999977321131e-05,
+          "p95_seconds": 0.0889019999995071,
+          "p99_seconds": null,
+          "min_seconds": 1.4700000065204222e-05,
+          "max_seconds": 0.09148659999937081
+        },
+        "throughput_completed_per_second": 57.73002649332014,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.234375,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65900544,
+          "peak_rss_bytes": 65900544
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.006897399999725167,
+          "p95_seconds": 0.016751399999629938,
+          "p99_seconds": null,
+          "min_seconds": 0.0009680000003936583,
+          "max_seconds": 0.023307300000051327
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    },
+    {
+      "before": {
+        "simulated_delay_seconds": 0.1,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.13022229999933188,
+          0.12662790000013047,
+          0.12861869999960618,
+          0.1204278000004706
+        ],
+        "p50_of_batch_p50_seconds": 0.12762329999986832,
+        "request_latency": {
+          "p50_seconds": 0.13022229999933188,
+          "p95_seconds": 0.2501223999997819,
+          "p99_seconds": null,
+          "min_seconds": 0.11424080000051617,
+          "max_seconds": 0.25038580000000366
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 8.820000039122533e-05,
+          "p95_seconds": 0.12375119999978779,
+          "p99_seconds": null,
+          "min_seconds": 1.919999976962572e-05,
+          "max_seconds": 0.12677799999983108
+        },
+        "throughput_completed_per_second": 23.952203378185562,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.28125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65908736,
+          "peak_rss_bytes": 65908736
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.010503399999943212,
+          "p95_seconds": 0.011695999999683408,
+          "p99_seconds": null,
+          "min_seconds": 0.00154220000069472,
+          "max_seconds": 0.01420200000040495
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 0.1,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.13067510000018956,
+          0.14515299999948184,
+          0.12913699999990058,
+          0.1417332000000897
+        ],
+        "p50_of_batch_p50_seconds": 0.13620415000013963,
+        "request_latency": {
+          "p50_seconds": 0.14515299999948184,
+          "p95_seconds": 0.16216129999975237,
+          "p99_seconds": null,
+          "min_seconds": 0.1277853999999934,
+          "max_seconds": 0.16287889999966865
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 6.000000030326191e-05,
+          "p95_seconds": 0.1406698000000688,
+          "p99_seconds": null,
+          "min_seconds": 1.539999993838137e-05,
+          "max_seconds": 0.14302160000079311
+        },
+        "throughput_completed_per_second": 38.433403239467786,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.21875,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65945600,
+          "peak_rss_bytes": 65945600
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.004322900000370282,
+          "p95_seconds": 0.01466900000024907,
+          "p99_seconds": null,
+          "min_seconds": 0.00076439999986178,
+          "max_seconds": 0.016678899999642453
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    },
+    {
+      "before": {
+        "simulated_delay_seconds": 0.25,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.2794035000006261,
+          0.279188499999691,
+          0.2669243999998798,
+          0.26734029999988707
+        ],
+        "p50_of_batch_p50_seconds": 0.273264399999789,
+        "request_latency": {
+          "p50_seconds": 0.2794035000006261,
+          "p95_seconds": 0.5614802999998574,
+          "p99_seconds": null,
+          "min_seconds": 0.2662017000002379,
+          "max_seconds": 0.5625154999997903
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 4.529999932856299e-05,
+          "p95_seconds": 0.2754971000003934,
+          "p99_seconds": null,
+          "min_seconds": 1.5800000255694613e-05,
+          "max_seconds": 0.2772430000004533
+        },
+        "throughput_completed_per_second": 10.880942405681825,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.328125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65949696,
+          "peak_rss_bytes": 65949696
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.00596499999948719,
+          "p95_seconds": 0.011414099999565223,
+          "p99_seconds": 0.01882880000004661,
+          "min_seconds": 0.0008830999996644094,
+          "max_seconds": 0.02397209999991901
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 0.25,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.2826605999998719,
+          0.27261859999998705,
+          0.27705109999988053,
+          0.28754530000060186
+        ],
+        "p50_of_batch_p50_seconds": 0.2798558499998762,
+        "request_latency": {
+          "p50_seconds": 0.2851938000003429,
+          "p95_seconds": 0.3035260000006019,
+          "p99_seconds": null,
+          "min_seconds": 0.27116190000015195,
+          "max_seconds": 0.30480660000011994
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 4.749999970954377e-05,
+          "p95_seconds": 0.284240600000885,
+          "p99_seconds": null,
+          "min_seconds": 1.1399999493733048e-05,
+          "max_seconds": 0.2860185999998066
+        },
+        "throughput_completed_per_second": 20.425785716146464,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.1875,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65990656,
+          "peak_rss_bytes": 65990656
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.0065584000004673725,
+          "p95_seconds": 0.01158069999939471,
+          "p99_seconds": 0.014671900000503228,
+          "min_seconds": 0.00022330000057991118,
+          "max_seconds": 0.01624000000003434
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    },
+    {
+      "before": {
+        "simulated_delay_seconds": 0.5,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.5330428999996002,
+          0.5244782999998279,
+          0.52571959999932,
+          0.5341256000001522
+        ],
+        "p50_of_batch_p50_seconds": 0.5293812499994601,
+        "request_latency": {
+          "p50_seconds": 0.5341256000001522,
+          "p95_seconds": 1.0616353000004892,
+          "p99_seconds": null,
+          "min_seconds": 0.5191151999997601,
+          "max_seconds": 1.0623344999994515
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 0.0001436000002286164,
+          "p95_seconds": 0.530101399999694,
+          "p99_seconds": null,
+          "min_seconds": 1.449999945180025e-05,
+          "max_seconds": 0.5306141000000935
+        },
+        "throughput_completed_per_second": 5.672175751608438,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.3125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 65998848,
+          "peak_rss_bytes": 65998848
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.008453300000037415,
+          "p95_seconds": 0.011539100000045436,
+          "p99_seconds": 0.016288299999469017,
+          "min_seconds": 0.0002700999995067831,
+          "max_seconds": 0.01964799999961542
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 0.5,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.5184699000001274,
+          0.5246888000001491,
+          0.5206093999995574,
+          0.5283345000007102
+        ],
+        "p50_of_batch_p50_seconds": 0.5226490999998532,
+        "request_latency": {
+          "p50_seconds": 0.5260763999995106,
+          "p95_seconds": 0.5415902999993705,
+          "p99_seconds": null,
+          "min_seconds": 0.5179271999995763,
+          "max_seconds": 0.5422042000000147
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 4.949999947712058e-05,
+          "p95_seconds": 0.5252461999998559,
+          "p99_seconds": null,
+          "min_seconds": 1.4100000043981709e-05,
+          "max_seconds": 0.5265045000005557
+        },
+        "throughput_completed_per_second": 11.227753959866002,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.109375,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66027520,
+          "peak_rss_bytes": 66027520
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.009075099999899975,
+          "p95_seconds": 0.011592999999375023,
+          "p99_seconds": 0.019156399999810673,
+          "min_seconds": 0.00023900000007415646,
+          "max_seconds": 0.019884499999643594
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    },
+    {
+      "before": {
+        "simulated_delay_seconds": 1.0,
+        "cache_enabled": false,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          1.0171852000003128,
+          1.0202942999994775,
+          1.0224576999999044,
+          1.0276818000002095
+        ],
+        "p50_of_batch_p50_seconds": 1.021375999999691,
+        "request_latency": {
+          "p50_seconds": 1.0276818000002095,
+          "p95_seconds": 2.0642842000006567,
+          "p99_seconds": null,
+          "min_seconds": 1.0164259000002858,
+          "max_seconds": 2.065427499999714
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 3.950000063923653e-05,
+          "p95_seconds": 1.0235937999996167,
+          "p99_seconds": null,
+          "min_seconds": 1.4199999895936344e-05,
+          "max_seconds": 1.0252229999996416
+        },
+        "throughput_completed_per_second": 2.930151953406946,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 24,
+        "cpu_seconds": 0.328125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66031616,
+          "peak_rss_bytes": 66031616
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.007962600000719248,
+          "p95_seconds": 0.011838599999573488,
+          "p99_seconds": 0.015971099999769648,
+          "min_seconds": 0.0003796000001966603,
+          "max_seconds": 0.05903059999956895
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "after": {
+        "simulated_delay_seconds": 1.0,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 4,
+        "counts": {
+          "requested": 100,
+          "admitted": 24,
+          "completed": 24,
+          "rejected": 76,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          1.0275224999995771,
+          1.0385796999999002,
+          1.029480300000614,
+          1.0246278000004168
+        ],
+        "p50_of_batch_p50_seconds": 1.0285014000000956,
+        "request_latency": {
+          "p50_seconds": 1.0349699999997028,
+          "p95_seconds": 1.0522920000003069,
+          "p99_seconds": null,
+          "min_seconds": 1.0239707999999155,
+          "max_seconds": 1.0531968999994206
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 0.00010019999990618089,
+          "p95_seconds": 1.0344998000000487,
+          "p99_seconds": null,
+          "min_seconds": 1.5099999473022763e-05,
+          "max_seconds": 1.0352407000000312
+        },
+        "throughput_completed_per_second": 5.758136943277562,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 4,
+        "cpu_seconds": 0.1875,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66072576,
+          "peak_rss_bytes": 66072576
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.0074018999995314515,
+          "p95_seconds": 0.01157820000036736,
+          "p99_seconds": 0.01452149999942776,
+          "min_seconds": 0.0006205000000772997,
+          "max_seconds": 0.01926359999935812
+        },
+        "cache_hits": 12,
+        "singleflight_waiters": 8,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          },
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      },
+      "results_equal": true,
+      "admission_equal": true
+    }
+  ],
+  "instrumentation": [
+    {
+      "simulated_delay_seconds": 0.001,
+      "cache_enabled": true,
+      "metrics": false,
+      "tracemalloc": false,
+      "batches": 4,
+      "counts": {
+        "requested": 100,
+        "admitted": 24,
+        "completed": 24,
+        "rejected": 76,
+        "cancelled": 0
+      },
+      "batch_p50_seconds": [
+        0.022540599999956612,
+        0.01645730000018375,
+        0.023542200000520097,
+        0.02276759999949718
+      ],
+      "p50_of_batch_p50_seconds": 0.022654099999726895,
+      "request_latency": {
+        "p50_seconds": 0.023542200000520097,
+        "p95_seconds": 0.03646850000041013,
+        "p99_seconds": null,
+        "min_seconds": 0.01592640000035317,
+        "max_seconds": 0.03696169999966514
+      },
+      "queue_wait_seconds": {
+        "p50_seconds": null,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": null,
+        "max_seconds": null
+      },
+      "throughput_completed_per_second": 180.19424940188074,
+      "timeout_rate": null,
+      "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+      "fetches": 4,
+      "cpu_seconds": 0.109375,
+      "python_heap_current_peak_bytes": null,
+      "process_memory": {
+        "rss_bytes": 66076672,
+        "peak_rss_bytes": 66076672
+      },
+      "event_loop_delay": {
+        "p50_seconds": 0.007851399999817658,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.000899199999475968,
+        "max_seconds": 0.010819299999748181
+      },
+      "cache_hits": 0,
+      "singleflight_waiters": 0,
+      "provider_attempts": 0,
+      "result_digests": [
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+      ],
+      "remaining_tasks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reuse_after_close": [
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        }
+      ]
+    },
+    {
+      "simulated_delay_seconds": 0.001,
+      "cache_enabled": true,
+      "metrics": true,
+      "tracemalloc": false,
+      "batches": 4,
+      "counts": {
+        "requested": 100,
+        "admitted": 24,
+        "completed": 24,
+        "rejected": 76,
+        "cancelled": 0
+      },
+      "batch_p50_seconds": [
+        0.028847999999925378,
+        0.023572600000079547,
+        0.018198899999333662,
+        0.02469889999974839
+      ],
+      "p50_of_batch_p50_seconds": 0.02413574999991397,
+      "request_latency": {
+        "p50_seconds": 0.028688100000181294,
+        "p95_seconds": 0.037446600000293984,
+        "p99_seconds": null,
+        "min_seconds": 0.017314300000180083,
+        "max_seconds": 0.03817890000027546
+      },
+      "queue_wait_seconds": {
+        "p50_seconds": 5.130000045028282e-05,
+        "p95_seconds": 0.026130999999622873,
+        "p99_seconds": null,
+        "min_seconds": 1.919999976962572e-05,
+        "max_seconds": 0.02694329999940237
+      },
+      "throughput_completed_per_second": 169.0445601455357,
+      "timeout_rate": null,
+      "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+      "fetches": 4,
+      "cpu_seconds": 0.125,
+      "python_heap_current_peak_bytes": null,
+      "process_memory": {
+        "rss_bytes": 66117632,
+        "peak_rss_bytes": 66117632
+      },
+      "event_loop_delay": {
+        "p50_seconds": 0.006763600000449514,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.0005053999994925106,
+        "max_seconds": 0.013285799999830487
+      },
+      "cache_hits": 12,
+      "singleflight_waiters": 8,
+      "provider_attempts": 0,
+      "result_digests": [
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+      ],
+      "remaining_tasks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reuse_after_close": [
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        }
+      ]
+    },
+    {
+      "simulated_delay_seconds": 0.001,
+      "cache_enabled": true,
+      "metrics": false,
+      "tracemalloc": true,
+      "batches": 4,
+      "counts": {
+        "requested": 100,
+        "admitted": 24,
+        "completed": 24,
+        "rejected": 76,
+        "cancelled": 0
+      },
+      "batch_p50_seconds": [
+        0.07904389999930572,
+        0.06131299999924522,
+        0.06868690000010247,
+        0.06648039999981847
+      ],
+      "p50_of_batch_p50_seconds": 0.06758364999996047,
+      "request_latency": {
+        "p50_seconds": 0.07904389999930572,
+        "p95_seconds": 0.1175121999995099,
+        "p99_seconds": null,
+        "min_seconds": 0.058818600000449806,
+        "max_seconds": 0.11918450000030134
+      },
+      "queue_wait_seconds": {
+        "p50_seconds": null,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": null,
+        "max_seconds": null
+      },
+      "throughput_completed_per_second": 55.65318050978221,
+      "timeout_rate": null,
+      "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+      "fetches": 4,
+      "cpu_seconds": 0.34375,
+      "python_heap_current_peak_bytes": [
+        267410,
+        347592
+      ],
+      "process_memory": {
+        "rss_bytes": 66244608,
+        "peak_rss_bytes": 66244608
+      },
+      "event_loop_delay": {
+        "p50_seconds": 0.018605300000781425,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.006268199999904027,
+        "max_seconds": 0.03677499999968859
+      },
+      "cache_hits": 0,
+      "singleflight_waiters": 0,
+      "provider_attempts": 0,
+      "result_digests": [
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+      ],
+      "remaining_tasks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reuse_after_close": [
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        }
+      ]
+    },
+    {
+      "simulated_delay_seconds": 0.001,
+      "cache_enabled": true,
+      "metrics": true,
+      "tracemalloc": true,
+      "batches": 4,
+      "counts": {
+        "requested": 100,
+        "admitted": 24,
+        "completed": 24,
+        "rejected": 76,
+        "cancelled": 0
+      },
+      "batch_p50_seconds": [
+        0.07083280000006198,
+        0.06500009999945178,
+        0.08525639999970736,
+        0.07694400000036694
+      ],
+      "p50_of_batch_p50_seconds": 0.07388840000021446,
+      "request_latency": {
+        "p50_seconds": 0.08525639999970736,
+        "p95_seconds": 0.1267219000001205,
+        "p99_seconds": null,
+        "min_seconds": 0.06277240000054007,
+        "max_seconds": 0.12972919999992882
+      },
+      "queue_wait_seconds": {
+        "p50_seconds": 0.00012280000009923242,
+        "p95_seconds": 0.07453809999969963,
+        "p99_seconds": null,
+        "min_seconds": 4.309999985707691e-05,
+        "max_seconds": 0.07841160000043601
+      },
+      "throughput_completed_per_second": 50.133187167311455,
+      "timeout_rate": null,
+      "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+      "fetches": 4,
+      "cpu_seconds": 0.390625,
+      "python_heap_current_peak_bytes": [
+        363068,
+        476819
+      ],
+      "process_memory": {
+        "rss_bytes": 66428928,
+        "peak_rss_bytes": 66428928
+      },
+      "event_loop_delay": {
+        "p50_seconds": 0.016620500000608444,
+        "p95_seconds": 0.03591989999960788,
+        "p99_seconds": null,
+        "min_seconds": 0.0006851999997888924,
+        "max_seconds": 0.04011660000025586
+      },
+      "cache_hits": 12,
+      "singleflight_waiters": 8,
+      "provider_attempts": 0,
+      "result_digests": [
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2",
+        "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+      ],
+      "remaining_tasks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reuse_after_close": [
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        },
+        {
+          "entries": 0,
+          "serialized_bytes": 0,
+          "inflight": 0
+        }
+      ]
+    }
+  ],
+  "bursts": [
+    {
+      "mixed": false,
+      "users": 1,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 1,
+          "admitted": 1,
+          "completed": 1,
+          "rejected": 0,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.03198640000027808
+        ],
+        "p50_of_batch_p50_seconds": 0.03198640000027808,
+        "request_latency": {
+          "p50_seconds": 0.03198640000027808,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.03198640000027808,
+          "max_seconds": 0.03198640000027808
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 3.680000008898787e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 3.680000008898787e-05,
+          "max_seconds": 3.680000008898787e-05
+        },
+        "throughput_completed_per_second": 30.629090898610297,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.0,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.005912599999755912,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.004318500000517815,
+          "max_seconds": 0.013378900000243447
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "bec6b2578d836905c8d26a2829faf2e96b4e837868684da7fa4c40c2390c8c1a"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": false,
+      "users": 10,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 10,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 4,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.0308074000004126
+        ],
+        "p50_of_batch_p50_seconds": 0.0308074000004126,
+        "request_latency": {
+          "p50_seconds": 0.0308074000004126,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.029888600000049337,
+          "max_seconds": 0.04284410000036587
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 2.4699999812582973e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.3099999705445953e-05,
+          "max_seconds": 0.02983230000063486
+        },
+        "throughput_completed_per_second": 135.8434178187819,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.03125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.008078599999971629,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0006080000003930762,
+          "max_seconds": 0.012280000000027939
+        },
+        "cache_hits": 3,
+        "singleflight_waiters": 2,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": false,
+      "users": 25,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 25,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 19,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.03476010000031238
+        ],
+        "p50_of_batch_p50_seconds": 0.03476010000031238,
+        "request_latency": {
+          "p50_seconds": 0.03476010000031238,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.034128299999792944,
+          "max_seconds": 0.044025999999576015
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 2.320000021427404e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.880000036180718e-05,
+          "max_seconds": 0.03353820000029373
+        },
+        "throughput_completed_per_second": 134.1390619653546,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.046875,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.007361899999632442,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.006664200000268465,
+          "max_seconds": 0.010699999999924329
+        },
+        "cache_hits": 3,
+        "singleflight_waiters": 2,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": false,
+      "users": 50,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 50,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 44,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.037882100000388164
+        ],
+        "p50_of_batch_p50_seconds": 0.037882100000388164,
+        "request_latency": {
+          "p50_seconds": 0.037882100000388164,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.03723970000010013,
+          "max_seconds": 0.050529899999673944
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 3.0499999411404133e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.4199999895936344e-05,
+          "max_seconds": 0.036010499999974854
+        },
+        "throughput_completed_per_second": 115.82161926341583,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.03125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.003268300000054296,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0005787999999665771,
+          "max_seconds": 0.011576500000155646
+        },
+        "cache_hits": 3,
+        "singleflight_waiters": 2,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": false,
+      "users": 100,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 100,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 94,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.04011560000071768
+        ],
+        "p50_of_batch_p50_seconds": 0.04011560000071768,
+        "request_latency": {
+          "p50_seconds": 0.04011560000071768,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.03878830000030575,
+          "max_seconds": 0.05162010000003647
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 3.930000002583256e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.7100000150094274e-05,
+          "max_seconds": 0.03493080000043847
+        },
+        "throughput_completed_per_second": 113.7507607084827,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.03125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.0046025000002555315,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0021307999996861325,
+          "max_seconds": 0.011680400000041117
+        },
+        "cache_hits": 3,
+        "singleflight_waiters": 2,
+        "provider_attempts": 0,
+        "result_digests": [
+          "74f0a048daeeb334c03e7b4ca62809c0e1ec5fdb739787226b550bbab9abe6c2"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": true,
+      "users": 1,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 1,
+          "admitted": 1,
+          "completed": 1,
+          "rejected": 0,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.024107899999762594
+        ],
+        "p50_of_batch_p50_seconds": 0.024107899999762594,
+        "request_latency": {
+          "p50_seconds": 0.024107899999762594,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.024107899999762594,
+          "max_seconds": 0.024107899999762594
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 2.3399999918183312e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 2.3399999918183312e-05,
+          "max_seconds": 2.3399999918183312e-05
+        },
+        "throughput_completed_per_second": 40.58375675577505,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 1,
+        "cpu_seconds": 0.03125,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66428928,
+          "peak_rss_bytes": 66428928
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.001542999999510357,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0005166000001918291,
+          "max_seconds": 0.01001749999988533
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "bec6b2578d836905c8d26a2829faf2e96b4e837868684da7fa4c40c2390c8c1a"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": true,
+      "users": 10,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 10,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 4,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.04159159999926487
+        ],
+        "p50_of_batch_p50_seconds": 0.04159159999926487,
+        "request_latency": {
+          "p50_seconds": 0.04159159999926487,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.036458000000493485,
+          "max_seconds": 0.07354970000051253
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 2.949999998236308e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 2.080000012938399e-05,
+          "max_seconds": 0.04040970000005473
+        },
+        "throughput_completed_per_second": 80.4533276830369,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 6,
+        "cpu_seconds": 0.0625,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66433024,
+          "peak_rss_bytes": 66433024
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.004884400000373716,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.000959899999652407,
+          "max_seconds": 0.011827800000100978
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "fbd23662c18b5480792364917a2ba89642a8f07524e750e513b3bf9602e180f3"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": true,
+      "users": 25,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 25,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 19,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.03653440000016417
+        ],
+        "p50_of_batch_p50_seconds": 0.03653440000016417,
+        "request_latency": {
+          "p50_seconds": 0.03653440000016417,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.03556710000066232,
+          "max_seconds": 0.07282850000046892
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 3.820000074483687e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 2.029999996011611e-05,
+          "max_seconds": 0.03458429999955115
+        },
+        "throughput_completed_per_second": 81.19453398408409,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 6,
+        "cpu_seconds": 0.0625,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66453504,
+          "peak_rss_bytes": 66453504
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.0056639999994513345,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0015305999996780882,
+          "max_seconds": 0.010282800000022688
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "fbd23662c18b5480792364917a2ba89642a8f07524e750e513b3bf9602e180f3"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": true,
+      "users": 50,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 50,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 44,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.04569029999947816
+        ],
+        "p50_of_batch_p50_seconds": 0.04569029999947816,
+        "request_latency": {
+          "p50_seconds": 0.04569029999947816,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0443939999995564,
+          "max_seconds": 0.10022990000015852
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 0.00011679999988700729,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.539999993838137e-05,
+          "max_seconds": 0.042897199999970326
+        },
+        "throughput_completed_per_second": 58.83466185254533,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 6,
+        "cpu_seconds": 0.0625,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66457600,
+          "peak_rss_bytes": 66457600
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.005050799999589799,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.0025839000000996747,
+          "max_seconds": 0.018800700000720098
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "fbd23662c18b5480792364917a2ba89642a8f07524e750e513b3bf9602e180f3"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    },
+    {
+      "mixed": true,
+      "users": 100,
+      "measurement": {
+        "simulated_delay_seconds": 0.01,
+        "cache_enabled": true,
+        "metrics": true,
+        "tracemalloc": false,
+        "batches": 1,
+        "counts": {
+          "requested": 100,
+          "admitted": 6,
+          "completed": 6,
+          "rejected": 94,
+          "cancelled": 0
+        },
+        "batch_p50_seconds": [
+          0.06285689999913302
+        ],
+        "p50_of_batch_p50_seconds": 0.06285689999913302,
+        "request_latency": {
+          "p50_seconds": 0.06285689999913302,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.06140810000033525,
+          "max_seconds": 0.10769470000013825
+        },
+        "queue_wait_seconds": {
+          "p50_seconds": 4.709999939223053e-05,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 1.650000012887176e-05,
+          "max_seconds": 0.05395489999955316
+        },
+        "throughput_completed_per_second": 54.82626470498456,
+        "timeout_rate": null,
+        "timeout_reason": "This successful workload has no injected timeout; see fault fixtures",
+        "fetches": 6,
+        "cpu_seconds": 0.09375,
+        "python_heap_current_peak_bytes": null,
+        "process_memory": {
+          "rss_bytes": 66473984,
+          "peak_rss_bytes": 66473984
+        },
+        "event_loop_delay": {
+          "p50_seconds": 0.00861760000054346,
+          "p95_seconds": null,
+          "p99_seconds": null,
+          "min_seconds": 0.001281199999648379,
+          "max_seconds": 0.024796700000588315
+        },
+        "cache_hits": 0,
+        "singleflight_waiters": 0,
+        "provider_attempts": 0,
+        "result_digests": [
+          "fbd23662c18b5480792364917a2ba89642a8f07524e750e513b3bf9602e180f3"
+        ],
+        "remaining_tasks": [
+          0
+        ],
+        "reuse_after_close": [
+          {
+            "entries": 0,
+            "serialized_bytes": 0,
+            "inflight": 0
+          }
+        ]
+      }
+    }
+  ],
+  "reuse_faults": {
+    "load_hit_expired_origins": [
+      "load",
+      "hit",
+      "load"
+    ],
+    "factory_calls": 2,
+    "operation_timeout": true,
+    "remaining_flights": 0,
+    "remaining_entries": 0,
+    "closing": true
+  },
+  "implementation_sha256": "73b54573d89e7c560f1ad9662431b323efdae75cbaea2ea24dd037e5790cbc4c"
+}

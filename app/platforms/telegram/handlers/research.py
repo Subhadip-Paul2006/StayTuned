@@ -6,15 +6,18 @@ import asyncio
 import html
 import inspect
 import logging
+import secrets
 import time
 from typing import Any, Dict, Optional
 
+from app.runtime.metrics import Metrics, timed, metrics_scope, record
+from app.config.settings import get_settings
 from app.platforms.common.request_context import RequestContext
 from app.platforms.common.response_models import JobStatus, ResearchResponse
 from app.platforms.telegram.formatters.response_formatter import format_research_response
 from app.platforms.telegram.keyboards.pagination import get_pagination_keyboard
 from app.runtime.cleanup import cleanup_request
-from app.runtime.in_memory_task_manager import InMemoryTaskManager
+from app.runtime.in_memory_task_manager import InMemoryTaskManager, TaskManagerError
 from app.runtime.rate_limiter import RateLimiter
 from app.services.research_service import ResearchService
 
@@ -22,6 +25,7 @@ logger = logging.getLogger("opportunity_scout.telegram.handlers.research")
 
 try:
     from aiogram import F, Router
+    from aiogram.filters import Command
     from aiogram.fsm.context import FSMContext
     from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
     from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -33,8 +37,37 @@ router = Router(name="research") if _HAS_AIOGRAM else None
 
 _GLOBAL_RESEARCH_SERVICE: Optional[ResearchService] = None
 _GLOBAL_RATE_LIMITER: Optional[RateLimiter] = None
-# Volatile in-memory cache for recent responses by chat_id (max 50, strictly in-memory)
+# Volatile per-chat/user results; metadata binds callbacks to the rendered message.
 _EPHEMERAL_PAGE_CACHE: Dict[str, ResearchResponse] = {}
+_PAGE_CACHE_META: Dict[str, tuple[float, int | None, str, str | None]] = {}
+
+
+def clear_page_cache() -> None:
+    _EPHEMERAL_PAGE_CACHE.clear()
+    _PAGE_CACHE_META.clear()
+
+
+def cache_page_response(chat_id: str, user_id: str, response: ResearchResponse, message: Any, category: str) -> str | None:
+    now = time.monotonic()
+    settings = get_settings()
+    ttl = settings.pagination_cache_ttl_seconds
+    capacity = settings.pagination_cache_max_entries
+    for key, (created, _, _, _) in list(_PAGE_CACHE_META.items()):
+        if key not in _EPHEMERAL_PAGE_CACHE or now - created > ttl:
+            _EPHEMERAL_PAGE_CACHE.pop(key, None)
+            _PAGE_CACHE_META.pop(key, None)
+    key = f"{chat_id}:{user_id}"
+    message_id = getattr(message, "message_id", None)
+    _EPHEMERAL_PAGE_CACHE.pop(key, None)
+    _PAGE_CACHE_META.pop(key, None)
+    _EPHEMERAL_PAGE_CACHE[key] = response
+    token = secrets.token_hex(4) if isinstance(message_id, int) else None
+    _PAGE_CACHE_META[key] = (now, message_id if isinstance(message_id, int) else None, category, token)
+    while len(_EPHEMERAL_PAGE_CACHE) > capacity:
+        oldest = next(iter(_EPHEMERAL_PAGE_CACHE))
+        _EPHEMERAL_PAGE_CACHE.pop(oldest, None)
+        _PAGE_CACHE_META.pop(oldest, None)
+    return token
 # Volatile in-memory tracker for active per-user/chat jobs to prevent duplicate button-press runs
 _ACTIVE_USER_JOBS: Dict[str, asyncio.Task[Any]] = {}
 
@@ -74,12 +107,14 @@ def get_retry_keyboard(category: Optional[str]) -> Any:
     }
 
 
+@timed("delivery")
 async def _safe_edit_text(
     message: Any,
     text: str,
     reply_markup: Any = None,
     parse_mode: str = "HTML",
     allow_answer_fallback: bool = False,
+    cache_key: str | None = None,
 ) -> bool:
     """Safely edit a Telegram message, handling Telegram API edit errors gracefully."""
     if message is None:
@@ -100,19 +135,40 @@ async def _safe_edit_text(
                 ans_kwargs: Dict[str, Any] = {"text": text, "parse_mode": parse_mode}
                 if reply_markup is not None:
                     ans_kwargs["reply_markup"] = reply_markup
-                await message.answer(**ans_kwargs)
+                delivered = await message.answer(**ans_kwargs)
+                new_id = getattr(delivered, "message_id", None)
+                meta = _PAGE_CACHE_META.get(cache_key) if cache_key else None
+                if meta is not None and isinstance(new_id, int):
+                    created, _, category, token = meta
+                    _PAGE_CACHE_META[cache_key] = (created, new_id, category, token)
                 return True
             except Exception as ans_err:
                 logger.warning("Telegram message.answer fallback failed: %s", ans_err)
         return False
 
 
+def _runtime_metrics(func):
+    from functools import wraps
+    @wraps(func)
+    async def wrapped(*args, **kwargs):
+        runtime = kwargs.get("runtime") or (args[2] if len(args) > 2 else None)
+        collector = getattr(getattr(runtime, "research_service", None), "metrics", None)
+        if isinstance(collector, Metrics):
+            with metrics_scope(collector):
+                return await func(*args, **kwargs)
+        return await func(*args, **kwargs)
+    return wrapped
+
+
+@_runtime_metrics
 async def handle_trigger_research(
     callback_query: Any,
     state: Any = None,
     runtime: Any = None,
+    preferences: Any = None,
 ) -> None:
     """Handle user tapping a category or 'research_all' callback."""
+    confirmed_at = time.monotonic()
     data = getattr(callback_query, "data", "")
     category = None
     if data.startswith("cat:"):
@@ -131,9 +187,21 @@ async def handle_trigger_research(
         )
         return
 
+    # Reserve this user/chat before the first await, so simultaneous callbacks
+    # cannot both pass the duplicate check while waiting for rate admission.
+    reservation = asyncio.current_task()
+    if reservation is not None:
+        _ACTIVE_USER_JOBS[job_key] = reservation
+        def _clear_reservation(done_task: asyncio.Task[Any]) -> None:
+            if _ACTIVE_USER_JOBS.get(job_key) is done_task:
+                _ACTIVE_USER_JOBS.pop(job_key, None)
+        reservation.add_done_callback(_clear_reservation)
+
     # Rate limiting check
     limiter = getattr(runtime, "rate_limiter", None) or get_rate_limiter()
     if not await limiter.is_allowed(user_id):
+        if _ACTIVE_USER_JOBS.get(job_key) is reservation:
+            _ACTIVE_USER_JOBS.pop(job_key, None)
         await callback_query.answer(
             "⏳ Rate limit reached. Please wait a moment before searching again.",
             show_alert=True,
@@ -168,7 +236,8 @@ async def handle_trigger_research(
 
     async def on_progress(stage: str) -> None:
         nonlocal last_progress_stage, last_edit_ts
-        if job_terminated or final_sent:
+        current = asyncio.current_task()
+        if job_terminated or final_sent or (current is not None and current.cancelling()):
             return
         if stage == last_progress_stage:
             return
@@ -198,6 +267,7 @@ async def handle_trigger_research(
         chat_id=chat_id,
         category=category,
         filters=filter_opts,
+        preferences=preferences,
     )
 
     service = getattr(runtime, "research_service", None) or get_research_service()
@@ -245,13 +315,12 @@ async def handle_trigger_research(
             _ACTIVE_USER_JOBS.pop(job_key, None)
 
         # Store ephemeral result in volatile RAM cache for in-memory pagination
-        cache_key = f"{chat_id}:{user_id}"
+        current = asyncio.current_task()
+        if ctx.is_cancelled or (current is not None and current.cancelling()):
+            return
+        page_token = None
         if response.is_success and response.total_count > 0:
-            _EPHEMERAL_PAGE_CACHE[cache_key] = response
-            _EPHEMERAL_PAGE_CACHE[chat_id] = response  # Backward compatibility for chat-only lookup
-            if len(_EPHEMERAL_PAGE_CACHE) > 100:
-                oldest_key = next(iter(_EPHEMERAL_PAGE_CACHE))
-                _EPHEMERAL_PAGE_CACHE.pop(oldest_key, None)
+            page_token = cache_page_response(chat_id, user_id, response, callback_query.message, category or "all")
 
         # Format output
         formatted = format_research_response(response, page=1)
@@ -260,7 +329,7 @@ async def handle_trigger_research(
         reply_markup = None
         if total_pages > 1 and response.is_success:
             reply_markup = get_pagination_keyboard(
-                current_page=1, total_pages=total_pages, category=category or "all"
+                current_page=1, total_pages=total_pages, category=category or "all", token=page_token
             )
         elif not response.is_success or response.total_count == 0:
             reply_markup = get_retry_keyboard(category)
@@ -273,12 +342,37 @@ async def handle_trigger_research(
                 reply_markup=reply_markup,
                 parse_mode="HTML",
                 allow_answer_fallback=True,
+                cache_key=f"{chat_id}:{user_id}" if page_token is not None else None,
             )
+            record("stage.end_to_end.seconds", time.monotonic()-confirmed_at)
 
     task_manager = getattr(runtime, "task_manager", None)
     if isinstance(task_manager, InMemoryTaskManager):
-        task = await task_manager.spawn_task(ctx.request_id, _run_research_job)
+        try:
+            async def queue_expired():
+                await _safe_edit_text(callback_query.message, "⏳ Research queue wait expired. Please try again.")
+            async def job_expired():
+                await _safe_edit_text(callback_query.message, "⏳ Research reached its time limit. Please try again.")
+            task = await task_manager.spawn_task(
+                ctx.request_id, _run_research_job,
+                deadline_at=confirmed_at + task_manager.max_job_seconds,
+                on_queue_expired=queue_expired,
+                on_job_expired=job_expired,
+            )
+        except TaskManagerError:
+            cleanup_request(ctx)
+            if _ACTIVE_USER_JOBS.get(job_key) is reservation:
+                _ACTIVE_USER_JOBS.pop(job_key, None)
+            await _safe_edit_text(callback_query.message, "⏳ Research is busy. Please try again shortly.")
+            return
         _ACTIVE_USER_JOBS[job_key] = task
+        def finish_job(done):
+            cleanup_request(ctx)
+            if _ACTIVE_USER_JOBS.get(job_key) is done:
+                _ACTIVE_USER_JOBS.pop(job_key, None)
+            if not done.cancelled():
+                done.exception()  # consume handled queue failures on detached jobs
+        task.add_done_callback(finish_job)
         return
 
     # Fallback for unit/mocked contexts without an InMemoryTaskManager
@@ -291,6 +385,18 @@ async def handle_trigger_research(
         pass
 
 
+async def handle_cancel_command(message: Any) -> None:
+    """Cancel only this user's current chat-owned research; no late delivery."""
+    key = f"{message.chat.id}:{message.from_user.id}"
+    task = _ACTIVE_USER_JOBS.get(key)
+    if task is None or task.done():
+        await message.answer("No active research in this chat.")
+        return
+    task.cancel()
+    done, _ = await asyncio.wait([task], timeout=1.0)
+    await message.answer("Research cancelled." if done else "Cancellation requested; cleanup is still in progress.")
+
+
 async def handle_pagination_callback(callback_query: Any) -> None:
     """Handle pagination clicks (page:<category>:<num> and page:noop)."""
     data = getattr(callback_query, "data", "")
@@ -300,7 +406,7 @@ async def handle_pagination_callback(callback_query: Any) -> None:
         return
 
     parts = data.split(":")
-    if len(parts) < 3:
+    if len(parts) not in (3, 4):
         await callback_query.answer()
         return
 
@@ -314,7 +420,23 @@ async def handle_pagination_callback(callback_query: Any) -> None:
     user_id = str(getattr(callback_query.from_user, "id", "anon"))
     chat_id = str(getattr(callback_query.message.chat, "id", "anon"))
     cache_key = f"{chat_id}:{user_id}"
-    response = _EPHEMERAL_PAGE_CACHE.get(cache_key) or _EPHEMERAL_PAGE_CACHE.get(chat_id)
+    response = _EPHEMERAL_PAGE_CACHE.get(cache_key)
+    meta = _PAGE_CACHE_META.get(cache_key)
+    callback_message_id = getattr(callback_query.message, "message_id", None)
+    if meta is not None:
+        ttl = get_settings().pagination_cache_ttl_seconds
+        created, message_id, saved_category, saved_token = meta
+        if (time.monotonic() - created > ttl
+                or saved_category != category
+                or saved_token != (parts[3] if len(parts) == 4 else None)
+                or (message_id is not None and isinstance(callback_message_id, int)
+                    and message_id != callback_message_id)):
+            response = None
+            if time.monotonic() - created > ttl:
+                _EPHEMERAL_PAGE_CACHE.pop(cache_key, None)
+                _PAGE_CACHE_META.pop(cache_key, None)
+    else:
+        response = None
 
     if not response or not response.is_success:
         await callback_query.answer("⚠️ Session expired. Please run a new search.", show_alert=True)
@@ -324,7 +446,7 @@ async def handle_pagination_callback(callback_query: Any) -> None:
     page_num = max(1, min(page_num, total_pages))
 
     formatted = format_research_response(response, page=page_num)
-    reply_markup = get_pagination_keyboard(current_page=page_num, total_pages=total_pages, category=category)
+    reply_markup = get_pagination_keyboard(current_page=page_num, total_pages=total_pages, category=category, token=meta[3])
 
     await callback_query.message.edit_text(
         text=formatted,
@@ -335,6 +457,7 @@ async def handle_pagination_callback(callback_query: Any) -> None:
 
 
 if _HAS_AIOGRAM and router:
-    router.callback_query.register(handle_trigger_research, F.data.startswith("cat:"))
+    router.message.register(handle_cancel_command, Command("cancel"))
+    router.callback_query.register(handle_trigger_research, F.data.startswith("cat:") & (F.data != "cat:hackathons"))
     router.callback_query.register(handle_trigger_research, F.data == "menu:research_all")
     router.callback_query.register(handle_pagination_callback, F.data.startswith("page:"))

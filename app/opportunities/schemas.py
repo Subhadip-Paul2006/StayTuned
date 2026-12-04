@@ -43,6 +43,7 @@ class FieldEvidence(_CompatBaseModel):
     extraction_method: str = ""
     status: str = FieldVerificationStatus.NOT_FOUND.value
     confidence: float = 0.0
+    structured_reference: Dict[str, Any] = Field(default_factory=dict)
 
 
 class Opportunity(_CompatBaseModel):

@@ -52,20 +52,28 @@ def test_playwright_readiness_diagnostic_missing_browser():
 
 
 @pytest.mark.asyncio
+@pytest.mark.mock_browser_process
 async def test_playwright_fetch_page_missing_executable_error_code():
     """Verify that PlaywrightClient classifies missing chromium binary as PLAYWRIGHT_BROWSER_NOT_INSTALLED."""
-    with patch("app.research.browser.playwright_client.async_playwright") as mock_pw:
+    # Controlled launch-failure fixture models an already-established boundary
+    # so the executable diagnostic remains reachable. Real capability is always
+    # false and is covered independently; no browser process starts here.
+    with patch("app.research.browser.playwright_client.async_playwright") as mock_pw, patch(
+        "app.research.browser.playwright_client.has_enforced_browser_isolation", return_value=True
+    ):
         mock_p = MagicMock()
+        mock_p.stop = AsyncMock()
         mock_pw.return_value.__aenter__.return_value = mock_p
         mock_p.chromium.launch = AsyncMock(
             side_effect=Exception("Executable doesn't exist at C:\\Users\\... Please run: playwright install")
         )
         settings = Settings(playwright_fallback_enabled=True)
         client = PlaywrightClient(settings=settings)
-        res = await client.fetch_page("https://example.com")
+        res = await client.fetch_page("https://93.184.216.34")
         assert res.is_success is False
         assert res.engine_used == "playwright"
         assert res.error_code == "PLAYWRIGHT_BROWSER_NOT_INSTALLED"
+        await client.close()
 
 
 # ==============================================================================
@@ -82,7 +90,9 @@ def test_http_lightweight_403_forbidden_classification():
         hdrs={},
         fp=None,
     )
-    with patch("urllib.request.urlopen", side_effect=http_error):
+    mock_opener = MagicMock()
+    mock_opener.open.side_effect = http_error
+    with patch("urllib.request.build_opener", return_value=mock_opener):
         page = fetcher._fetch_http_lightweight("https://devpost.com/hackathons")
         assert page.is_success is False
         assert page.status_code == 403
@@ -99,7 +109,9 @@ def test_http_lightweight_429_too_many_requests_classification():
         hdrs={},
         fp=None,
     )
-    with patch("urllib.request.urlopen", side_effect=http_error):
+    mock_opener = MagicMock()
+    mock_opener.open.side_effect = http_error
+    with patch("urllib.request.build_opener", return_value=mock_opener):
         page = fetcher._fetch_http_lightweight("https://unstop.com/hackathons")
         assert page.is_success is False
         assert page.status_code == 429
@@ -116,7 +128,9 @@ def test_http_lightweight_500_server_error_classification():
         hdrs={},
         fp=None,
     )
-    with patch("urllib.request.urlopen", side_effect=http_error):
+    mock_opener = MagicMock()
+    mock_opener.open.side_effect = http_error
+    with patch("urllib.request.build_opener", return_value=mock_opener):
         page = fetcher._fetch_http_lightweight("https://startupindia.gov.in/search")
         assert page.is_success is False
         assert page.status_code == 500
@@ -301,11 +315,11 @@ async def test_partial_results_with_one_blocked_source():
         url="https://mlh.io/seasons/2026/events",
         status_code=200,
         title="MLH Hackathons 2026",
-        text="Join Global Hack Week hackathon competition. Registration deadline: December 31, 2026. Free entry.",
+        text="Applications open now. Join Global Hack Week hackathon competition. Registration deadline: December 31, 2026. Free entry.",
         is_success=True,
     )
 
-    async def mock_fetch(url):
+    async def mock_fetch(url, **kwargs):
         if "devpost" in url:
             return blocked_page
         return working_page
@@ -324,7 +338,7 @@ async def test_partial_results_with_one_blocked_source():
                     participation_fee="Free",
                     official_source_url="https://mlh.io/events/ghw-2026",
                     registration_deadline="December 31, 2026",
-                    evidence_snippet="Global Hack Week hackathon competition. Registration deadline: December 31, 2026.",
+                    evidence_snippet="Global Hack Week 2026. Applications open now. Registration deadline: December 31, 2026.",
                 )
             ],
             reasoning_summary="Valid extraction from MLH",
@@ -338,10 +352,16 @@ async def test_partial_results_with_one_blocked_source():
         SourceConfig(id="mlh", name="Major League Hacking (MLH)", category="hackathons", url="https://mlh.io/seasons/2026/events"),
     ]
 
+    # This integration case asserts source isolation and partial-result behavior;
+    # keep metadata enrichment out of the fixture so it cannot invoke providers.
+    mock_enricher = MagicMock()
+    mock_enricher.enrich_opportunities = AsyncMock(return_value=(0, 0))
+
     orchestrator = ResearchOrchestrator(
         source_registry=mock_registry,
         fetcher=mock_fetcher,
         ai_client=mock_ai,
+        enricher=mock_enricher,
     )
     context = RequestContext(request_id="test-partial-results", category="hackathons")
 

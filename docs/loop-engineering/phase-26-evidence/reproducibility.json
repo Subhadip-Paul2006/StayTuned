@@ -1,0 +1,7 @@
+{
+  "paired_results_equal": true,
+  "paired_admission_equal": true,
+  "repeat_results_equal": true,
+  "repeat_admission_equal": true,
+  "implementation_hash_equal": true
+}

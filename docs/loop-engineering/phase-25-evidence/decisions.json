@@ -1,0 +1,47 @@
+{
+  "kind": "deterministic supplemental fixtures; no live API/browser measurements",
+  "budget_strategy": {
+    "deep": {
+      "status": "COMPLETED",
+      "elapsed_seconds": 0.16122700000050827,
+      "fetches": 3,
+      "yield": 1,
+      "source_outcomes": [
+        "EXTRACTED_WITH_RESULTS",
+        "EXTRACTED_WITH_RESULTS",
+        "VERIFIED_WITH_RESULTS"
+      ]
+    },
+    "standard": {
+      "status": "PARTIAL",
+      "elapsed_seconds": 0.018923999999969965,
+      "fetches": 1,
+      "yield": 1,
+      "source_outcomes": [
+        "VERIFIED_WITH_RESULTS",
+        "BUDGET_LIMITED",
+        "BUDGET_LIMITED"
+      ]
+    }
+  },
+  "unusable_summary_provider_dispatches": {
+    "False": 1,
+    "True": 0
+  },
+  "wire_usage": "Unknown: dispatcher fixture, no actual wire requests",
+  "input_characters": {
+    "before": 38070,
+    "after": 995
+  },
+  "routing": {
+    "before": [
+      "dynamic",
+      "public"
+    ],
+    "after": [
+      "public",
+      "dynamic"
+    ],
+    "coverage_retained": 2
+  }
+}

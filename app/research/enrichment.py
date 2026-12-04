@@ -1,6 +1,7 @@
 """Bounded post-deduplication metadata enrichment (deterministic detail pages + optional Groq) (OS-017)."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 import asyncio
 import logging
@@ -18,6 +19,8 @@ from app.research.extractors.base import make_field_evidence, merge_field_eviden
 from app.research.extractors.detail_page import enrich_opportunity_from_page
 from app.research.fetchers import PageFetcher
 from app.runtime.request_context import RequestContext
+from app.sources.registry import SourceRegistry
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 logger = logging.getLogger("opportunity_scout.research.enrichment")
 
@@ -131,6 +134,9 @@ class MetadataEnricher:
         self.fetcher = fetcher
         self.groq = groq_provider or GroqProvider(self.settings)
         self.validator = validator or EvidenceValidator()
+        self.source_registry = getattr(fetcher, "source_registry", None)
+        if not isinstance(self.source_registry, SourceRegistry):
+            self.source_registry = SourceRegistry()
         self.provider_manager = provider_manager or ProviderManager(
             self.settings,
             groq_provider=self.groq,
@@ -142,6 +148,7 @@ class MetadataEnricher:
         elif hasattr(self.groq, "close"):
             await self.groq.close()
 
+    @timed("enrichment")
     async def enrich_opportunities(
         self,
         opportunities: List[Opportunity],
@@ -197,6 +204,13 @@ class MetadataEnricher:
                     return 0, 0
 
         if ai_enrichment_enabled or groq_enabled:
+            if self.settings.adaptive_ai_enabled:
+                # This summary-only ProviderManager branch has no fetched-page
+                # receipt and has never applied its output. Do not spend tokens
+                # producing unusable claims; fetched-page enrichment remains.
+                from app.runtime.metrics import record
+                record('optimization.unusable_dispatch_skipped')
+                return 0, 0
             payload = [
                 {
                     "title": o.title,
@@ -210,10 +224,95 @@ class MetadataEnricher:
                 payload,
                 context,
                 remaining_deadline_seconds=remaining_ai,
+                job_requests_made=int(context.metadata.get('ai_requests_made',0)),
             )
             return 0, pm_res.requests_made
 
         return 0, 0
+
+    def _apply_provider_claims(self, target, proposed, provider: str, documents: Dict[str, str]) -> int:
+        """Single mutation boundary for claims from any provider.
+
+        documents is populated by the caller from successful authorized fetches;
+        provider-supplied citation lists are never access receipts.
+        """
+        if proposed.title.strip().casefold() != target.title.strip().casefold():
+            return 0
+        proposed_url = (proposed.official_source_url or "").strip().rstrip("/")
+        if not proposed_url or proposed_url != (target.official_source_url or "").strip().rstrip("/"):
+            return 0
+        if isinstance(proposed, ExtractedOpportunity) and proposed.category != target.category:
+            return 0
+        applied = 0
+        ev_map = dict(target.field_evidence or {})
+        fields = _ENRICH_CHECK_FIELDS + ("event_date", "event_end_date", "eligibility", "team_size_restrictions", "organizer", "ppo_or_internship")
+        for ext_field in fields:
+            target_field = "ppo_internship_info" if ext_field == "ppo_or_internship" and isinstance(target, Opportunity) else ext_field
+            if isinstance(proposed, GroqEnrichedOpportunity):
+                claim = getattr(proposed, ext_field, None)
+                if claim is None:
+                    continue
+                value, url, excerpt = claim.value, claim.source_url, claim.evidence_excerpt
+            else:
+                value = getattr(proposed, ext_field, "Unknown")
+                citation = (proposed.field_evidence or {}).get(ext_field)
+                if citation is None:
+                    # A fetched-page response has one known document. It may
+                    # omit per-field citations, but must quote that document.
+                    if len(documents) != 1:
+                        continue
+                    url = next(iter(documents))
+                    excerpt = proposed.evidence_snippet
+                else:
+                    if citation.status != FieldVerificationStatus.VERIFIED_VALUE.value or citation.value != value:
+                        continue
+                    url, excerpt = citation.source_url, citation.evidence_excerpt
+            if not value or str(value).lower() in ("unknown", "null", "none", "n/a", "not disclosed", "not found"):
+                continue
+            text = documents.get(url or "", "")
+            excerpt = (excerpt or "").strip()
+            if (not text or not url or not self.source_registry.is_url_allowed_for_auto_fetch(url)
+                    or not excerpt or len(excerpt) > 280 or excerpt.casefold() not in text.casefold()
+                    or target.title.strip().casefold() not in excerpt.casefold()
+                    or str(value).casefold() not in excerpt.casefold()):
+                continue
+            candidate = (_opportunity_to_extracted(target) if isinstance(target, Opportunity)
+                         else ExtractedOpportunity.model_validate(target.model_dump()))
+            setattr(candidate, ext_field, value)
+            evidence = make_field_evidence(str(value), url, excerpt, f"{provider}_structured_enrichment",
+                                           retrieved_at=utc_now_iso(), confidence=0.7)
+            candidate.field_evidence = {ext_field: evidence}
+            validated = self.validator.validate_opportunity(candidate, excerpt)
+            if getattr(validated, ext_field, "Unknown") != value:
+                continue
+            existing = ev_map.get(target_field)
+            if existing and existing.status in (FieldVerificationStatus.SOURCE_BLOCKED.value, FieldVerificationStatus.CONFLICTING_EVIDENCE.value):
+                continue
+            # Preserve deterministic/trusted values. A second fully supported
+            # claim may record a conflict, but cannot replace the trusted value.
+            current = getattr(target, target_field, "Unknown")
+            if current not in ("Unknown", "", None):
+                if existing and existing.status == FieldVerificationStatus.VERIFIED_VALUE.value and current != value:
+                    merge_field_evidence(ev_map, target_field, evidence)
+                continue
+            merge_field_evidence(ev_map, target_field, evidence)
+            if ev_map[target_field].status == FieldVerificationStatus.VERIFIED_VALUE.value:
+                setattr(target, target_field, value)
+                applied += 1
+        target.field_evidence = ev_map
+        return applied
+
+    def apply_grounded_page_results(self, deterministic_items, proposed_items, source_text, accessed_source_url, *, provider="gemini") -> int:
+        by_identity = {(item.title.strip().casefold(), item.official_source_url.strip().rstrip("/")): item
+                       for item in deterministic_items}
+        applied = 0
+        for proposed in proposed_items:
+            if not isinstance(proposed, (ExtractedOpportunity,GroqEnrichedOpportunity)):
+                continue
+            target = by_identity.get((proposed.title.strip().casefold(), (proposed.official_source_url or '').strip().rstrip("/")))
+            if target is not None:
+                applied += self._apply_provider_claims(target, proposed, provider, {accessed_source_url: source_text})
+        return applied
 
     async def _enrich_from_detail_pages(
         self,
@@ -319,6 +418,16 @@ class MetadataEnricher:
                 if not structured.items:
                     continue
 
+                documents = {}
+                # Browser-search output and its accessed_urls are untrusted.
+                # Re-fetch only a bounded number of policy-allowed citations.
+                if self.fetcher is not None and not discovery.search_snippets_only:
+                    for citation_url in discovery.accessed_urls[:5]:
+                        if not self.source_registry.is_url_allowed_for_auto_fetch(citation_url):
+                            continue
+                        page = await self.fetcher.fetch(citation_url, access_method="PUBLIC_HTML", timeout_seconds=3.0)
+                        if page.is_success and page.has_content:
+                            documents[citation_url] = page.text
                 self._apply_groq_results(
                     structured.items,
                     discovery_text=discovery.content,
@@ -326,6 +435,7 @@ class MetadataEnricher:
                     search_snippets_only=discovery.search_snippets_only,
                     opp_by_title=opp_by_title,
                     opp_by_url=opp_by_url,
+                    documents=documents,
                 )
             except asyncio.CancelledError:
                 raise
@@ -338,106 +448,14 @@ class MetadataEnricher:
 
         return search_calls_made, extraction_calls_made
 
-    def _apply_groq_results(
-        self,
-        enriched_items: List[GroqEnrichedOpportunity],
-        discovery_text: str,
-        accessed_urls: List[str],
-        search_snippets_only: bool,
-        opp_by_title: Dict[str, Opportunity],
-        opp_by_url: Dict[str, Opportunity],
-    ) -> None:
-        retrieved_at = utc_now_iso()
-        accessed_set = {u.strip().lower().rstrip("/") for u in accessed_urls if u}
-
+    def _apply_groq_results(self, enriched_items, discovery_text, accessed_urls, search_snippets_only,
+                            opp_by_title, opp_by_url, *, documents=None) -> None:
+        if search_snippets_only:
+            return
+        # A provider's accessed_urls is never an application access receipt.
+        if documents is None:
+            documents = {}
         for item in enriched_items:
-            opp = opp_by_url.get((item.official_source_url or "").strip().lower()) or opp_by_title.get(
-                item.title.strip().lower()
-            )
-            if opp is None:
-                continue
-
-            # Never treat search-result snippets alone as primary-source verification
-            if search_snippets_only and not accessed_set:
-                continue
-
-            ev_map = dict(opp.field_evidence or {})
-            field_pairs: List[Tuple[str, Optional[GroqEnrichedField]]] = [
-                ("location", item.location),
-                ("participation_mode", item.participation_mode),
-                ("prize_pool", item.prize_pool),
-                ("participation_fee", item.participation_fee),
-                ("registration_deadline", item.registration_deadline),
-                ("event_date", item.event_date),
-                ("event_end_date", item.event_end_date),
-                ("eligibility", item.eligibility),
-                ("team_size_restrictions", item.team_size_restrictions),
-                ("organizer", item.organizer),
-                ("ppo_internship_info", item.ppo_or_internship),
-            ]
-
-            candidate_ext = _opportunity_to_extracted(opp)
-            applied_any = False
-
-            for opp_field, g_field in field_pairs:
-                if g_field is None or not g_field.value:
-                    continue
-                val_clean = g_field.value.strip()
-                if val_clean.lower() in ("unknown", "null", "none", "n/a", "not disclosed", "not found"):
-                    continue
-
-                # Do not overwrite an already VERIFIED_VALUE unless conflict detection applies
-                existing_ev = ev_map.get(opp_field)
-                if existing_ev and existing_ev.status == FieldVerificationStatus.VERIFIED_VALUE.value:
-                    # Check for conflict if different value from another official source
-                    src_u = g_field.source_url or opp.official_source_url
-                    incoming_ev = make_field_evidence(
-                        val_clean,
-                        src_u,
-                        g_field.evidence_excerpt or "",
-                        "groq_structured_extraction",
-                        retrieved_at=retrieved_at,
-                        confidence=0.85 if not g_field.is_secondary_source else 0.7,
-                    )
-                    merge_field_evidence(ev_map, opp_field, incoming_ev)
-                    if ev_map[opp_field].status == FieldVerificationStatus.CONFLICTING_EVIDENCE.value:
-                        setattr(opp, opp_field, ev_map[opp_field].value or getattr(opp, opp_field))
-                    continue
-
-                # If field was SOURCE_BLOCKED, do not claim Groq accessed the blocked URL unless proven
-                src_u = (g_field.source_url or "").strip()
-                if existing_ev and existing_ev.status == FieldVerificationStatus.SOURCE_BLOCKED.value:
-                    if src_u.lower().rstrip("/") == (existing_ev.source_url or "").strip().lower().rstrip("/"):
-                        if src_u.lower().rstrip("/") not in accessed_set:
-                            continue
-
-                ext_attr = "ppo_or_internship" if opp_field == "ppo_internship_info" else opp_field
-                setattr(candidate_ext, ext_attr, val_clean)
-                applied_any = True
-
-                merge_field_evidence(
-                    ev_map,
-                    opp_field,
-                    make_field_evidence(
-                        val_clean,
-                        src_u or opp.official_source_url,
-                        g_field.evidence_excerpt or discovery_text[:200],
-                        "groq_structured_extraction",
-                        status=FieldVerificationStatus.VERIFIED_VALUE.value,
-                        retrieved_at=retrieved_at,
-                        confidence=0.85 if not g_field.is_secondary_source else 0.7,
-                    ),
-                )
-
-            if applied_any:
-                # Validate against discovery_text with EvidenceValidator to strip hallucinations
-                validated = self.validator.validate_opportunity(candidate_ext, discovery_text)
-                for opp_field, _ in field_pairs:
-                    ext_attr = "ppo_or_internship" if opp_field == "ppo_internship_info" else opp_field
-                    v_val = getattr(validated, ext_attr, "Unknown")
-                    if v_val not in ("Unknown", "", None):
-                        setattr(opp, opp_field, v_val)
-                    elif opp_field in ev_map and ev_map[opp_field].extraction_method == "groq_structured_extraction":
-                        # Validator rejected it as ungrounded
-                        ev_map.pop(opp_field, None)
-                opp.field_evidence = ev_map
+            target = opp_by_title.get(item.title.strip().lower())
+            if target is not None:
+                self._apply_provider_claims(target, item, "groq", documents)

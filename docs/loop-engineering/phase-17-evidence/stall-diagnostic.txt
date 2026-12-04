@@ -1,0 +1,391 @@
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_does_not_intercept_main_menu_buttons Timeout (0:00:15)!
+Thread 0x00004120 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00005640 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00000ed4 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 983 in getaddrinfo
+  File "D:\telegram_Automation_Bot\app\utils\urls.py", line 58 in is_safe_url
+  File "D:\telegram_Automation_Bot\app\ai\validators\evidence_validator.py", line 157 in validate_opportunity
+  File "D:\telegram_Automation_Bot\app\ai\validators\evidence_validator.py", line 170 in validate_all
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 713 in _research_single_source
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py", line 507 in wait_for
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206 in process_source
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 89 in _run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2061 in _run_once
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 684 in run_forever
+  File "D:\telegram_Automation_Bot\docs\loop-engineering\phase-17-evidence\diagnose.py", line 11 in traced
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 713 in run_until_complete
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 119 in run
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 915 in inner
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 576 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 231 in main
+  File "D:\telegram_Automation_Bot\docs\loop-engineering\phase-17-evidence\diagnose.py", line 13 in <module>
+AUDIT ASYNC TASK STACKS
+<Task pending name='src_japan_nedo_dtsu' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_japan_nedo_dtsu' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_ist_startup_funding' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_ist_startup_funding' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_naukri' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_naukri' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_dst_nidhi' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_dst_nidhi' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_korea_kstartup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_korea_kstartup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_niti_aayog_internship' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_niti_aayog_internship' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_birac_cfp' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_birac_cfp' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_startup_sg' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_sg' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='Task-4' coro=<PipeTransport.run() running at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py:193> cb=[PlaywrightClient._run.<locals>.on_close() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\out_of_process.py:68]>
+Stack for <Task pending name='Task-4' coro=<PipeTransport.run() running at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py:193> cb=[PlaywrightClient._run.<locals>.on_close() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\out_of_process.py:68]> (most recent call last):
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py", line 193, in run
+    await wait_for_next_task()
+<Task pending name='src_startup_india' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_india' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_f6s_programs' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_f6s_programs' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_uae_hub71' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_uae_hub71' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_startup_world_cup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_world_cup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_hackculture' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_hackculture' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_uae_mbrif' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_uae_mbrif' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_kaggle' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_kaggle' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_techstars' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_techstars' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_hackerearth' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_hackerearth' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_usagov_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_usagov_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_hello_tomorrow' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_hello_tomorrow' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_masschallenge' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_masschallenge' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_xprize' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_xprize' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_idex_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_idex_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_meity_startup_hub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_meity_startup_hub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_ycombinator' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_ycombinator' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_eic_europe' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_eic_europe' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_australia_business_grants' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_australia_business_grants' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_hackclub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_hackclub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_innovate_india_mygov' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_innovate_india_mygov' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='Task-1' coro=<test_fallback_does_not_intercept_main_menu_buttons() running at D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py:122> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_run_until_complete_cb() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181]>
+Stack for <Task pending name='Task-1' coro=<test_fallback_does_not_intercept_main_menu_buttons() running at D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py:122> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_run_until_complete_cb() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181]> (most recent call last):
+  File "D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py", line 122, in test_fallback_does_not_intercept_main_menu_buttons
+    await configured_client.dp.feed_update(bot=bot, update=u)
+<Task pending name='src_mlh' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_mlh' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_dorahacks' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[Connection.send_message_to_server.<locals>.on_done() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\connection.py:272, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_dorahacks' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[Connection.send_message_to_server.<locals>.on_done() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\connection.py:272, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_impact_canada' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_impact_canada' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_internshala' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_internshala' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_nasa_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_nasa_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+Timeout (0:00:15)!
+Thread 0x00005650 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\ssl.py", line 1138 in read
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\ssl.py", line 1304 in recv_into
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 723 in readinto
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 304 in _read_status
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 343 in begin
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1478 in getresponse
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1322 in do_open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1366 in https_open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 466 in _call_chain
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 506 in _open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 489 in open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 189 in urlopen
+  File "D:\telegram_Automation_Bot\app\research\fetchers\__init__.py", line 270 in _fetch_http_lightweight
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00004120 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 853 in create_connection
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1051 in connect
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1520 in connect
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1085 in send
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1141 in _send_output
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1381 in endheaders
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1432 in _send_request
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1386 in request
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1318 in do_open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1366 in https_open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 466 in _call_chain
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 506 in _open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 489 in open
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 189 in urlopen
+  File "D:\telegram_Automation_Bot\app\research\fetchers\__init__.py", line 270 in _fetch_http_lightweight
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00005640 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00000ed4 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2023 in _run_once
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 684 in run_forever
+  File "D:\telegram_Automation_Bot\docs\loop-engineering\phase-17-evidence\diagnose.py", line 11 in traced
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 713 in run_until_complete
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 119 in run
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 915 in inner
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 576 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 231 in main
+  File "D:\telegram_Automation_Bot\docs\loop-engineering\phase-17-evidence\diagnose.py", line 13 in <module>
+AUDIT ASYNC TASK STACKS
+<Task pending name='src_japan_nedo_dtsu' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_japan_nedo_dtsu' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_ist_startup_funding' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_ist_startup_funding' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_naukri' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_naukri' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_korea_kstartup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_korea_kstartup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_niti_aayog_internship' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_niti_aayog_internship' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_startup_sg' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_sg' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='Task-4' coro=<PipeTransport.run() running at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py:166> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[PlaywrightClient._run.<locals>.on_close() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\out_of_process.py:68]>
+Stack for <Task pending name='Task-4' coro=<PipeTransport.run() running at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py:166> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[PlaywrightClient._run.<locals>.on_close() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\out_of_process.py:68]> (most recent call last):
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\transport.py", line 166, in run
+    buffer = await self._proc.stdout.readexactly(4)
+<Task pending name='src_startup_india' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_india' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_uae_hub71' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_uae_hub71' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_startup_world_cup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_startup_world_cup' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_uae_mbrif' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_uae_mbrif' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_techstars' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_techstars' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_usagov_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_usagov_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_xprize' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_xprize' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_meity_startup_hub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[Connection.send_message_to_server.<locals>.on_done() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\connection.py:272, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_meity_startup_hub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[Connection.send_message_to_server.<locals>.on_done() at D:\telegram_Automation_Bot\.venv\Lib\site-packages\playwright\_impl\connection.py:272, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_ycombinator' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_ycombinator' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_australia_business_grants' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_australia_business_grants' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_hackclub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_hackclub' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='Task-1' coro=<test_fallback_does_not_intercept_main_menu_buttons() running at D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py:122> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_run_until_complete_cb() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181]>
+Stack for <Task pending name='Task-1' coro=<test_fallback_does_not_intercept_main_menu_buttons() running at D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py:122> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_run_until_complete_cb() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py:181]> (most recent call last):
+  File "D:\telegram_Automation_Bot\tests\integration\test_callback_reliability_and_shutdown.py", line 122, in test_fallback_does_not_intercept_main_menu_buttons
+    await configured_client.dp.feed_update(bot=bot, update=u)
+<Task pending name='src_mlh' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_mlh' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:206> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\futures.py:384, Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 206, in process_source
+    opps = await asyncio.wait_for(
+<Task pending name='src_impact_canada' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_impact_canada' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+<Task pending name='src_nasa_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]>
+Stack for <Task pending name='src_nasa_challenges' coro=<ResearchOrchestrator.execute_research.<locals>.process_source() running at D:\telegram_Automation_Bot\app\research\orchestrator.py:193> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[_wait.<locals>._on_completion() at C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:521]> (most recent call last):
+  File "D:\telegram_Automation_Bot\app\research\orchestrator.py", line 193, in process_source
+    async with sem:
+
+AUDIT 40s LIMIT

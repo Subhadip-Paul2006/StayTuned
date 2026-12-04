@@ -1,0 +1,26 @@
+{
+  "kind": "bounded_live_public_HTTP_not_browser",
+  "date": "2026-12-04",
+  "results": [
+    {
+      "source": "devfolio",
+      "status": 200,
+      "success": true,
+      "error": null,
+      "text_characters": 3329,
+      "raw_candidates": 28,
+      "grounded_candidates": 28,
+      "transport": "http_lightweight"
+    },
+    {
+      "source": "unstop",
+      "status": 200,
+      "success": true,
+      "error": null,
+      "text_characters": 255,
+      "raw_candidates": 0,
+      "grounded_candidates": 0,
+      "transport": "http_lightweight"
+    }
+  ]
+}

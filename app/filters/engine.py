@@ -1,6 +1,7 @@
 """Filter evaluation engine for discovered opportunities (OS-005, OS-012)."""
 
 from __future__ import annotations
+from app.runtime.metrics import timed
 
 from typing import List
 
@@ -12,6 +13,7 @@ from app.utils.text import normalize_query
 class FilterEngine:
     """Applies in-memory filter criteria to discovered opportunity lists."""
 
+    @timed("filtering")
     def apply(self, opportunities: List[Opportunity], criteria: FilterCriteria) -> List[Opportunity]:
         """Filter list of opportunities based on user-specified criteria."""
         results = []

@@ -1,7 +1,7 @@
 """Unit tests for app.utils (dates, text, urls) (OS-001)."""
 
 import datetime
-from app.utils.dates import get_current_time, is_expired, parse_date
+from app.utils.dates import deadline_instant, get_current_time, is_expired, parse_date, resolve_timezone
 from app.utils.text import clean_whitespace, normalize_query, strip_html_tags, truncate_text
 from app.utils.urls import is_safe_url, normalize_url
 
@@ -24,6 +24,21 @@ def test_dates_parsing_and_expiration():
 
     # Unknown date is not expired
     assert is_expired("Unknown") is False
+
+
+def test_date_only_deadline_expires_at_end_of_configured_local_day(monkeypatch):
+    fixed_now = datetime.datetime(2026, 12, 3, 15, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+    monkeypatch.setattr("app.utils.dates.get_current_time", lambda _tz: fixed_now)
+
+    assert is_expired("2026-12-03", "Asia/Kolkata") is False
+    assert is_expired("2026-12-03T00:00:00+05:30", "Asia/Kolkata") is True
+
+
+def test_timezone_resolution_supports_explicit_offsets_and_rejects_ambiguous_abbreviations():
+    assert resolve_timezone("UTC+05:30").utcoffset(None) == datetime.timedelta(hours=5, minutes=30)
+    assert resolve_timezone("IST") is None
+    assert deadline_instant("2026-11-01T01:30:00", "America/New_York") is None
+    assert deadline_instant("2026-11-01T01:30:00-04:00", "Invalid/Zone") is not None
 
 
 def test_text_utilities():

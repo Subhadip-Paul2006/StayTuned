@@ -1,0 +1,56 @@
+{
+  "compile": {
+    "command": [
+      "D:\\telegram_Automation_Bot\\.venv\\Scripts\\python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "app",
+      "tests",
+      "scripts"
+    ],
+    "exit_code": 0
+  },
+  "infrastructure": {
+    "command": [
+      "D:\\telegram_Automation_Bot\\.venv\\Scripts\\python.exe",
+      "scripts/validate_agent_infra.py"
+    ],
+    "exit_code": 0
+  },
+  "diff": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  "phase22_state": {
+    "valid": true,
+    "path": "docs/loop-engineering/PHASE-22-EXECUTION-STATE.json"
+  },
+  "phase23_state": {
+    "valid": true,
+    "path": "docs/loop-engineering/PHASE-23-EXECUTION-STATE.json"
+  },
+  "regression_artifact": {
+    "unit_passed": 268,
+    "unit_skipped": 1,
+    "integration_passed": 96,
+    "failures": 0,
+    "process_bounds_seconds": 90
+  },
+  "benchmark_repeat": {
+    "counts_and_results_equal": true,
+    "fixture_hash_equal": true,
+    "accuracy_equal": true,
+    "tokens_equal": true
+  },
+  "root_recovery_state": {
+    "valid": true,
+    "phase22": "OPEN",
+    "phase23": "VERIFIED independent offline scope",
+    "release": "NO-GO"
+  }
+}

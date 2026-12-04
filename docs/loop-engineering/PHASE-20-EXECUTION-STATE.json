@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "20",
+  "title": "AI Agent Infrastructure and Context Engineering",
+  "updated": "2026-12-04",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "requirements": {
+    "I1": {
+      "status": "VERIFIED",
+      "acceptance": "Concise shared AGENTS.md, Claude/Gemini entry points, no contradictory legacy quota instructions."
+    },
+    "I2": {
+      "status": "VERIFIED",
+      "acceptance": "Source-derived engineering docs and task-routing index distinguish implemented, planned and unresolved behavior."
+    },
+    "I3": {
+      "status": "VERIFIED",
+      "acceptance": "Eight valid project-scoped Codex Agent Skills with task triggers/workflow/completion criteria."
+    },
+    "I4": {
+      "status": "VERIFIED",
+      "acceptance": "Five supported project-scoped Codex agent role definitions with scope and deliverables."
+    },
+    "I5": {
+      "status": "VERIFIED",
+      "acceptance": "Supported project Codex config and lightweight lifecycle hook plus bounded deterministic scripts; no fake commands/MCP."
+    },
+    "I6": {
+      "status": "VERIFIED",
+      "acceptance": "Concise verified project memory and recoverable non-conflicting Phase 20 state/report."
+    },
+    "I7": {
+      "status": "VERIFIED",
+      "acceptance": "Cross-file syntax/reference checks, CLI compatibility evidence, diff review, no application code changes."
+    }
+  },
+  "initial_findings": [
+    "Root AGENTS.md and GEMINI.md duplicated a strict five-hour-only quota policy that the owner superseded.",
+    "No CLAUDE.md, project skills, Codex project config, custom agents, or agent validation workflows existed.",
+    "docs/architecture.md and PROJECT_MEMORY.md contained old or conflicting current-state claims; Phase 19 report remains authoritative for release NO-GO.",
+    "Phase 19 task work is checkpointed; pre-existing uncommitted application/test changes are present and must remain untouched."
+  ],
+  "changed_files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "PLANS.md",
+    "PROJECT_MEMORY.md",
+    "README.md",
+    "docs/architecture.md",
+    "docs/engineering/INDEX.md",
+    "docs/engineering/architecture.md",
+    "docs/engineering/code-style.md",
+    "docs/engineering/testing.md",
+    "docs/engineering/security.md",
+    "docs/engineering/api-conventions.md",
+    "docs/engineering/performance.md",
+    "docs/engineering/quota-policy.md",
+    "docs/engineering/WORKFLOWS.md",
+    ".agents/skills/*/SKILL.md (8)",
+    ".codex/agents/*.toml (5)",
+    ".codex/config.toml",
+    ".codex/hooks/session_start.py",
+    "scripts/validate_agent_infra.py",
+    "scripts/run_offline_regression.py",
+    "docs/loop-engineering/PHASE-20-EXECUTION-STATE.json",
+    ".loop-engineering-state.json (local ignored state)"
+  ],
+  "verification": [
+    "python scripts/validate_agent_infra.py — passed (8 skills, 5 roles, config/hooks, entry points, Phase 20 JSON and local links)",
+    "Codex v0.173.0 and Claude Code 2.1.288 versions inspected; Gemini CLI not installed in PATH",
+    "SessionStart hook contract exercised directly; returned valid additionalContext JSON",
+    "python -m compileall -q scripts — passed",
+    "python scripts/run_offline_regression.py — unit: 211 passed, 1 skipped in 16.74s (suite elapsed 21.58s); integration: 96 passed in 14.72s (suite elapsed 19.07s); both under 90s",
+    "git diff --check — passed; only CRLF conversion warnings for existing working-copy files",
+    "No application files were changed by Phase 20; pre-existing uncommitted Phase 17–19 app/test changes remain in the worktree",
+    "Quota policy search found only updated shared-policy language; no legacy five-hour-only mandate remains in active entry points or engineering guidance"
+  ],
+  "blockers": [],
+  "compatibility": {
+    "codex_cli": "0.173.0; TOML parsed locally and schema fields align with official config/agents/hooks documentation; no interactive model session started to verify runtime loading",
+    "claude_code": "2.1.288; concise CLAUDE.md entry point directs Claude to shared AGENTS.md; runtime session not launched",
+    "gemini_cli": "Not installed in PATH; GEMINI.md uses the documented @./AGENTS.md import syntax",
+    "session_start_hook": "Native Codex SessionStart hook; direct JSON contract check passed; first-use trust review via /hooks remains a user-side CLI step"
+  },
+  "next_action": "Future work resumes from the first new or unresolved phase requirement; Phase 20 infrastructure is complete.",
+  "release_recommendation": "NOT_APPLICABLE"
+}

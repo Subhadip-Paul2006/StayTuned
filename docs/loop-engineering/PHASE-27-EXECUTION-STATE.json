@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "27",
+  "status": "PARTIAL",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "updated": "2026-12-04",
+  "requirements": {
+    "27A": {
+      "status": "VERIFIED",
+      "acceptance": "Real dispatcher journeys and isolation",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27B": {
+      "status": "PARTIAL",
+      "acceptance": "Complete catalog compatibility matrix",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27C": {
+      "status": "VERIFIED",
+      "acceptance": "Offline provider and cost-control acceptance",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27D": {
+      "status": "PARTIAL",
+      "acceptance": "Targeted security review/corrections",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27E": {
+      "status": "VERIFIED",
+      "acceptance": "Production/offline configuration validation",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27F": {
+      "status": "PARTIAL",
+      "acceptance": "Dependencies/imports/timezones/platform checks",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27G": {
+      "status": "VERIFIED",
+      "acceptance": "Operational runbook and rollback",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27H": {
+      "status": "PARTIAL",
+      "acceptance": "Human/live checklist without unauthorized calls",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27I": {
+      "status": "VERIFIED",
+      "acceptance": "Full bounded regression and artifacts",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "27J": {
+      "status": "VERIFIED",
+      "acceptance": "Evidence-based release decision",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-27-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    }
+  },
+  "release_recommendation": "NO-GO",
+  "checkpoint": "All independently executable task work verified;306 unit/197 integration passed,1 Windows socket.sendmsg skip.60 expanded labels12TP/48TN/0FP/0FN. Repeated network results/admission equal,1000-request repeated soak complete. Full intended release NO-GO.",
+  "verification": {
+    "unit_passed": 306,
+    "unit_skipped": 1,
+    "integration_passed": 197,
+    "failed": 0
+  },
+  "verification_scope": "Offline automated verification; only2 live HTTP transport checks; no live Telegram/provider/browser or interactive trust acceptance.",
+  "blockers": [
+    "22A/26B: missing approved enforceable all-protocol renderer runtime; native browser navigation disabled",
+    "22D/26C: actual isolated-browser process/lifecycle acceptance and arbitrary native preemption unproven",
+    "Live Telegram/provider/browser and owner interactive hook trust acceptance NOT_RUN",
+    "Vulnerability scanner and Linux application execution unavailable/NOT_RUN"
+  ],
+  "next_requirement": "Provision approved isolated Linux renderer and demonstrate all-protocol enforcement; then dependent browser lifecycle and explicitly authorized live/human acceptance.",
+  "report": "PHASE-27-EXECUTION-REPORT.md",
+  "artifacts": {
+    "regression": "phase-27-evidence/final-regression.txt",
+    "validation": "phase-27-evidence/validation.json",
+    "network": "phase-26-evidence/network-benchmark-final.json",
+    "repeat": "phase-26-evidence/network-benchmark-repeat.json",
+    "accuracy": "phase-26-evidence/accuracy.json",
+    "soak": "phase-26-evidence/stress-soak.json",
+    "configuration": "phase-26-evidence/configuration-decisions.json",
+    "readiness": "phase-27-evidence/readiness.json"
+  }
+}

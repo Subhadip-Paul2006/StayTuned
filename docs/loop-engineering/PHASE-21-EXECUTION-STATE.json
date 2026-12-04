@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "21",
+  "title": "Release Acceptance and Compatibility Recovery",
+  "updated": "2026-12-04",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "worktree": "Existing Phase 17-20 uncommitted modifications and untracked files are present; preserve them. Phase 21 changes must be narrowly scoped and recorded.",
+  "quota_policy": "Use existing authenticated Codex subscription, minimize usage, respect actual provider limits. No pool isolation or quota investigation.",
+  "requirements": {
+    "R1": {
+      "status": "VERIFIED",
+      "acceptance": "Identify project Python environment, resolve/verify aiogram dependency without unnecessary global install, validate requirements, imports and bounded startup/shutdown.",
+      "evidence": ".venv Python 3.13.15 imports aiogram 3.34.0; each declared requirements.txt package satisfies its specifier; pip check clean; ApplicationRuntime start/stop completed with no Telegram token and AI/search/browser disabled under 5s/10s bounds."
+    },
+    "R2": {
+      "status": "PARTIAL",
+      "acceptance": "Reproduce browser/public-source compatibility using controlled fixtures first; preserve DNS pinning, redirects and source policies; bounded authorized public checks only if safe and useful.",
+      "evidence": "26 network/browser/provider fixture tests passed; Chromium readiness true. Direct browser-only fetch of catalog-approved Unstop returned PLAYWRIGHT_DNS_PINNING_UNAVAILABLE before browser launch. Full approved Unstop fetch completed HTTP 200 via pinned HTTP fallback with 255 text characters; approved Devfolio HTTPS returned HTTP 200 with content via pinned HTTP (8s bound). Safe browser DNS pinning for hostnames, redirects and subresources remains unavailable; no security fallback implemented."
+    },
+    "R3": {
+      "status": "VERIFIED",
+      "acceptance": "Evaluate all six category deterministic classification, leakage and rejection with positive/adversarial tests while preserving hackathon preferences.",
+      "evidence": "Removed fabricated Hackathon defaults from unknown subtype, category and family results while preserving explicit subtype defaults; orchestrator preserves Unknown family when source category is unrecognized. Broad category/orchestrator/dispatcher suite: 30 passed; final unit registry suite with an exact expected-family matrix for all six categories and adversarial unknowns: 15 passed."
+    },
+    "R4": {
+      "status": "PARTIAL",
+      "acceptance": "Verify deterministic Groq/Gemini provenance paths reject unaccessed citations, unsupported claims and invented conflicts.",
+      "evidence": "38 focused unit/integration tests pass. Applied Groq browser enrichment validates accessed safe policy-allowed URLs, title-bearing source excerpt and field validation; fixtures reject hallucinated claims and unverified conflicts. ProviderManager/Gemini structured items are currently returned but ignored by pipeline call sites, so no mutating Gemini fallback path exists to validate; keep no-override risk unverified for any future consumer."
+    },
+    "R5": {
+      "status": "PARTIAL",
+      "acceptance": "Exercise automated dispatcher journeys for all categories and hackathon/callback/lifecycle behaviors; report live Telegram separately.",
+      "evidence": "30 Telegram/dispatcher integration tests passed including six category callbacks, hackathon pre-confirmation/no-work, repeated/stale callbacks, user/chat isolation, pagination, cancellation and shutdown. Actual read-only Telegram getMe passed with configured token; no message or polling was performed because no authorized test chat was supplied."
+    },
+    "R6": {
+      "status": "PARTIAL",
+      "acceptance": "Verify installed Codex recognizes project config, skills, roles and hook contract without bypassing trust or starting recursive agents.",
+      "evidence": "Codex CLI 0.173.0 doctor reported config.load=ok; custom infrastructure validator parsed project TOML, 8 skill manifests and 5 custom roles. Hook contract invocation is verified directly. No interactive new project session was started; CLI role discovery and first-use hook trust cannot be claimed verified."
+    },
+    "R7": {
+      "status": "VERIFIED",
+      "acceptance": "Run bounded full regression and final compile/config/diff validation; reassess Phase 19 blockers and F5-F8; evidence-based release decision.",
+      "evidence": "Final-code repository .venv bounded runner: unit 212 passed, 1 platform skip; integration 96 passed; each suite <90s. Compileall, agent infrastructure validation, unique Phase 21/root state JSON, local documentation links and git diff --check passed. Release remains NO-GO because R2/R4/R5/R6 remain partial."
+    }
+  },
+  "baseline_findings": [
+    "Branch main, HEAD 1c6403559929a1548e3cfbc77d090f094d664f30.",
+    "Worktree contains extensive uncommitted Phase 17-20 work and hackathon filter implementation; preserve it.",
+    "Phase 20 offline baseline: 211 unit passed, one skipped because socket.sendmsg is unavailable, 96 integration passed.",
+    "Phase 19 records NO-GO; browser-rendered compatibility, taxonomy, broad ProviderManager provenance and actual Telegram acceptance remain unresolved.",
+    "System Python and repository .venv are distinct; repository .venv is the intended/tested runtime and includes aiogram 3.34.0."
+  ],
+  "checkpoints": [
+    {
+      "at": "2026-12-04",
+      "item": "Initial context recovery",
+      "result": "Read shared instructions, memory, index, relevant security/testing guidance, Phase 19 state/report, and all five requested skills; captured branch/worktree baseline."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R1 environment recovery",
+      "result": "Verified repository .venv packages and bounded tokenless runtime startup/shutdown. No global installation or credentials used."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R2 browser compatibility",
+      "result": "Fixtures retained DNS and redirect restrictions; one catalog-approved public source succeeded via pinned HTTP; browser hostname fallback remains safely blocked pending a resolver-pinned design."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R3 taxonomy",
+      "result": "Unknown subtype classification no longer defaults to Hackathons; exhaustive valid taxonomy and adversarial tests pass."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R4 provider provenance",
+      "result": "Groq applied-enrichment protections verified offline; Gemini ProviderManager items are unused by mutating pipeline code, so this remains partial."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R5 Telegram acceptance",
+      "result": "30 simulated dispatcher journey tests passed; configured bot getMe read-only smoke passed; no user-chat interaction was performed."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R6 Codex acceptance",
+      "result": "Installed CLI doctor config load reported ok and static native manifests validate; no interactive role discovery or hook trust approval was attempted."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R3 exact category-family matrix",
+      "result": "Added explicit expected-family assertions for each of the six categories; rerun focused and full regression before final verification."
+    },
+    {
+      "at": "2026-12-04",
+      "item": "R7 final regression/release decision",
+      "result": "Final-code regression: 212 unit passed, 1 platform skip in 11.42s (suite 21.42s), 96 integration passed in 16.30s (suite 25.96s); both under 90s. Compilation, infrastructure validation, hook contract, unique state JSON, documentation links and diff checks passed. Product release NO-GO remains due open browser/provider/manual acceptance."
+    }
+  ],
+  "changed_files": [
+    "docs/loop-engineering/PHASE-21-EXECUTION-STATE.json",
+    "docs/loop-engineering/PHASE-21-EXECUTION-REPORT.md",
+    "PROJECT_MEMORY.md",
+    "README.md",
+    ".loop-engineering-state.json (ignored local checkpoint)",
+    "app/opportunities/enums.py (unknown subtype/category classification defaults no longer fabricate hackathons)",
+    "app/research/orchestrator.py (unknown category family remains Unknown)",
+    "tests/unit/test_sources_registry.py (adversarial unknown subtype regression)"
+  ],
+  "verification": [
+    ".\\.venv\\Scripts\\python.exe -m pip check — No broken requirements found.",
+    "requirements.txt installed-version/specifier script — all 6 declared direct dependencies satisfy configured specifiers.",
+    "Tokenless ApplicationRuntime start/stop script using repository .venv — passed; AI, search, and browser disabled; startup 5s, stop 10s bounds.",
+    "Focused R2 tests — 26 passed in 2.73s; Chromium readiness reported available.",
+    "Focused R4 provider tests — 38 passed in 1.04s with deterministic fixtures; no live AI provider calls.",
+    "Focused R5 Telegram dispatcher journey tests — 30 passed in 7.64s; read-only Telegram getMe smoke passed; no messages sent and no update polling.",
+    "codex doctor --json (Codex CLI 0.173.0) — config.load=ok; overall warning also reported stale/unreachable app-server and update probe HTTP 403 (environment/tooling, not project tests).",
+    "Direct SessionStart hook contract with repository cwd — returned valid JSON identifying Phase 21 state and R7 checkpoint; CLI trust was not bypassed.",
+    ".\\.venv\\Scripts\\python.exe -m compileall -q app tests scripts — passed.",
+    "python scripts/validate_agent_infra.py — passed (8 skills, 5 Codex roles, config/hooks, entry points, Phase 20 state and links).",
+    "git diff --check — passed; only line-ending conversion warnings on existing working-copy files.",
+    "Focused R3 category/orchestrator/dispatcher suite — 30 passed in 2.45s; final tests/unit/test_sources_registry.py run with exact six-family matrix — 15 passed in 1.49s.",
+    ".\\.venv\\Scripts\\python.exe scripts/run_offline_regression.py — unit: 212 passed, 1 skipped in 11.42s (suite elapsed 21.42s); integration: 96 passed in 16.30s (suite elapsed 25.96s); both under 90s."
+  ],
+  "blockers": [
+    "R2 browser hostname navigation cannot be safely enabled until Chromium requests and DNS answers can be pinned at the actual connection boundary; do not remove fail-closed policy.",
+    "R4 no applied Gemini provenance path exists in current call sites; define and test a validated evidence mutation boundary before consuming ProviderManager fallback items.",
+    "R5 real Telegram user journey needs an authorized test chat and human interaction; automated simulations plus getMe are not equivalent.",
+    "R6 interactive CLI role discovery and first-use /hooks trust review remain unverified."
+  ],
+  "residual_runtime_requirements": {
+    "F5": "Pagination cache retains legacy chat-only aliases, can evict only one key per >100 insertion on the category path, has no TTL, and lacks shutdown clearing; cross-user fallback can expose another user's cached response.",
+    "F6": "Synchronous socket.getaddrinfo can block the event loop; HTTP worker threads may outlive coroutine cancellation; provider semaphore wait is outside the request timeout calculation; queued task admission has no age/size bound.",
+    "F7": "run_app passes Telegram, Gemini and Discord values to log redaction but omits Groq credentials and traceback exception text is not comprehensively redacted; no disclosure reproduced.",
+    "F8": "RateLimiter.prune_stale has no application caller; Telegram polling task failure is not observed while run_app waits only on stop_event; startup supervision remains incomplete."
+  },
+  "next_requirement": "R2",
+  "release_recommendation": "NO-GO"
+}

@@ -83,7 +83,7 @@ async def test_e2e_successful_research_pipeline(mock_open_page):
                 prize_pool="$50,000 USD",
                 registration_deadline="2027-12-31",
                 official_source_url="https://example.com/register",
-                evidence_snippet="Registration open! Apply today to participate.",
+                evidence_snippet="Global AI Innovation Hackathon 2027. Registration open! Apply today to participate.",
             )
         ],
         reasoning_summary="Valid open hackathon discovered.",
@@ -172,7 +172,7 @@ async def test_e2e_source_failure_isolation(mock_open_page):
                 title="Global AI Innovation Hackathon 2027",
                 category="hackathons",
                 registration_deadline="2027-12-31",
-                evidence_snippet="Registration open! Apply today.",
+                evidence_snippet="Global AI Innovation Hackathon 2027. Registration open! Apply today.",
             )
         ]
     )

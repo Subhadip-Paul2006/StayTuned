@@ -16,7 +16,7 @@ from app.research.browser import FetchedPage
 from app.sources.registry import SourceConfig
 from app.utils.dates import parse_date
 from app.utils.text import clean_whitespace
-from app.utils.urls import is_safe_url
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 
 @runtime_checkable

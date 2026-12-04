@@ -1,0 +1,39 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 24 items
+
+tests/unit/test_phase26_stabilization.py::test_successful_reuse_shutdown_is_terminal PASSED [  4%]
+tests/unit/test_phase26_stabilization.py::test_admission_stops_before_cleanup_and_retains_uncooperative_owner PASSED [  8%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://93.184.216.34/event] PASSED [ 12%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://events.example/event] PASSED [ 16%]
+tests/unit/test_phase26_stabilization.py::test_rate_registry_bound_preserves_existing_users_and_expires PASSED [ 20%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_source_timeout_seconds-nan] PASSED [ 25%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_job_deadline_seconds-inf] PASSED [ 29%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[public_cache_html_ttl_seconds-nan] PASSED [ 33%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[in_memory_max_concurrent_jobs-100000] PASSED [ 37%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_concurrent_requests-100000] PASSED [ 41%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_retries-100000] PASSED [ 45%]
+tests/unit/test_runtime.py::test_request_context_creation PASSED         [ 50%]
+tests/unit/test_runtime.py::test_cleanup_request PASSED                  [ 54%]
+tests/unit/test_runtime.py::test_rate_limiter PASSED                     [ 58%]
+tests/unit/test_runtime.py::test_task_manager_concurrency PASSED         [ 62%]
+tests/unit/test_runtime.py::test_task_manager_cancellation PASSED        [ 66%]
+tests/integration/test_discovery_recovery.py::test_public_discovery_shared_across_users_but_preferences_are_independent PASSED [ 70%]
+tests/integration/test_discovery_recovery.py::test_policy_category_custom_and_fingerprint_boundaries PASSED [ 75%]
+tests/integration/test_discovery_recovery.py::test_structured_provenance_exact_event_and_adversarial_objects PASSED [ 79%]
+tests/integration/test_discovery_recovery.py::test_cached_opportunities_are_reevaluated_against_current_time PASSED [ 83%]
+tests/integration/test_discovery_recovery.py::test_changed_content_and_configuration_do_not_reuse_extraction PASSED [ 87%]
+tests/integration/test_discovery_recovery.py::test_structured_registration_differs_from_event_availability_and_future_start PASSED [ 91%]
+tests/integration/test_discovery_recovery.py::test_structured_reference_cannot_claim_an_unaccessed_citation PASSED [ 95%]
+tests/integration/test_discovery_recovery.py::test_explicit_empty_is_reused_but_unsupported_extraction_is_not PASSED [100%]
+
+============================= 24 passed in 3.16s ==============================
+
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))

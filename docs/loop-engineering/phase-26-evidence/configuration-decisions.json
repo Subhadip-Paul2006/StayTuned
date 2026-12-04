@@ -1,0 +1,68 @@
+{
+  "kind": "Controlled deterministic configuration comparisons; no live provider calls",
+  "strategies": {
+    "deep": {
+      "status": "COMPLETED",
+      "fetches": 3,
+      "titles": [
+        "Benchmark Online Hackathon"
+      ],
+      "warnings": [],
+      "outcomes": [
+        "EXTRACTED_WITH_RESULTS",
+        "EXTRACTED_WITH_RESULTS",
+        "VERIFIED_WITH_RESULTS"
+      ]
+    },
+    "standard": {
+      "status": "PARTIAL",
+      "fetches": 1,
+      "titles": [
+        "Benchmark Online Hackathon"
+      ],
+      "warnings": [
+        "Configured standard-search budget reached after verified results and minimum source coverage; remaining sources were not fully researched."
+      ],
+      "outcomes": [
+        "VERIFIED_WITH_RESULTS",
+        "BUDGET_LIMITED",
+        "BUDGET_LIMITED"
+      ]
+    }
+  },
+  "standard_limitation": "Duplicate-event fixture; equal yield here does not establish arbitrary-source recall",
+  "adaptive_ai_cache_off": {
+    "off_attempts": 10,
+    "on_attempts": 10,
+    "results_equal": true,
+    "off_reported_tokens": [
+      500.0,
+      200.0
+    ],
+    "on_reported_tokens": [
+      500.0,
+      200.0
+    ]
+  },
+  "ttl_seconds": {
+    "PUBLIC_HTML": 120.0,
+    "OFFICIAL_API": 60.0,
+    "PLAYWRIGHT_PUBLIC": 30.0
+  },
+  "routing": {
+    "off": [
+      "rendered",
+      "public"
+    ],
+    "on": [
+      "public",
+      "rendered"
+    ],
+    "coverage": 2
+  },
+  "literal_prompt_characters": {
+    "before": 11070,
+    "after": 150
+  },
+  "decision": "Retain cache bounds/TTLs, routing false, adaptive false, deep,3active/3pending. No production evidence justifies enabling optional switches."
+}

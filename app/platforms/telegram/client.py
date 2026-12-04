@@ -12,7 +12,7 @@ logger = logging.getLogger("opportunity_scout.telegram.client")
 
 try:
     from aiogram import Bot, Dispatcher, Router
-    from aiogram.fsm.storage.memory import MemoryStorage
+    from aiogram.fsm.storage.memory import MemoryStorage, SimpleEventIsolation
     _HAS_AIOGRAM = True
 except ImportError:
     _HAS_AIOGRAM = False
@@ -73,16 +73,20 @@ class TelegramBotClient(PlatformBot):
 
         self.bot = Bot(token=token)
         # Strictly MemoryStorage — zero Redis / SQLite FSM persistence
-        self.dp = Dispatcher(storage=MemoryStorage())
+        self.dp = Dispatcher(storage=MemoryStorage(), events_isolation=SimpleEventIsolation())
         if self.runtime:
             self.dp["runtime"] = self.runtime
 
         # Attach outer diagnostic middleware to track latency and routing
         self.dp.callback_query.outer_middleware(CallbackDiagnosticsMiddleware())
 
+        from app.platforms.telegram.handlers.hackathon_filters import AbandonFilterMenu
+        self.dp.callback_query.outer_middleware(AbandonFilterMenu())
+
         # Register functional Telegram routers in priority order
         from app.platforms.telegram.handlers import (
             categories,
+            hackathon_filters,
             filters,
             menu,
             research,
@@ -95,6 +99,7 @@ class TelegramBotClient(PlatformBot):
             (menu, "menu"),
             (filters, "filters"),
             (sources, "sources"),
+            (hackathon_filters, "hackathon_filters"),
             (research, "research"),
             (categories, "categories"),
         ]:
@@ -150,6 +155,10 @@ class TelegramBotClient(PlatformBot):
 
     async def stop(self, close_session: bool = True) -> None:
         """Stop polling and optionally close the Telegram bot session."""
+        from app.platforms.telegram.handlers.hackathon_filters import close_sessions
+        await close_sessions()
+        from app.platforms.telegram.handlers.research import clear_page_cache
+        clear_page_cache()
         try:
             if self._is_polling and self.dp:
                 logger.info("Stopping Telegram dispatcher...")

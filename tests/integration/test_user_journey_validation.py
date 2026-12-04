@@ -187,13 +187,19 @@ async def test_custom_url_journey_with_filters_and_pagination():
         opportunities=opps,
     )
 
+    captured_custom_urls = []
+    captured_filters = {}
+    async def capture_context(ctx):
+        captured_custom_urls.extend(ctx.custom_urls)
+        captured_filters.update(ctx.filters)
+        return mock_service.execute_research.return_value
+    mock_service.execute_research.side_effect = capture_context
     await handle_custom_url_submitted(mock_msg, state=mock_fsm, research_service=mock_service)
 
     # Verify context passed to research service inherited active filters
-    called_ctx = mock_service.execute_research.call_args.args[0]
-    assert called_ctx.custom_urls == ["https://devpost.com/hackathons/test-hack"]
-    assert called_ctx.filters["free_only"] is True
-    assert called_ctx.filters["mode"] == "online"
+    assert captured_custom_urls == ["https://devpost.com/hackathons/test-hack"]
+    assert captured_filters["free_only"] is True
+    assert captured_filters["mode"] == "online"
 
     # Verify status message was edited with page 1 cards and pagination keyboard
     status_msg.edit_text.assert_called_once()
@@ -260,7 +266,9 @@ async def test_ephemeral_filter_mode_cycle_includes_hybrid():
 @pytest.mark.asyncio
 async def test_ephemeral_filters_actually_affect_orchestrator_results():
     """Verify that context.filters configured in Telegram actually filter opportunities."""
-    settings = Settings(app_env="test")
+    # This fixture verifies final filtering of already-supplied candidates;
+    # detail enrichment is unrelated and must not open a real HTTP session.
+    settings = Settings(app_env="test", groq_max_enrichment_items_per_job=0)
     orchestrator = ResearchOrchestrator(settings=settings)
 
     raw_opportunities = [
@@ -290,37 +298,40 @@ async def test_ephemeral_filters_actually_affect_orchestrator_results():
         ),
     ]
 
-    # Mock source crawling to return the test opportunities
-    with patch.object(orchestrator, "_research_single_source", return_value=raw_opportunities):
-        # 1. Request with free_only=True and mode=Online
-        ctx_free_online = RequestContext(
-            platform="telegram",
-            category="hackathons",
-            filters={"free_only": True, "mode": "online", "verified_only": False},
-        )
-        resp1 = await orchestrator.execute_research(ctx_free_online)
-        assert len(resp1.opportunities) == 1
-        assert resp1.opportunities[0].title == "Free Online Hackathon"
+    try:
+        # Mock source crawling to return the test opportunities
+        with patch.object(orchestrator, "_research_single_source", return_value=raw_opportunities):
+            # 1. Request with free_only=True and mode=Online
+            ctx_free_online = RequestContext(
+                platform="telegram",
+                category="hackathons",
+                filters={"free_only": True, "mode": "online", "verified_only": False},
+            )
+            resp1 = await orchestrator.execute_research(ctx_free_online)
+            assert len(resp1.opportunities) == 1
+            assert resp1.opportunities[0].title == "Free Online Hackathon"
 
-        # 2. Request with free_only=False and mode=Offline
-        ctx_offline = RequestContext(
-            platform="telegram",
-            category="hackathons",
-            filters={"free_only": False, "mode": "offline", "verified_only": False},
-        )
-        resp2 = await orchestrator.execute_research(ctx_offline)
-        assert len(resp2.opportunities) == 1
-        assert resp2.opportunities[0].title == "Paid In-Person Competition"
+            # 2. Request with free_only=False and mode=Offline
+            ctx_offline = RequestContext(
+                platform="telegram",
+                category="hackathons",
+                filters={"free_only": False, "mode": "offline", "verified_only": False},
+            )
+            resp2 = await orchestrator.execute_research(ctx_offline)
+            assert len(resp2.opportunities) == 1
+            assert resp2.opportunities[0].title == "Paid In-Person Competition"
 
-        # 3. Request with mode=Hybrid
-        ctx_hybrid = RequestContext(
-            platform="telegram",
-            category="hackathons",
-            filters={"mode": "hybrid", "verified_only": False},
-        )
-        resp3 = await orchestrator.execute_research(ctx_hybrid)
-        assert len(resp3.opportunities) == 1
-        assert resp3.opportunities[0].title == "Free Hybrid Challenge"
+            # 3. Request with mode=Hybrid
+            ctx_hybrid = RequestContext(
+                platform="telegram",
+                category="hackathons",
+                filters={"mode": "hybrid", "verified_only": False},
+            )
+            resp3 = await orchestrator.execute_research(ctx_hybrid)
+            assert len(resp3.opportunities) == 1
+            assert resp3.opportunities[0].title == "Free Hybrid Challenge"
+    finally:
+        await orchestrator.close()
 
 
 def test_provider_warnings_surfaced_in_formatter():

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "19",
+  "updated": "2026-12-03",
+  "branch": "main",
+  "commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "requirements": {
+    "A1-A2": {"subphase": "19A", "status": "VERIFIED", "evidence": "Dispatcher tests inject fake runtime/research service."},
+    "A3-A5": {"subphase": "19A", "status": "VERIFIED", "evidence": "Offline guard blocks urllib, DNS egress, socket connect/connect_ex, UDP sends and real Playwright launch; integration-owned runtime/bot/FSM resources clean up without warnings."},
+    "A6": {"subphase": "19A", "status": "VERIFIED", "evidence": "All current tests are offline; zero live_acceptance markers. pytest.ini registers separate live_acceptance and mock_browser_process markers."},
+    "A7": {"subphase": "19A", "status": "VERIFIED", "evidence": "Full unit/integration suites pass; callback behavior assertions retained."},
+    "B1-B5": {"subphase": "19B", "status": "VERIFIED", "evidence": "HTTP answers checked and pinned at connect; redirects use same transport; hostname-based Playwright navigation/subresources fail closed."},
+    "B6": {"subphase": "19B", "status": "PARTIAL", "evidence": "Catalog-approved URLs fetched live over pinned HTTP: Devfolio 28 validated candidates/20 freshness-open or rolling; Startup India 14 and NASA 10 validated candidates all remained unknown-status; Unstop and MLH returned HTTP 200 with no candidates. Browser-rendered compatibility is unverified."},
+    "B7": {"subphase": "19B", "status": "VERIFIED", "evidence": "Unsafe hostname browser fallback disabled until Chromium DNS can be pinned."},
+    "C1-C2": {"subphase": "19C", "status": "VERIFIED", "evidence": "Custom URL handler uses injected/runtime ResearchService; unmanaged service fallback removed."},
+    "C3-C4": {"subphase": "19C", "status": "VERIFIED", "evidence": "Runtime admission controls, timeout, cancellation and application shutdown cleanup covered by dedicated integration tests."},
+    "C5-C7": {"subphase": "19C", "status": "VERIFIED", "evidence": "Catalog manual-link-only and sunset hosts/subdomains are rejected; arbitrary custom URLs are assigned aggregator authority. Unit and integration policy tests pass."},
+    "C8": {"subphase": "19C", "status": "VERIFIED", "evidence": "Ephemeral pagination cache capped at 100 entries."},
+    "D1-D10": {"subphase": "19D", "status": "PARTIAL", "evidence": "Title-bound evidence, normalized date semantics, open signals, timezone handling, conflict propagation and formatter checks covered. Groq claims require safe policy-allowed accessed URLs and validated citations; broader taxonomy and ProviderManager provenance remain incomplete."},
+    "E1-E12": {"subphase": "19E", "status": "VERIFIED_OFFLINE", "evidence": "28 unit + 13 integration modules; 211 unit passed, 1 platform-specific skip, and 96 integration passed; compileall, JSON validation and diff check passed."}
+  },
+  "test_commands": [
+    "python -m pytest tests/unit -q -p no:cacheprovider",
+    "python -m pytest tests/integration -q -p no:cacheprovider",
+    "python -m compileall -q app tests",
+    "git diff --check"
+  ],
+  "full_regression": "211 unit passed and 1 platform-specific unit skipped in 16.89s; 96 integration passed in 16.22s (each under the 90s suite budget); compileall, JSON validation and diff check passed.",
+  "release_recommendation": "NO-GO",
+  "next_requirement": "Verify browser-rendered public-source compatibility without weakening DNS pinning; perform manual Telegram acceptance when the declared aiogram dependency is available; broaden taxonomy and provider-specific provenance acceptance."
+}

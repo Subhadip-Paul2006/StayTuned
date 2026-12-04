@@ -9,6 +9,7 @@ from app.opportunities.enums import (
     SIX_TELEGRAM_CATEGORIES,
     SourceAccessMethod,
     SourceAuthorityLevel,
+    get_family_for_category,
     get_family_for_subtype,
     map_subtype_to_telegram_category,
 )
@@ -50,7 +51,8 @@ def test_load_default_sources():
     }
 
 
-def test_ephemeral_custom_urls_merging():
+def test_ephemeral_custom_urls_merging(monkeypatch):
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
     registry = SourceRegistry()
     ctx = RequestContext(
         custom_urls=["https://custom-hackathon.org/2026", "http://127.0.0.1/bad"]
@@ -63,6 +65,23 @@ def test_ephemeral_custom_urls_merging():
 
     # Unsafe SSRF target should NOT be merged
     assert not any(s.url == "http://127.0.0.1/bad" for s in sources)
+    assert custom_sources[0].authority_level == SourceAuthorityLevel.AGGREGATOR.value
+
+
+def test_custom_url_cannot_bypass_manual_host_policy(monkeypatch):
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    registry = SourceRegistry()
+    ctx = RequestContext(custom_urls=["https://www.linkedin.com/jobs/"])
+    sources = registry.get_sources_for_request(context=ctx, category="internships_ppo")
+    assert not any(s.id.startswith("custom_") and "linkedin.com" in s.url for s in sources)
+
+
+def test_destination_policy_blocks_restricted_subdomains_and_allows_unknown_public_hosts():
+    registry = SourceRegistry()
+
+    assert registry.is_url_allowed_for_auto_fetch("https://jobs.linkedin.com/openings") is False
+    assert registry.is_url_allowed_for_auto_fetch("https://events.custom-example.org/hackathon") is True
+    assert registry.is_url_allowed_for_auto_fetch("https://challenge.gov/challenges") is False
 
 
 def test_developer_provided_sources_all_present():
@@ -247,7 +266,7 @@ def test_government_grants_vs_startup_competitions_and_standing_schemes():
     )
     evaluated_active = checker.evaluate_opportunity(
         active_grant,
-        "Applications open for the 26th Call for Proposals until 2099-11-30.",
+        "BIRAC BIG 26th Call for Proposals. Applications open until 2099-11-30.",
     )
     assert evaluated_active.freshness_status == FreshnessStatus.VERIFIED_OPEN
     assert evaluated_active.is_verified_open is True
@@ -264,7 +283,7 @@ def test_rolling_and_upcoming_freshness_classification():
     )
     evaluated_rolling = checker.evaluate_opportunity(
         rolling_opp,
-        "Applications are evaluated on a rolling basis throughout the year.",
+        "Y Combinator Rolling Admissions. Applications are evaluated on a rolling basis throughout the year.",
     )
     assert evaluated_rolling.freshness_status == FreshnessStatus.ROLLING
     assert evaluated_rolling.is_verified_open is True
@@ -277,7 +296,7 @@ def test_rolling_and_upcoming_freshness_classification():
     )
     evaluated_upcoming = checker.evaluate_opportunity(
         upcoming_opp,
-        "Registration opens soon on 2099-06-01.",
+        "Global AI Sprint 2027. Registration opens soon on 2099-06-01.",
     )
     assert evaluated_upcoming.freshness_status == FreshnessStatus.UPCOMING
     assert evaluated_upcoming.is_verified_open is False
@@ -318,3 +337,26 @@ def test_opportunity_taxonomy_mapping():
         assert isinstance(family, OpportunityFamily)
         tg_cat = map_subtype_to_telegram_category(subtype.value)
         assert tg_cat in SIX_TELEGRAM_CATEGORIES
+
+
+def test_unknown_taxonomy_values_are_not_fabricated_as_hackathons():
+    """Unknown deterministic classifications must remain unknown rather than leak categories."""
+    assert map_subtype_to_telegram_category("unrecognized-job-type") is None
+    assert map_subtype_to_telegram_category("") is None
+    assert map_subtype_to_telegram_category("unrecognized-job-type", default="grants") == "grants"
+    assert get_family_for_subtype("unrecognized-job-type") is None
+    assert get_family_for_subtype("") is None
+    assert get_family_for_category("unrecognized-category") is None
+    assert get_family_for_category("") is None
+    expected_families = {
+        "hackathons": OpportunityFamily.HACKATHON,
+        "competitions": OpportunityFamily.COMPETITION,
+        "grants": OpportunityFamily.GOVERNMENT_OPPORTUNITY,
+        "ideathons": OpportunityFamily.COMPETITION,
+        "startup_opportunities": OpportunityFamily.STARTUP_OPPORTUNITY,
+        "internships_ppo": OpportunityFamily.CAREER_OPPORTUNITY,
+    }
+    assert {
+        category: get_family_for_category(category)
+        for category in SIX_TELEGRAM_CATEGORIES
+    } == expected_families

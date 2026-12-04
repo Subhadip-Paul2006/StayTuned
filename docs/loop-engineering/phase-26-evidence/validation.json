@@ -1,0 +1,14 @@
+{
+  "status": "VERIFIED_OFFLINE_IN_DECLARED_SCOPE",
+  "phase_status": "PARTIAL",
+  "shared_validation": "../phase-27-evidence/validation.json",
+  "application_sha256": "73b54573d89e7c560f1ad9662431b323efdae75cbaea2ea24dd037e5790cbc4c",
+  "regression": {
+    "unit_passed": 306,
+    "unit_skipped": 1,
+    "integration_passed": 197,
+    "failed": 0
+  },
+  "historical_artifacts_unchanged": 30,
+  "release_recommendation": "NO-GO"
+}

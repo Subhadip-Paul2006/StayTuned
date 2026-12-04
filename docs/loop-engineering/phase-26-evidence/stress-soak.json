@@ -1,0 +1,671 @@
+{
+  "kind": "Synthetic fixture stress; no production capacity claim",
+  "soak": [
+    {
+      "requests_completed": 100,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 100,
+      "heap_current_peak": [
+        946167,
+        1015762
+      ],
+      "process_memory": {
+        "rss_bytes": 66584576,
+        "peak_rss_bytes": 66584576
+      }
+    },
+    {
+      "requests_completed": 200,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1349290,
+        1992870
+      ],
+      "process_memory": {
+        "rss_bytes": 68411392,
+        "peak_rss_bytes": 68411392
+      }
+    },
+    {
+      "requests_completed": 300,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1413403,
+        2060466
+      ],
+      "process_memory": {
+        "rss_bytes": 68481024,
+        "peak_rss_bytes": 68481024
+      }
+    },
+    {
+      "requests_completed": 400,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1474402,
+        2120863
+      ],
+      "process_memory": {
+        "rss_bytes": 68653056,
+        "peak_rss_bytes": 68653056
+      }
+    },
+    {
+      "requests_completed": 500,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1532915,
+        2179297
+      ],
+      "process_memory": {
+        "rss_bytes": 68730880,
+        "peak_rss_bytes": 68730880
+      }
+    },
+    {
+      "requests_completed": 600,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1591202,
+        2237151
+      ],
+      "process_memory": {
+        "rss_bytes": 68816896,
+        "peak_rss_bytes": 68816896
+      }
+    },
+    {
+      "requests_completed": 700,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1650527,
+        2295806
+      ],
+      "process_memory": {
+        "rss_bytes": 68943872,
+        "peak_rss_bytes": 68943872
+      }
+    },
+    {
+      "requests_completed": 800,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1709106,
+        2354064
+      ],
+      "process_memory": {
+        "rss_bytes": 69001216,
+        "peak_rss_bytes": 69001216
+      }
+    },
+    {
+      "requests_completed": 900,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1766672,
+        2411113
+      ],
+      "process_memory": {
+        "rss_bytes": 69079040,
+        "peak_rss_bytes": 69079040
+      }
+    },
+    {
+      "requests_completed": 1000,
+      "counts": {
+        "requested": 100,
+        "admitted": 100,
+        "completed": 100,
+        "rejected": 0,
+        "cancelled": 0
+      },
+      "cache_before_close": {
+        "entries": 2,
+        "serialized_bytes": 9816,
+        "inflight": 0
+      },
+      "cache_after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0,
+      "rate_registry": 128,
+      "heap_current_peak": [
+        1821247,
+        2469072
+      ],
+      "process_memory": {
+        "rss_bytes": 69214208,
+        "peak_rss_bytes": 69214208
+      }
+    }
+  ],
+  "rate_registry_after_reset": 0,
+  "capacity": [
+    {
+      "active": 2,
+      "pending": 2,
+      "counts": {
+        "requested": 100,
+        "admitted": 4,
+        "completed": 4,
+        "rejected": 96,
+        "cancelled": 0
+      },
+      "latency": {
+        "p50_seconds": 0.029899800000748655,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.029648000000634056,
+        "max_seconds": 0.046754999999393476
+      },
+      "throughput": 83.32569514525935,
+      "fetches": 4,
+      "retained": {
+        "entries": 8,
+        "serialized_bytes": 38998,
+        "inflight": 0
+      },
+      "after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0
+    },
+    {
+      "active": 3,
+      "pending": 3,
+      "counts": {
+        "requested": 100,
+        "admitted": 6,
+        "completed": 6,
+        "rejected": 94,
+        "cancelled": 0
+      },
+      "latency": {
+        "p50_seconds": 0.043124700000589655,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.04192700000021432,
+        "max_seconds": 0.08427449999999226
+      },
+      "throughput": 70.08060437526738,
+      "fetches": 6,
+      "retained": {
+        "entries": 12,
+        "serialized_bytes": 59099,
+        "inflight": 0
+      },
+      "after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0
+    },
+    {
+      "active": 3,
+      "pending": 6,
+      "counts": {
+        "requested": 100,
+        "admitted": 9,
+        "completed": 9,
+        "rejected": 91,
+        "cancelled": 0
+      },
+      "latency": {
+        "p50_seconds": 0.07331759999942733,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.03846220000014,
+        "max_seconds": 0.08803639999950974
+      },
+      "throughput": 99.97545047252923,
+      "fetches": 6,
+      "retained": {
+        "entries": 12,
+        "serialized_bytes": 59099,
+        "inflight": 0
+      },
+      "after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0
+    },
+    {
+      "active": 4,
+      "pending": 4,
+      "counts": {
+        "requested": 100,
+        "admitted": 8,
+        "completed": 8,
+        "rejected": 92,
+        "cancelled": 0
+      },
+      "latency": {
+        "p50_seconds": 0.03932200000053854,
+        "p95_seconds": null,
+        "p99_seconds": null,
+        "min_seconds": 0.038453000000117754,
+        "max_seconds": 0.056400500000563625
+      },
+      "throughput": 138.44016010561674,
+      "fetches": 6,
+      "retained": {
+        "entries": 12,
+        "serialized_bytes": 59099,
+        "inflight": 0
+      },
+      "after_close": {
+        "entries": 0,
+        "serialized_bytes": 0,
+        "inflight": 0
+      },
+      "remaining_tasks": 0
+    }
+  ],
+  "provider_failover_fixture": {
+    "provider_used": "gemini",
+    "requests": 2,
+    "failover": true,
+    "usage": {
+      "input_tokens": 11,
+      "output_tokens": 7,
+      "total_tokens": 18,
+      "usage_available": true
+    },
+    "metrics": {
+      "stage.provider_queue.seconds": {
+        "count": 2,
+        "sum": 1.3899999430577736e-05,
+        "min": 6.799999937356915e-06,
+        "max": 7.099999493220821e-06,
+        "samples": [
+          7.099999493220821e-06,
+          6.799999937356915e-06
+        ]
+      },
+      "provider.groq.attempt": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.groq.active": {
+        "count": 2,
+        "sum": 0.0,
+        "min": -1,
+        "max": 1,
+        "samples": [
+          1,
+          -1
+        ]
+      },
+      "provider.groq.failure": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.groq.seconds": {
+        "count": 1,
+        "sum": 0.008781000000453787,
+        "min": 0.008781000000453787,
+        "max": 0.008781000000453787,
+        "samples": [
+          0.008781000000453787
+        ]
+      },
+      "provider.gemini.failover": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.attempt": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.active": {
+        "count": 2,
+        "sum": 0.0,
+        "min": -1,
+        "max": 1,
+        "samples": [
+          1,
+          -1
+        ]
+      },
+      "provider.gemini.input_tokens": {
+        "count": 1,
+        "sum": 11.0,
+        "min": 11,
+        "max": 11,
+        "samples": [
+          11
+        ]
+      },
+      "provider.gemini.output_tokens": {
+        "count": 1,
+        "sum": 7.0,
+        "min": 7,
+        "max": 7,
+        "samples": [
+          7
+        ]
+      },
+      "provider.gemini.total_tokens": {
+        "count": 1,
+        "sum": 18.0,
+        "min": 18,
+        "max": 18,
+        "samples": [
+          18
+        ]
+      },
+      "provider.gemini.success": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.seconds": {
+        "count": 1,
+        "sum": 0.015857899999900837,
+        "min": 0.015857899999900837,
+        "max": 0.015857899999900837,
+        "samples": [
+          0.015857899999900837
+        ]
+      }
+    },
+    "models": {
+      "groq": [
+        "fixture/groq"
+      ],
+      "gemini": [
+        "fixture/gemini"
+      ]
+    }
+  },
+  "provider_retry_fixture": {
+    "kind": "simulated SDK responses, real bounded retry delay",
+    "elapsed_seconds": 1.009692399999949,
+    "metrics": {
+      "provider.gemini.attempt": {
+        "count": 2,
+        "sum": 2.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0,
+          1.0
+        ]
+      },
+      "provider.gemini.active": {
+        "count": 4,
+        "sum": 0.0,
+        "min": -1,
+        "max": 1,
+        "samples": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      "provider.gemini.failure": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.seconds": {
+        "count": 2,
+        "sum": 0.00041710000004968606,
+        "min": 0.0001503000003140187,
+        "max": 0.00026679999973566737,
+        "samples": [
+          0.0001503000003140187,
+          0.00026679999973566737
+        ]
+      },
+      "provider.gemini.retry": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.success": {
+        "count": 1,
+        "sum": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "samples": [
+          1.0
+        ]
+      },
+      "provider.gemini.input_tokens": {
+        "count": 1,
+        "sum": 11.0,
+        "min": 11,
+        "max": 11,
+        "samples": [
+          11
+        ]
+      },
+      "provider.gemini.output_tokens": {
+        "count": 1,
+        "sum": 7.0,
+        "min": 7,
+        "max": 7,
+        "samples": [
+          7
+        ]
+      },
+      "provider.gemini.total_tokens": {
+        "count": 1,
+        "sum": 18.0,
+        "min": 18,
+        "max": 18,
+        "samples": [
+          18
+        ]
+      }
+    },
+    "models": {
+      "gemini": [
+        "gemma-4-26b-a4b-it"
+      ]
+    }
+  },
+  "decision": "Retain3 active+3 pending. Tiny simulated workloads do not justify higher production limits."
+}

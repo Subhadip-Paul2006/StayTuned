@@ -285,7 +285,7 @@ async def test_bounded_usage_no_duplicate_enrichment_and_no_hallucinations():
                     location=GroqEnrichedField(
                         value="Bengaluru, India",
                         source_url="https://e0.devfolio.co/overview",
-                        evidence_excerpt="location is Bengaluru, India",
+                        evidence_excerpt="Event 0 location is Bengaluru, India.",
                     ),
                     # Hallucinated prize not in discovery_text -> must be stripped by EvidenceValidator!
                     prize_pool=GroqEnrichedField(
@@ -298,7 +298,12 @@ async def test_bounded_usage_no_duplicate_enrichment_and_no_hallucinations():
         )
     )
 
-    enricher = MetadataEnricher(settings=settings, fetcher=None, groq_provider=mock_groq)
+    # Valid claims need an application-owned fetch receipt, not a tool URL list.
+    fetcher = MagicMock()
+    fetcher.fetch = AsyncMock(return_value=FetchedPage(
+        url="https://e0.devfolio.co/overview", status_code=200,
+        text="Event 0 location is Bengaluru, India.", is_success=True))
+    enricher = MetadataEnricher(settings=settings, fetcher=fetcher, groq_provider=mock_groq)
 
     # 7 opportunities: only 5 eligible; Event 0 has missing location & prize
     opps = [
@@ -322,6 +327,68 @@ async def test_bounded_usage_no_duplicate_enrichment_and_no_hallucinations():
     assert e_calls <= 2
     assert opps[0].location == "Bengaluru, India"
     assert opps[0].prize_pool == "Unknown"  # Hallucinated $999,999 stripped!
+
+
+def test_groq_claim_requires_accessed_url_title_excerpt_and_field_grounding():
+    settings = Settings()
+    enricher = MetadataEnricher(settings=settings, fetcher=None)
+    source_url = "https://example.devfolio.co/overview"
+    opp = Opportunity(title="Example Hack", official_source_url=source_url)
+    payload = GroqEnrichedOpportunity(
+        title="Example Hack",
+        official_source_url=source_url,
+        location=GroqEnrichedField(
+            value="Online",
+            source_url=source_url,
+            evidence_excerpt="Example Hack location is Online.",
+        ),
+    )
+
+    enricher._apply_groq_results(
+        [payload], "Example Hack location is Online.", [], False,
+        {opp.title.lower(): opp}, {source_url.lower(): opp},
+    )
+    assert opp.location == "Unknown"
+    assert "location" not in opp.field_evidence
+
+    enricher._apply_groq_results(
+        [payload], "Example Hack location is Online.", [source_url], False,
+        {opp.title.lower(): opp}, {source_url.lower(): opp},
+        documents={source_url: "Example Hack location is Online."},
+    )
+    assert opp.location == "Online"
+    assert opp.field_evidence["location"].status == FieldVerificationStatus.VERIFIED_VALUE.value
+
+
+def test_groq_unverified_conflict_cannot_replace_trusted_value():
+    settings = Settings()
+    enricher = MetadataEnricher(settings=settings, fetcher=None)
+    source_url = "https://example.devfolio.co/overview"
+    opp = Opportunity(
+        title="Example Hack",
+        official_source_url=source_url,
+        location="Bengaluru",
+        field_evidence={
+            "location": make_field_evidence(
+                "Bengaluru", source_url, "Example Hack location is Bengaluru.", "deterministic_html",
+                status=FieldVerificationStatus.VERIFIED_VALUE.value,
+            )
+        },
+    )
+    payload = GroqEnrichedOpportunity(
+        title="Example Hack",
+        location=GroqEnrichedField(
+            value="Delhi", source_url=source_url,
+            evidence_excerpt="Example Hack location is Delhi.",
+        ),
+    )
+
+    enricher._apply_groq_results(
+        [payload], "Example Hack location is Delhi.", [], False,
+        {opp.title.lower(): opp}, {source_url.lower(): opp},
+    )
+    assert opp.location == "Bengaluru"
+    assert opp.field_evidence["location"].status == FieldVerificationStatus.VERIFIED_VALUE.value
 
 
 @pytest.mark.asyncio
@@ -418,6 +485,21 @@ def test_telegram_formatter_distinguishes_not_disclosed_not_verified_and_hides_p
     card_blocked = format_opportunity_card(item_blocked, index=2)
     assert "Not verified" in card_blocked
     assert "Unknown" not in card_blocked
+
+
+def test_telegram_formatter_does_not_show_values_with_conflicting_provenance():
+    item = OpportunityItem(
+        title="Conflicted Hackathon", url="https://example.com/event", category="hackathons",
+        mode="Online", prize_pool="$100", registration_deadline="Unknown",
+        field_evidence={
+            "prize_pool": FieldEvidence(value="$100 vs $500", status=FieldVerificationStatus.CONFLICTING_EVIDENCE.value),
+        },
+    )
+
+    card = format_opportunity_card(item, index=1)
+
+    assert "Conflicting sources" in card
+    assert "$100" not in card
 
 
 def test_groq_settings_loading_and_secret_masking(monkeypatch):

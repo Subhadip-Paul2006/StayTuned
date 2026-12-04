@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+tests/integration/test_user_journey_validation.py::test_all_six_category_routes_execute_research PASSED [ 12%]
+tests/integration/test_user_journey_validation.py::test_quick_research_all_queries_all_sources PASSED [ 25%]
+tests/integration/test_user_journey_validation.py::test_custom_url_journey_with_filters_and_pagination PASSED [ 37%]
+tests/integration/test_user_journey_validation.py::test_custom_url_dns_ssrf_validation PASSED [ 50%]
+tests/integration/test_user_journey_validation.py::test_ephemeral_filter_mode_cycle_includes_hybrid PASSED [ 62%]
+tests/integration/test_user_journey_validation.py::test_ephemeral_filters_actually_affect_orchestrator_results PASSED [ 75%]
+tests/integration/test_user_journey_validation.py::test_provider_warnings_surfaced_in_formatter PASSED [ 87%]
+tests/integration/test_user_journey_validation.py::test_about_menu_displays_accurate_stateless_architecture PASSED [100%]
+
+============================== 8 passed in 1.06s ==============================
+
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "26",
+  "status": "PARTIAL",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "updated": "2026-12-04",
+  "requirements": {
+    "26A": {
+      "status": "VERIFIED",
+      "acceptance": "Ownership and shutdown defects reproduced/fixed",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26B": {
+      "status": "BLOCKED",
+      "acceptance": "All-protocol renderer boundary or explicit external blocker",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26C": {
+      "status": "PARTIAL",
+      "acceptance": "Bounded lifecycle, retained failed ownership, no late work",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26D": {
+      "status": "VERIFIED",
+      "acceptance": "Comparable instrumentation profiling and justified correction",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26E": {
+      "status": "VERIFIED",
+      "acceptance": "Delayed network/provider/timeout/cache benchmarks",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26F": {
+      "status": "VERIFIED",
+      "acceptance": "Bounded capacity comparisons and conservative default decision",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26G": {
+      "status": "VERIFIED",
+      "acceptance": "Independent six-category accuracy labels/adversarial fixtures",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26H": {
+      "status": "VERIFIED",
+      "acceptance": "Measured switch/TTL/default decisions",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    },
+    "26I": {
+      "status": "VERIFIED",
+      "acceptance": "Bounded1000-request soak, bursts and injected faults",
+      "scope": "Offline unless a separately labeled live HTTP record exists",
+      "evidence": "PHASE-26-EXECUTION-REPORT.md; phase-27-evidence/final-regression.txt; phase-27-evidence/validation.json"
+    }
+  },
+  "release_recommendation": "NO-GO",
+  "checkpoint": "All independently executable task work verified;306 unit/197 integration passed,1 Windows socket.sendmsg skip.60 expanded labels12TP/48TN/0FP/0FN. Repeated network results/admission equal,1000-request repeated soak complete. Full intended release NO-GO.",
+  "verification": {
+    "unit_passed": 306,
+    "unit_skipped": 1,
+    "integration_passed": 197,
+    "failed": 0
+  },
+  "verification_scope": "Offline automated verification; only2 live HTTP transport checks; no live Telegram/provider/browser or interactive trust acceptance.",
+  "blockers": [
+    "22A/26B: missing approved enforceable all-protocol renderer runtime; native browser navigation disabled",
+    "22D/26C: actual isolated-browser process/lifecycle acceptance and arbitrary native preemption unproven",
+    "Live Telegram/provider/browser and owner interactive hook trust acceptance NOT_RUN",
+    "Vulnerability scanner and Linux application execution unavailable/NOT_RUN"
+  ],
+  "next_requirement": "Provision approved isolated Linux renderer and demonstrate all-protocol enforcement; then dependent browser lifecycle and explicitly authorized live/human acceptance.",
+  "report": "PHASE-26-EXECUTION-REPORT.md",
+  "artifacts": {
+    "regression": "phase-27-evidence/final-regression.txt",
+    "validation": "phase-27-evidence/validation.json",
+    "network": "phase-26-evidence/network-benchmark-final.json",
+    "repeat": "phase-26-evidence/network-benchmark-repeat.json",
+    "accuracy": "phase-26-evidence/accuracy.json",
+    "soak": "phase-26-evidence/stress-soak.json",
+    "configuration": "phase-26-evidence/configuration-decisions.json",
+    "readiness": "phase-27-evidence/readiness.json"
+  }
+}

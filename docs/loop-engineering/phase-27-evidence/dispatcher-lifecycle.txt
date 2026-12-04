@@ -1,0 +1,54 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+configfile: pytest.ini
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 39 items
+
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-software] PASSED [  2%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-hardware] PASSED [  5%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-open-any] PASSED [  7%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-software] PASSED [ 10%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-hardware] PASSED [ 12%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[online-closes_soon-any] PASSED [ 15%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-software] PASSED [ 17%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-hardware] PASSED [ 20%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-open-any] PASSED [ 23%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-software] PASSED [ 25%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-hardware] PASSED [ 28%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[offline-closes_soon-any] PASSED [ 30%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-software] PASSED [ 33%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-hardware] PASSED [ 35%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-open-any] PASSED [ 38%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-software] PASSED [ 41%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-hardware] PASSED [ 43%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_all18_preferences_and_replay_isolation[any-closes_soon-any] PASSED [ 46%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_abandonment_reset_replacement_and_capacity PASSED [ 48%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_start_abandons_only_current_user_and_chat PASSED [ 51%]
+tests/integration/test_phase27_acceptance.py::test_dispatcher_active_deadline_and_busy_feedback_have_no_late_results PASSED [ 53%]
+tests/unit/test_phase26_stabilization.py::test_successful_reuse_shutdown_is_terminal PASSED [ 56%]
+tests/unit/test_phase26_stabilization.py::test_admission_stops_before_cleanup_and_retains_uncooperative_owner PASSED [ 58%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://93.184.216.34/event] PASSED [ 61%]
+tests/unit/test_phase26_stabilization.py::test_all_native_browser_navigation_requires_enforced_isolation[https://events.example/event] PASSED [ 64%]
+tests/unit/test_phase26_stabilization.py::test_rate_registry_bound_preserves_existing_users_and_expires PASSED [ 66%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_source_timeout_seconds-nan] PASSED [ 69%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[research_job_deadline_seconds-inf] PASSED [ 71%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[public_cache_html_ttl_seconds-nan] PASSED [ 74%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[in_memory_max_concurrent_jobs-100000] PASSED [ 76%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_concurrent_requests-100000] PASSED [ 79%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[ai_max_retries-100000] PASSED [ 82%]
+tests/unit/test_phase26_stabilization.py::test_nonfinite_and_unbounded_configuration_is_rejected[app_timezone-No/Such_Zone] PASSED [ 84%]
+tests/unit/test_phase26_stabilization.py::test_population_failure_is_retryable_and_does_not_leave_a_flight PASSED [ 87%]
+tests/unit/test_phase26_stabilization.py::test_runtime_retains_failed_owner_until_explicit_cleanup_retry PASSED [ 89%]
+tests/unit/test_phase22_admission.py::test_full_queue_rejects_without_starting_extra_job PASSED [ 92%]
+tests/unit/test_phase22_admission.py::test_pending_job_expires_without_running PASSED [ 94%]
+tests/unit/test_phase22_admission.py::test_duplicate_request_admission_is_atomic PASSED [ 97%]
+tests/unit/test_phase22_admission.py::test_concurrent_telegram_callbacks_reserve_before_rate_wait PASSED [100%]
+
+============================= 39 passed in 17.56s =============================
+
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))

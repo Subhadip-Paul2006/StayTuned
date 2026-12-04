@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from app.runtime.metrics import provider_attempt, provider_usage, provider_model, record
+import aiohttp
+from app.utils.async_dns import OwnedResolver
 import asyncio
 import inspect
 import json
@@ -49,6 +52,8 @@ class GoogleGemmaProvider:
     ) -> None:
         self.settings = settings or get_settings()
         self.config = config or DEFAULT_GEMMA_CONFIG
+        self._async_http_session = None
+        self._dns_resolver = None
         self._client = client  # Can be injected for testing
         self._injected_client = client is not None
         self.credential_manager = credential_manager or CredentialManager(
@@ -115,6 +120,7 @@ class GoogleGemmaProvider:
             http_options = types.HttpOptions(
                 timeout=timeout_ms,
                 retry_options=types.HttpRetryOptions(attempts=1),
+                **({"aiohttp_client": self._async_http_session} if self._async_http_session is not None else {}),
             )
             self._client = genai.Client(api_key=api_key, http_options=http_options)
             return self._client
@@ -127,14 +133,22 @@ class GoogleGemmaProvider:
         """Close underlying GenAI async/sync HTTP client resources after active tasks terminate."""
         client = self._client
         self._client = None
+        if self._async_http_session is not None:
+            await self._async_http_session.close()
+            self._async_http_session = None
+        if self._dns_resolver is not None:
+            await self._dns_resolver.close()
+            self._dns_resolver = None
         if client is None:
             return
         aio = getattr(client, "aio", None)
-        if aio is not None and hasattr(aio, "close"):
+        close_async = (getattr(aio, "close", None) or getattr(aio, "aclose", None)) if aio is not None else None
+        if close_async is not None:
             try:
-                res = aio.close()
+                res = close_async()
                 if asyncio.iscoroutine(res) or hasattr(res, "__await__"):
-                    await res
+                    async with asyncio.timeout(3):
+                        await res
             except Exception as err:
                 logger.debug("Error closing GenAI async client: %s", err)
         if hasattr(client, "close"):
@@ -159,6 +173,10 @@ class GoogleGemmaProvider:
             logger.info("Source text pruned from %d to %d chars to preserve token budget.", len(source_text), max_chars)
             source_text = source_text[:max_chars] + "\n[... Content truncated to preserve token budget ...]"
 
+        if not self._injected_client and self._async_http_session is None:
+            self._dns_resolver = OwnedResolver()
+            self._async_http_session = aiohttp.ClientSession(trust_env=False,
+                connector=aiohttp.TCPConnector(resolver=self._dns_resolver, use_dns_cache=False, limit=4))
         client = self._get_client()
         model_name = self.settings.ai_model or self.config.model_name
 
@@ -187,26 +205,41 @@ class GoogleGemmaProvider:
 
         while True:
             try:
-                # Prefer cancellable native async client.aio whenever available (aiohttp works on Windows without aiodns).
-                # Fall back to asyncio.to_thread only for sync-only mock/legacy clients.
-                aio_gen = getattr(getattr(getattr(client, "aio", None), "models", None), "generate_content", None)
-                if aio_gen is not None and (
-                    inspect.iscoroutinefunction(aio_gen) or isinstance(aio_gen, AsyncMock)
-                ):
-                    response = await aio_gen(
-                        model=model_name,
-                        contents=prompt,
-                        config=gen_config,
+                provider_model("gemini", model_name)
+                with provider_attempt("gemini"):
+                    # Prefer cancellable native async client.aio whenever available (aiohttp works on Windows without aiodns).
+                    # Fall back to asyncio.to_thread only for sync-only mock/legacy clients.
+                    aio_gen = getattr(getattr(getattr(client, "aio", None), "models", None), "generate_content", None)
+                    if aio_gen is not None and (
+                        inspect.iscoroutinefunction(aio_gen) or isinstance(aio_gen, AsyncMock)
+                    ):
+                        response = await aio_gen(
+                            model=model_name,
+                            contents=prompt,
+                            config=gen_config,
+                        )
+                    else:
+                        if not self._injected_client:
+                            raise GemmaProviderError("Native async Gemini transport required", provider="gemini", category=ProviderErrorCategory.INVALID_REQUEST)
+                        # Threaded offload for synchronous mock/legacy clients (cannot forcibly kill running thread on cancel)
+                        response = await asyncio.to_thread(
+                            client.models.generate_content,
+                            model=model_name,
+                            contents=prompt,
+                            config=gen_config,
+                        )
+
+                um = getattr(response, "usage_metadata", None)
+                if um is not None:
+                    self.last_usage = ProviderUsage(
+                        input_tokens=getattr(um, "prompt_token_count", None),
+                        output_tokens=getattr(um, "candidates_token_count", None),
+                        total_tokens=getattr(um, "total_token_count", None),
+                        usage_available=True,
                     )
                 else:
-                    # Threaded offload for synchronous mock/legacy clients (cannot forcibly kill running thread on cancel)
-                    response = await asyncio.to_thread(
-                        client.models.generate_content,
-                        model=model_name,
-                        contents=prompt,
-                        config=gen_config,
-                    )
-
+                    self.last_usage = ProviderUsage(usage_available=False)
+                provider_usage("gemini", self.last_usage)
                 response_text = getattr(response, "text", "") or ""
                 clean_text = response_text.strip()
                 # Strip markdown code fences if wrapped by the model
@@ -220,21 +253,13 @@ class GoogleGemmaProvider:
 
                 parsed_json = json.loads(clean_text)
                 result = ExtractionResult.model_validate(parsed_json)
-                um = getattr(response, "usage_metadata", None)
-                if um is not None:
-                    self.last_usage = ProviderUsage(
-                        input_tokens=getattr(um, "prompt_token_count", None),
-                        output_tokens=getattr(um, "candidates_token_count", None),
-                        total_tokens=getattr(um, "total_token_count", None),
-                        usage_available=True,
-                    )
-                else:
-                    self.last_usage = ProviderUsage(usage_available=False)
                 circuit_breaker.record_success()
                 return result
 
             except asyncio.CancelledError:
                 logger.info("Gemma 4 request cancelled; aborting without retry.")
+                raise
+            except GemmaProviderError:
                 raise
             except json.JSONDecodeError as err:
                 logger.error("Failed to parse Gemma 4 JSON response: %s", err)
@@ -269,6 +294,7 @@ class GoogleGemmaProvider:
                         self._client = None
                         client = self._get_client()
                         active_key = self.credential_manager.get_active_key()
+                        record("provider.gemini.retry")
                         continue
                     raise GemmaProviderError(
                         f"Gemini authentication failed (401): {err}",
@@ -281,6 +307,7 @@ class GoogleGemmaProvider:
                 # 1. 503 Service Unavailable / Model Overloaded: Single bounded retry, then fail fast
                 if ("503" in err_str or "unavailable" in err_str or "overloaded" in err_str):
                     if attempts < max_503_retries:
+                        record("provider.gemini.retry")
                         attempts += 1
                         delay = 1.0
                         logger.warning(
@@ -300,6 +327,7 @@ class GoogleGemmaProvider:
 
                 # 2. 429 Resource Exhausted / Quota: Immediate circuit breaker trip (never rotate keys on 429)
                 if "429" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
+                    record("provider.gemini.rate_limit")
                     logger.error("Gemma 4 quota exceeded (429 / resource_exhausted): %s", err)
                     cooldown = getattr(self.settings, "ai_circuit_breaker_cooldown_seconds", 60.0)
                     circuit_breaker.trip(

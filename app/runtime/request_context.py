@@ -11,6 +11,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
+from app.opportunities.preferences import ResearchPreferences
 
 
 @dataclass
@@ -23,11 +24,19 @@ class RequestContext:
     chat_id: str = "anonymous"
     category: Optional[str] = None
     custom_urls: list[str] = field(default_factory=list)
+    preferences: Optional[ResearchPreferences] = None
     filters: dict[str, Any] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
     temp_dir: Optional[Path] = None
     metadata: dict[str, Any] = field(default_factory=dict)
     is_cancelled: bool = False
+
+    def __post_init__(self) -> None:
+        if self.preferences is not None:
+            if not isinstance(self.preferences, ResearchPreferences):
+                self.preferences = ResearchPreferences.model_validate(self.preferences)
+            if self.category != self.preferences.category:
+                raise ValueError('Research preferences must match the requested category')
 
     def cancel(self) -> None:
         """Mark this request context as cancelled."""

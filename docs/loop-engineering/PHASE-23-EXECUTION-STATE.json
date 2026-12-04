@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "23",
+  "title": "Performance Observability and Benchmarking",
+  "updated": "2026-12-04",
+  "status": "VERIFIED",
+  "scope": "Independently executable offline partial pipeline; no full live/browser release claim",
+  "branch": "main",
+  "baseline_commit": "1c6403559929a1548e3cfbc77d090f094d664f30",
+  "dirty_worktree_preserved": true,
+  "requirements": {
+    "pipeline_instrumentation": {
+      "status": "VERIFIED",
+      "evidence": "app/runtime/metrics.py and stage decorators; unit/integration regression"
+    },
+    "provider_usage": {
+      "status": "VERIFIED",
+      "evidence": "Actual transport attempt counters and deterministic failover/retry fixture; Unknown metadata tests"
+    },
+    "source_metrics": {
+      "status": "VERIFIED",
+      "evidence": "Bounded catalog buckets; baseline mixed-category source_metrics and SourceDiagnostic rows"
+    },
+    "accuracy": {
+      "status": "VERIFIED",
+      "evidence": "baseline.json G_accuracy/evidence_accuracy; 10TP/6TN/0FP/2FN, field36/36, filter5/5"
+    },
+    "concurrency": {
+      "status": "VERIFIED",
+      "evidence": "Baseline A-G plus 1/10/25/50/100 users; active3/pending3; no remaining tasks"
+    },
+    "resource_measurement": {
+      "status": "VERIFIED",
+      "evidence": "Python heap and OS RSS/peak, bounded metrics retention, resolver/worker lifecycle tests"
+    },
+    "reproducibility": {
+      "status": "VERIFIED",
+      "evidence": "reproducibility.json all four comparisons true"
+    },
+    "privacy_disabled_compatibility": {
+      "status": "VERIFIED",
+      "evidence": "test_phase23_metrics.py fixed labels/bounds/Unknown/concurrency/disabled parity"
+    },
+    "regression": {
+      "status": "VERIFIED",
+      "evidence": "268 unit passed, 1 Windows platform skip; 96 integration passed; final-regression-verified.txt"
+    },
+    "compile_config_state_diff": {
+      "status": "VERIFIED",
+      "evidence": "compileall, validate_agent_infra.py, state JSON and git diff --check; validation.json"
+    }
+  },
+  "phase22_dependency_status": {
+    "22A": "BLOCKED",
+    "22B": "VERIFIED offline",
+    "22C": "VERIFIED offline",
+    "22D": "PARTIAL: browser lifecycle/hard synchronous preemption",
+    "22E": "VERIFIED offline",
+    "22F": "VERIFIED offline",
+    "22G": "VERIFIED offline"
+  },
+  "regression": {
+    "unit_passed": 268,
+    "unit_skipped": 1,
+    "integration_passed": 96,
+    "failed": 0,
+    "unit_process_seconds": 26.28,
+    "integration_process_seconds": 44.35,
+    "suite_timeout_seconds": 90
+  },
+  "artifacts": [
+    "phase-23-evidence/baseline.json",
+    "phase-23-evidence/baseline-repeat.json",
+    "phase-23-evidence/reproducibility.json",
+    "phase-23-evidence/final-regression-verified.txt",
+    "phase-23-evidence/public-http-check.json",
+    "phase-23-evidence/validation.json"
+  ],
+  "changed_files": [
+    "app/runtime/metrics.py",
+    "app/utils/async_dns.py",
+    "app/research/fetchers/async_transport.py",
+    "app/research/fetchers/__init__.py",
+    "app/runtime/in_memory_task_manager.py",
+    "app/research/orchestrator.py",
+    "app/research/enrichment.py",
+    "app/services/research_service.py",
+    "app/utils/urls.py",
+    "app/ai/manager.py",
+    "app/ai/providers/groq.py",
+    "app/ai/providers/google_gemma.py",
+    "app/research/search/tavily.py",
+    "app/main.py",
+    "app/config/settings.py",
+    "app/sources/registry.py",
+    "app/ai/validators/evidence_validator.py",
+    "app/freshness/checker.py",
+    "app/research/parsers/__init__.py",
+    "app/research/extractors/base.py",
+    "app/research/extractors/__init__.py",
+    "app/research/browser/playwright_client.py",
+    "app/opportunities/deduplication.py",
+    "app/filters/engine.py",
+    "app/platforms/telegram/formatters/response_formatter.py",
+    "app/platforms/telegram/handlers/research.py",
+    "app/platforms/telegram/handlers/sources.py",
+    ".env.example",
+    "tests/conftest.py",
+    "tests/unit/test_recovery_transport.py",
+    "tests/unit/test_recovery_evidence.py",
+    "tests/unit/test_phase23_metrics.py",
+    "tests/unit/test_phase22_pagination.py",
+    "tests/unit/test_os017_metadata_and_groq.py",
+    "tests/unit/test_os019_metadata_and_resilience.py",
+    "tests/unit/test_os020b_reliability_remediation.py",
+    "tests/integration/test_os017_enrichment_pipeline.py",
+    "scripts/benchmark_research.py",
+    "docs/engineering/performance.md",
+    "docs/engineering/security.md",
+    "docs/engineering/INDEX.md",
+    "docs/loop-engineering/PHASE-22-EXECUTION-STATE.json",
+    "docs/loop-engineering/PHASE-22-EXECUTION-REPORT.md",
+    "docs/loop-engineering/PHASE-23-EXECUTION-STATE.json",
+    "docs/loop-engineering/PHASE-23-EXECUTION-REPORT.md",
+    "PROJECT_MEMORY.md",
+    ".loop-engineering-state.json"
+  ],
+  "remaining_limits": [
+    "Secure hostname browser transport unavailable; dependent lifecycle acceptance incomplete",
+    "Live Telegram, provider and interactive trust acceptance unperformed",
+    "Benchmarks simulate transports and providers, disable detail enrichment and do not measure live production latency",
+    "Two labeled Hackathon positives rejected under mandatory evidence preferences",
+    "Arbitrary synchronous/native calls are not hard-preempted"
+  ],
+  "next_requirement": "22A enforceable browser boundary and dependent 22D acceptance; evidence-preserving Hackathon recall recovery; then measured Phase 24 cache/singleflight design",
+  "release_recommendation": "NO-GO"
+}

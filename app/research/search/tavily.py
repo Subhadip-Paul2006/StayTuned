@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+from app.runtime.metrics import provider_attempt, provider_model, record
 import asyncio
 from datetime import datetime, timezone
 import logging
 from typing import Any, Dict, List, Optional
 
 import aiohttp
+from app.utils.async_dns import OwnedResolver
 
 from app.config.settings import Settings, get_settings
 from app.research.search.base import SearchResponse, SearchResult
-from app.utils.urls import is_safe_url
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 logger = logging.getLogger("opportunity_scout.research.search.tavily")
 
@@ -60,6 +62,7 @@ class TavilySearchProvider:
         session: Optional[aiohttp.ClientSession] = None,
     ) -> None:
         self.settings = settings or get_settings()
+        self._dns_resolver = None
         self._external_session = session is not None
         self._session: Optional[aiohttp.ClientSession] = session
         self.calls_made: int = 0
@@ -73,7 +76,9 @@ class TavilySearchProvider:
 
     async def _get_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession()
+            self._dns_resolver = OwnedResolver()
+            self._session = aiohttp.ClientSession(trust_env=False,
+                connector=aiohttp.TCPConnector(resolver=self._dns_resolver, use_dns_cache=False, limit=4))
         return self._session
 
     async def close(self) -> None:
@@ -81,6 +86,9 @@ class TavilySearchProvider:
             await self._session.close()
         if not self._external_session:
             self._session = None
+            if self._dns_resolver is not None:
+                await self._dns_resolver.close()
+                self._dns_resolver = None
 
     async def search(
         self,
@@ -120,21 +128,27 @@ class TavilySearchProvider:
         self.calls_made += 1
         try:
             session = await self._get_session()
-            async with session.post(
-                endpoint,
-                json=payload,
-                timeout=aiohttp.ClientTimeout(total=timeout),
-            ) as resp:
-                if resp.status >= 400:
-                    err_text = await resp.text(errors="replace")
-                    logger.warning("Tavily HTTP %d for query=%r: %s", resp.status, query, err_text[:200])
-                    return SearchResponse(
-                        query=query,
-                        results=[],
-                        is_success=False,
-                        error=f"TAVILY_HTTP_{resp.status}",
-                    )
-                data = await resp.json()
+            provider_model("tavily", "search")
+            with provider_attempt("tavily") as attempt:
+                async with session.post(
+                    endpoint,
+                    json=payload,
+                    timeout=aiohttp.ClientTimeout(total=timeout),
+                ) as resp:
+                    attempt["failed"] = resp.status >= 400
+                    record("provider.tavily.unknown_usage")
+                    if resp.status == 429:
+                        record("provider.tavily.rate_limit")
+                    if resp.status >= 400:
+                        err_text = await resp.text(errors="replace")
+                        logger.warning("Tavily HTTP %d for query=%r: %s", resp.status, query, err_text[:200])
+                        return SearchResponse(
+                            query=query,
+                            results=[],
+                            is_success=False,
+                            error=f"TAVILY_HTTP_{resp.status}",
+                        )
+                    data = await resp.json()
         except asyncio.CancelledError:
             raise
         except asyncio.TimeoutError:

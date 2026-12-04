@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.runtime.metrics import Metrics, metrics_scope
 from typing import Awaitable, Callable, Optional
 
 from app.config.settings import Settings, get_settings
@@ -22,6 +23,8 @@ class ResearchService(ResearchServiceProtocol):
     ) -> None:
         self.settings = settings or get_settings()
         self.orchestrator = orchestrator or ResearchOrchestrator(self.settings)
+        self.metrics = Metrics(enabled=self.settings.metrics_enabled,
+                               source_ids=[s.id for s in self.orchestrator.registry.load_all_sources()] if hasattr(self.orchestrator, "registry") else ())
 
     async def execute_research(
         self,
@@ -30,13 +33,11 @@ class ResearchService(ResearchServiceProtocol):
         progress_callback: Optional[Callable[[str], Awaitable[None]]] = None,
     ) -> ResearchResponse:
         """Run research for the provided request context."""
-        if progress_callback is not None:
+        with metrics_scope(self.metrics):
             return await self.orchestrator.execute_research(
-                context,
-                filter_criteria=filter_criteria,
-                progress_callback=progress_callback,
+                context, filter_criteria=filter_criteria,
+                **({"progress_callback": progress_callback} if progress_callback is not None else {}),
             )
-        return await self.orchestrator.execute_research(context, filter_criteria=filter_criteria)
 
     async def close(self) -> None:
         """Release orchestrator AI and browser/HTTP resources."""

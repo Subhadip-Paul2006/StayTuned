@@ -1,0 +1,153 @@
+COMMAND: ['D:\\telegram_Automation_Bot\\.venv\\Scripts\\python.exe', '-m', 'pytest', 'tests/integration', '-vv', '--durations=15', '-o', 'faulthandler_timeout=20', '-p', 'no:cacheprovider']
+D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\telegram_Automation_Bot\.venv\Scripts\python.exe
+rootdir: D:\telegram_Automation_Bot
+plugins: aiogram-3.34.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 85 items
+
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_does_not_intercept_main_menu_buttons Timeout (0:00:20)!
+Thread 0x00001464 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 983 in getaddrinfo
+  File "D:\telegram_Automation_Bot\app\utils\urls.py", line 58 in is_safe_url
+  File "D:\telegram_Automation_Bot\app\research\parsers\__init__.py", line 35 in handle_starttag
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 495 in parse_starttag
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 279 in goahead
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 187 in feed
+  File "D:\telegram_Automation_Bot\app\research\parsers\__init__.py", line 65 in parse_html_page
+  File "D:\telegram_Automation_Bot\app\research\fetchers\__init__.py", line 275 in _fetch_http_lightweight
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x0000452c (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x00000f48 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x000059ec (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2023 in _run_once
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 684 in run_forever
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 713 in run_until_complete
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 119 in run
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 915 in inner
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 576 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+PASSED [  1%]
+tests/integration/test_callback_reliability_and_shutdown.py::test_fallback_does_not_intercept_category_callbacks Timeout (0:00:20)!
+Thread 0x000050bc (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 983 in getaddrinfo
+  File "D:\telegram_Automation_Bot\app\utils\urls.py", line 58 in is_safe_url
+  File "D:\telegram_Automation_Bot\app\research\parsers\__init__.py", line 35 in handle_starttag
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 495 in parse_starttag
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 279 in goahead
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\html\parser.py", line 187 in feed
+  File "D:\telegram_Automation_Bot\app\research\parsers\__init__.py", line 65 in parse_html_page
+  File "D:\telegram_Automation_Bot\app\research\fetchers\__init__.py", line 275 in _fetch_http_lightweight
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x000039b0 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x000050a8 (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 90 in _worker
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995 in run
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044 in _bootstrap_inner
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1015 in _bootstrap
+
+Thread 0x000059ec (most recent call first):
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2023 in _run_once
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 684 in run_forever
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 713 in run_until_complete
+  File "C:\Users\SUBHADIP PAUL\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 119 in run
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 915 in inner
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest_asyncio\plugin.py", line 576 in runtest
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+  File "D:\telegram_Automation_Bot\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+AUDIT WALL TIME LIMIT 90s EXCEEDED

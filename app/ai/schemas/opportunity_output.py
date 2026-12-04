@@ -30,11 +30,11 @@ class ExtractedOpportunity(_CompatBaseModel):
 
     title: str = Field(description="Official event or program name")
     category: str = Field(
-        default="hackathons",
+        default="Unknown",
         description="Category: hackathons, competitions, grants, ideathons, startup_opportunities, internships_ppo",
     )
     opportunity_subtype: str = Field(
-        default="online_hackathon",
+        default="Unknown",
         description="Normalized subtype (e.g., online_hackathon, coding_competition, grant, startup_pitch_competition, internship)",
     )
     participation_mode: str = Field(

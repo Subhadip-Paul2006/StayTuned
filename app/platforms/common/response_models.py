@@ -27,6 +27,7 @@ class SourceOutcome(str, Enum):
     VERIFIED_WITH_RESULTS = "VERIFIED_WITH_RESULTS"
     BLOCKED_403 = "BLOCKED_403"
     TIMEOUT = "TIMEOUT"
+    BUDGET_LIMITED = "BUDGET_LIMITED"
     FAILED = "FAILED"
 
 
@@ -44,6 +45,7 @@ class SourceDiagnostic:
     outcome: str = SourceOutcome.FAILED.value
     extracted_count: int = 0
     verified_count: int = 0
+    cache_result: str = "disabled"
     status_code: int = 0
     engine_used: str = ""
     failure_reason: Optional[str] = None

@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from typing import List, Tuple
 
 from app.utils.text import clean_whitespace
-from app.utils.urls import is_safe_url
+from app.utils.urls import is_safe_url_reference as is_safe_url
 
 
 class SimpleHTMLParser(HTMLParser):

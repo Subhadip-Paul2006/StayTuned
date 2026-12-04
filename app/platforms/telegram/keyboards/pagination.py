@@ -12,16 +12,17 @@ except ImportError:
     _HAS_AIOGRAM = False
 
 
-def get_pagination_keyboard(current_page: int, total_pages: int, category: str) -> Any:
+def get_pagination_keyboard(current_page: int, total_pages: int, category: str, token: str | None = None) -> Any:
     """Build pagination controls for multi-item opportunity results."""
+    suffix = f":{token}" if token else ""
     buttons = []
     nav_row = []
 
     if current_page > 1:
-        nav_row.append({"text": "⬅️ Prev", "callback_data": f"page:{category}:{current_page - 1}"})
+        nav_row.append({"text": "⬅️ Prev", "callback_data": f"page:{category}:{current_page - 1}{suffix}"})
     nav_row.append({"text": f"{current_page}/{total_pages}", "callback_data": "page:noop"})
     if current_page < total_pages:
-        nav_row.append({"text": "Next ➡️", "callback_data": f"page:{category}:{current_page + 1}"})
+        nav_row.append({"text": "Next ➡️", "callback_data": f"page:{category}:{current_page + 1}{suffix}"})
 
     buttons.append(nav_row)
     buttons.append([{"text": "🔙 Back to Categories", "callback_data": "menu:categories"}])
